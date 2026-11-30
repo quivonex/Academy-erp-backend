@@ -189,14 +189,12 @@ class _AllLiveClassesScreenState extends ConsumerState<AllLiveClassesScreen> {
                 onAction: () => _load(reset: true),
                 isError: true,
               )
+
             else if (_classes.isEmpty)
-              StudentStateMessage(
-                icon: Icons.event_busy_rounded,
-                title: 'No classes here',
-                message: _selectedStatus == null
-                    ? 'Classes for your enrolled courses will show up here.'
-                    : 'No classes found for this filter.',
-              )
+                _LiveClassesEmptyState(
+                  onExplore: () => context.go('/explore'),
+                  isFiltered: _selectedStatus != null,
+                )
             else ...[
               for (final item in live)
                 _LiveNowCard(item: item, onOpen: () => open(item)),
@@ -524,3 +522,491 @@ class _ClassCard extends StatelessWidget {
     );
   }
 }
+// change by akanksha
+class _LiveClassesEmptyState extends StatelessWidget {
+  const _LiveClassesEmptyState({
+    required this.onExplore,
+    required this.isFiltered,
+  });
+
+  final VoidCallback onExplore;
+  final bool isFiltered;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: colors.borderSubtle,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.07),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+
+          // Rich Education Illustration (No image/assets)
+          SizedBox(
+            height: 235,
+            width: double.infinity,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+
+                // Background soft glow
+                Positioned(
+                  top: 35,
+                  child: Container(
+                    width: 260,
+                    height: 150,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE5F7F7),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                  ),
+                ),
+
+                // Background decorative circles
+                Positioned(
+                  top: 0,
+                  left: -20,
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFDDF4F3),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  bottom: 5,
+                  right: -15,
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE5F7F7),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+
+                // Books
+                Positioned(
+                  left: 5,
+                  bottom: 25,
+                  child: Column(
+                    children: [
+                      // Top book
+                      Container(
+                        width: 95,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF36B7AE),
+                          borderRadius: BorderRadius.circular(7),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 3),
+
+                      // Middle book
+                      Container(
+                        width: 112,
+                        height: 27,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFC447),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                      ),
+
+                      const SizedBox(height: 3),
+
+                      // Bottom book
+                      Container(
+                        width: 100,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF159E9A),
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Laptop Screen
+                Positioned(
+                  bottom: 35,
+                  child: Container(
+                    width: 180,
+                    height: 125,
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF526F99),
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF526F99).withValues(alpha: 0.25),
+                          blurRadius: 15,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF62C9EE),
+                            Color(0xFF3192E0),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Play button
+                          Container(
+                            width: 58,
+                            height: 58,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF0861CC),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 43,
+                              color: Colors.white,
+                            ),
+                          ),
+
+                          // LIVE badge
+                          Positioned(
+                            top: 8,
+                            right: 7,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFF5B50),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'LIVE',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Laptop light
+                          Positioned(
+                            bottom: 7,
+                            left: 8,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFFFB84D),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Laptop Base
+                Positioned(
+                  bottom: 27,
+                  child: Container(
+                    width: 205,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF9EAFCC),
+                          Color(0xFF758CB2),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+
+                // Laptop base center detail
+                Positioned(
+                  bottom: 37,
+                  child: Container(
+                    width: 48,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF8097B8),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                ),
+
+                // Graduation cap
+                Positioned(
+                  top: 28,
+                  right: 40,
+                  child: Transform.rotate(
+                    angle: 0.10,
+                    child: const Icon(
+                      Icons.school_rounded,
+                      size: 70,
+                      color: Color(0xFF203E68),
+                    ),
+                  ),
+                ),
+
+                // Wi-Fi
+                Positioned(
+                  top: 20,
+                  left: 5,
+                  child: const Icon(
+                    Icons.wifi_rounded,
+                    size: 48,
+                    color: Color(0xFF139EC6),
+                  ),
+                ),
+
+                // Sparkle left
+                const Positioned(
+                  top: 50,
+                  left: 65,
+                  child: Icon(
+                    Icons.auto_awesome,
+                    size: 25,
+                    color: Color(0xFFFFC13D),
+                  ),
+                ),
+
+                // Sparkle right
+                const Positioned(
+                  bottom: 60,
+                  right: 10,
+                  child: Icon(
+                    Icons.auto_awesome,
+                    size: 23,
+                    color: Color(0xFF43C5B3),
+                  ),
+                ),
+
+                // Small sparkle
+                const Positioned(
+                  top: 80,
+                  right: 40,
+                  child: Icon(
+                    Icons.star_rounded,
+                    size: 13,
+                    color: Color(0xFFFFD05B),
+                  ),
+                ),
+
+                // Plant leaves
+                Positioned(
+                  right: 5,
+                  bottom: 38,
+                  child: SizedBox(
+                    width: 65,
+                    height: 85,
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        // Left leaf
+                        Positioned(
+                          left: 5,
+                          top: 18,
+                          child: Transform.rotate(
+                            angle: -0.65,
+                            child: Container(
+                              width: 25,
+                              height: 45,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF55B978),
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // Right leaf
+                        Positioned(
+                          right: 5,
+                          top: 15,
+                          child: Transform.rotate(
+                            angle: 0.65,
+                            child: Container(
+                              width: 25,
+                              height: 45,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF39A96A),
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // Center leaf
+                        Positioned(
+                          top: 0,
+                          child: Container(
+                            width: 24,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF70CE8B),
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                        ),
+
+                        // Plant pot
+                        Positioned(
+                          bottom: 0,
+                          child: Container(
+                            width: 43,
+                            height: 39,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFFB6C8E6),
+                                  Color(0xFF849EC6),
+                                ],
+                              ),
+                              borderRadius: const BorderRadius.only(
+                                bottomLeft: Radius.circular(12),
+                                bottomRight: Radius.circular(12),
+                                topLeft: Radius.circular(5),
+                                topRight: Radius.circular(5),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          //
+          // Title
+          Text(
+            isFiltered ? 'No classes found' : 'No classes here',
+            textAlign: TextAlign.center,
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF183B46),
+              //color: colors.text,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          // Description
+          Text(
+            isFiltered
+                ? 'Try another filter to find your classes.'
+                : 'Classes for your enrolled courses will show up here.',
+            textAlign: TextAlign.center,
+            style: textTheme.bodyLarge?.copyWith(
+              color: colors.textMuted,
+              height: 1.5,
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Explore courses button
+          OutlinedButton(
+            onPressed: onExplore,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.primary,
+              side: BorderSide(
+                color: colors.primary,
+                width: 1.5,
+              ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 22,
+                vertical: 14,
+              ),
+              shape: const StadiumBorder(),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.explore_rounded,
+                  color: colors.primary,
+                  size: 24,
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'Explore Courses',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: colors.primary,
+                  size: 22,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 enum PillTone { success, warning, danger, info, neutral }
 
@@ -18,32 +19,34 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     final (fg, bg, border) = switch (tone) {
       PillTone.success => (
-          const Color(0xFF059669),
-          const Color(0xFFECFDF5),
-          const Color(0xFFA7F3D0),
-        ),
+      colors.success,
+      colors.successBg,
+      colors.success.withValues(alpha: 0.30),
+      ),
       PillTone.warning => (
-          const Color(0xFFD97706),
-          const Color(0xFFFFFBEB),
-          const Color(0xFFFDE68A),
-        ),
+      colors.warning,
+      colors.warningBg,
+      colors.warning.withValues(alpha: 0.30),
+      ),
       PillTone.danger => (
-          const Color(0xFFE11D48),
-          const Color(0xFFFFF1F2),
-          const Color(0xFFFECDD3),
-        ),
+      colors.danger,
+      colors.dangerBg,
+      colors.danger.withValues(alpha: 0.30),
+      ),
       PillTone.info => (
-          const Color(0xFF0284C7),
-          const Color(0xFFF0F9FF),
-          const Color(0xFFBAE6FD),
-        ),
+      colors.info,
+      colors.infoBg,
+      colors.info.withValues(alpha: 0.30),
+      ),
       PillTone.neutral => (
-          const Color(0xFF64748B),
-          const Color(0xFFF8FAFC),
-          const Color(0xFFE2E8F0),
-        ),
+      colors.textMuted,
+      colors.canvas,
+      colors.borderSubtle,
+      ),
     };
 
     return Container(
@@ -60,16 +63,19 @@ class StatusPill extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: fg,
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 6),
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.45,
-                ),
+              color: fg,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.45,
+            ),
           ),
         ],
       ),

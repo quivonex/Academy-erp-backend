@@ -55,7 +55,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color info; // #2563EB
   final Color infoBg; // #EFF6FF
 
-  static const light = AppColors(
+ /* static const light = AppColors(
     canvas: Color(0xFFF8F7FF),
     surface: Color(0xFFFFFFFF),
     borderSubtle: Color(0xFFE6E8F2),
@@ -78,7 +78,38 @@ class AppColors extends ThemeExtension<AppColors> {
     info: Color(0xFF2563EB),
     infoBg: Color(0xFFEFF6FF),
   );
+  */
 
+  static const light = AppColors(
+    canvas: Color(0xFFF0FAFA),
+    surface: Color(0xFFFFFFFF),
+    borderSubtle: Color(0xFFD9EEEE),
+
+    textPrimary: Color(0xFF173B40),
+    textMuted: Color(0xFF567477),
+    textSubtle: Color(0xFF8AA5A6),
+
+    primary: Color(0xFF009FA8),
+    primaryHover: Color(0xFF00858D),
+    primaryDeep: Color(0xFF006B73),
+    primaryTonal: Color(0xFFE5F7F7),
+    primaryTonalBorder: Color(0xFFB8E4E4),
+
+    secondary: Color(0xFF38BFC0),
+    accentPurple: Color(0xFF65BFC1),
+
+    success: Color(0xFF16866A),
+    successBg: Color(0xFFE3F6EF),
+
+    warning: Color(0xFFB7791F),
+    warningBg: Color(0xFFFFF5DD),
+
+    danger: Color(0xFFBA4545),
+    dangerBg: Color(0xFFFFEBEB),
+
+    info: Color(0xFF258BA5),
+    infoBg: Color(0xFFE8F6FA),
+  );
   /// Signature indigo gradient used on hero cards and live banners.
   LinearGradient get heroGradient => LinearGradient(
         begin: Alignment.topLeft,
@@ -187,27 +218,34 @@ class AppColors extends ThemeExtension<AppColors> {
     );
   }
   static const dark = AppColors(
-    canvas: Color(0xFF121218),
-    surface: Color(0xFF1E1E2A),
-    borderSubtle: Color(0xFF2E2E3E),
-    textPrimary: Color(0xFFE8E8F0),
-    textMuted: Color(0xFF9898B0),
-    textSubtle: Color(0xFF6E6E88),
-    primary: Color(0xFF7C73FF),
-    primaryHover: Color(0xFF6E63F0),
-    primaryDeep: Color(0xFF5B4FE0),
-    primaryTonal: Color(0xFF1E1A3A),
-    primaryTonalBorder: Color(0xFF3D3870),
-    secondary: Color(0xFF8B8DF7),
-    accentPurple: Color(0xFFA78BFA),
-    success: Color(0xFF34D399),
-    successBg: Color(0xFF0D2818),
-    warning: Color(0xFFFBBF24),
-    warningBg: Color(0xFF2A1F06),
-    danger: Color(0xFFEF6B6B),
-    dangerBg: Color(0xFF2A0F0F),
-    info: Color(0xFF60A5FA),
-    infoBg: Color(0xFF0D1A2E),
+      canvas: Color(0xFF121A1A),
+      surface: Color(0xFF1C2929),
+  borderSubtle: Color(0xFF304343),
+
+  textPrimary: Color(0xFFF1FAFA),
+  textMuted: Color(0xFFB0C7C7),
+  textSubtle: Color(0xFF829B9B),
+
+  primary: Color(0xFF35C4C2),
+  primaryHover: Color(0xFF26AEAC),
+  primaryDeep: Color(0xFF009E96),
+  primaryTonal: Color(0xFF173A3A),
+  primaryTonalBorder: Color(0xFF28605F),
+
+  secondary: Color(0xFF55D5D2),
+  accentPurple: Color(0xFF65BFC1),
+
+  success: Color(0xFF34D399),
+  successBg: Color(0xFF0D2818),
+
+  warning: Color(0xFFFBBF24),
+  warningBg: Color(0xFF2A1F06),
+
+  danger: Color(0xFFEF6B6B),
+  dangerBg: Color(0xFF2A0F0F),
+
+  info: Color(0xFF60A5FA),
+  infoBg: Color(0xFF0D1A2E),
   );
 }
 

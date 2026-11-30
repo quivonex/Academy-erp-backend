@@ -132,12 +132,6 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextButton.icon(
-              onPressed: busy ? null : back,
-              icon: const Icon(Icons.arrow_back),
-              label: const Text('Materials'),
-            ),
-            const SizedBox(height: 12),
             FutureBuilder<LearningMaterial>(
               future: result,
               builder: (context, snapshot) {
@@ -154,7 +148,7 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AdminPageHeader(
-                      title: material.title,
+                      title: material.title.replaceFirst(RegExp(r'^\s*\d+(?=[A-Za-z])'), ''),
                       subtitle: material.courseName,
                       titleTrailing: [
                         SoftBadge(label: material.materialType),
@@ -174,77 +168,137 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 9),
                     AdminCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Material information',
-                            style: Theme.of(context).textTheme.titleLarge,
+                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF173D36)),
                           ),
-                          const SizedBox(height: 16),
-                          _InfoRow(
-                            label: 'Course',
-                            value: material.courseName,
-                          ),
-                          _InfoRow(
-                            label: 'Subject',
-                            value: material.subjectName,
-                          ),
-                          _InfoRow(
-                            label: 'Chapter',
-                            value: material.chapterTitle,
-                          ),
-                          _InfoRow(
-                            label: 'Lesson',
-                            value: material.lessonTitle,
-                          ),
-                          _InfoRow(
-                            label: 'Type',
-                            value: material.materialType,
-                          ),
-                          _InfoRow(
-                            label: 'Source',
-                            value: material.source,
-                          ),
-                          _InfoRow(
-                            label: 'File key',
-                            value: material.fileKey,
-                          ),
-                          _InfoRow(
-                            label: 'External URL',
-                            value: material.externalUrl,
-                          ),
-                          _InfoRow(
-                            label: 'Duration',
-                            value: material.durationSeconds == null
-                                ? null
-                                : '${material.durationSeconds} seconds',
-                          ),
-                          _InfoRow(
-                            label: 'Sequence',
-                            value: '${material.sequence}',
-                          ),
-                          _InfoRow(
-                            label: 'Available from',
-                            value: _formatDate(material.availableFrom),
-                          ),
-                          _InfoRow(
-                            label: 'Available until',
-                            value: _formatDate(material.availableUntil),
-                          ),
-                          _InfoRow(
-                            label: 'Required',
-                            value: material.isRequired ? 'Yes' : 'No',
-                          ),
-                          _InfoRow(
-                            label: 'Counts toward progress',
-                            value: material.countsTowardProgress ? 'Yes' : 'No',
-                          ),
-                          _InfoRow(
-                            label: 'Description',
-                            value: material.description,
+                          const SizedBox(height: 10),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              // Keep information cards side by side on mobile and desktop.
+                              final columns = constraints.maxWidth >= 920 ? 4 : 2;
+                              const gap = 9.0;
+                              final cardWidth =
+                                  (constraints.maxWidth - gap * (columns - 1)) / columns;
+                              return Wrap(
+                                spacing: gap,
+                                runSpacing: gap,
+                                children: [
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Course',
+                                      value: material.courseName,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Subject',
+                                      value: material.subjectName,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Chapter',
+                                      value: material.chapterTitle,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Lesson',
+                                      value: material.lessonTitle,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Type',
+                                      value: material.materialType,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Source',
+                                      value: material.source,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth * 2 + gap,
+                                    child: _InfoRow(
+                                      label: 'File key',
+                                      value: material.fileKey,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth * 2 + gap,
+                                    child: _InfoRow(
+                                      label: 'External URL',
+                                      value: material.externalUrl,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Duration',
+                                      value: material.durationSeconds == null
+                                          ? null
+                                          : '${material.durationSeconds} seconds',
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Sequence',
+                                      value: '${material.sequence}',
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Available from',
+                                      value: _formatDate(material.availableFrom),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Available until',
+                                      value: _formatDate(material.availableUntil),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Required',
+                                      value: material.isRequired ? 'Yes' : 'No',
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
+                                      label: 'Counts toward progress',
+                                      value: material.countsTowardProgress ? 'Yes' : 'No',
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth * 2 + gap,
+                                    child: _InfoRow(
+                                      label: 'Description',
+                                      value: material.description,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -266,18 +320,31 @@ class _InfoRow extends StatelessWidget {
   final String? value;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: FormRow(
-      left: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge,
+  Widget build(BuildContext context) {
+    final displayValue = value?.trim().isNotEmpty == true ? value!.trim() : '—';
+    return Container(
+      constraints: const BoxConstraints(minHeight: 91),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FCF9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD6ECE2)),
       ),
-      right: SelectableText(
-        value?.trim().isNotEmpty == true ? value! : '—',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, height: 1.2,
+                  fontWeight: FontWeight.w700, color: Color(0xFF58756E))),
+          const SizedBox(height: 6),
+          SelectableText(displayValue,
+              style: const TextStyle(fontSize: 12, height: 1.25,
+                  fontWeight: FontWeight.w600, color: Color(0xFF173D36))),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _EditMaterialDialog extends ConsumerStatefulWidget {
@@ -510,14 +577,14 @@ class _EditMaterialDialogState
                 },
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             FieldLabel(
               label: 'Description',
               child: TextFormField(
                 controller: description,
                 enabled: !locked,
-                minLines: 3,
-                maxLines: 5,
+                minLines: 2,
+                maxLines: 4,
                 decoration: adminFieldDecoration(
                   context,
                   hint: 'Optional description',
@@ -525,7 +592,7 @@ class _EditMaterialDialogState
               ),
             ),
             if (widget.material.materialType == 'LINK') ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               FieldLabel(
                 label: 'External URL',
                 required: true,
@@ -560,7 +627,7 @@ class _EditMaterialDialogState
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             FormRow(
               left: FieldLabel(
                 label: 'Duration (seconds)',
@@ -590,9 +657,9 @@ class _EditMaterialDialogState
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             dateField('Available from', availableFrom, true),
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             dateField('Available until', availableUntil, false),
             const SizedBox(height: 8),
             const Text(
@@ -602,6 +669,7 @@ class _EditMaterialDialogState
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
+              dense: true,
               title: const Text('Required'),
               value: isRequired,
               onChanged: locked
@@ -610,6 +678,7 @@ class _EditMaterialDialogState
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
+              dense: true,
               title: const Text('Counts toward progress'),
               value: countsTowardProgress,
               onChanged: locked
@@ -617,7 +686,7 @@ class _EditMaterialDialogState
                   : (v) => setState(() => countsTowardProgress = v),
             ),
             if (error != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 9),
               AdminErrorBanner(message: error!),
             ],
           ],
@@ -648,3 +717,4 @@ String _formatDate(DateTime? value) {
   return '${two(d.day)}/${two(d.month)}/${d.year} '
       '${two(d.hour)}:${two(d.minute)}';
 }
+

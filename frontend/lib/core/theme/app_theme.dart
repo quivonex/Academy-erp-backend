@@ -8,7 +8,7 @@ import 'app_colors.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData dark() {
+  /*static ThemeData dark() {
     const colors = AppColors.dark;
     final lightTheme = light();
     return lightTheme.copyWith(
@@ -28,6 +28,140 @@ class AppTheme {
       ),
       extensions: [colors],
     );
+  }*/
+
+  static ThemeData dark() {
+    const colors = AppColors.dark;
+    final lightTheme = light();
+
+    final darkTextTheme = lightTheme.textTheme.apply(
+      bodyColor: colors.textPrimary,
+      displayColor: colors.textPrimary,
+    );
+
+    final darkColorScheme = ColorScheme.fromSeed(
+      seedColor: colors.primary,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: colors.primary,
+      onPrimary: Colors.white,
+      secondary: colors.secondary,
+      onSecondary: colors.canvas,
+      surface: colors.surface,
+      onSurface: colors.textPrimary,
+      error: colors.danger,
+      errorContainer: colors.dangerBg,
+      outline: colors.borderSubtle,
+      outlineVariant: colors.borderSubtle,
+    );
+
+    return lightTheme.copyWith(
+      brightness: Brightness.dark,
+      colorScheme: darkColorScheme,
+      scaffoldBackgroundColor: colors.canvas,
+      textTheme: darkTextTheme,
+      extensions: const [colors],
+
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.canvas,
+        foregroundColor: colors.textPrimary,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleTextStyle: darkTextTheme.titleLarge,
+        iconTheme: IconThemeData(color: colors.textPrimary),
+      ),
+
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: colors.borderSubtle),
+        ),
+      ),
+
+      //
+      navigationBarTheme: NavigationBarThemeData(
+        height: 72,
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        indicatorColor: colors.primaryTonal,
+
+        indicatorShape: const StadiumBorder(),
+
+        labelTextStyle: WidgetStateProperty.resolveWith(
+              (states) => darkTextTheme.labelSmall?.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.textMuted,
+          ),
+        ),
+
+        iconTheme: WidgetStateProperty.resolveWith(
+              (states) => IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected)
+                ? colors.primary
+                : colors.textMuted,
+          ),
+        ),
+      ),
+      //
+
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: colors.primaryDeep,
+          elevation: 0,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: colors.primaryDeep,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: colors.surface,
+          foregroundColor: colors.textPrimary,
+          side: BorderSide(color: colors.borderSubtle),
+        ),
+      ),
+
+      dividerColor: colors.borderSubtle,
+
+      inputDecorationTheme: lightTheme.inputDecorationTheme.copyWith(
+        filled: true,
+        fillColor: colors.surface,
+        hintStyle: darkTextTheme.bodyMedium?.copyWith(
+          color: colors.textSubtle,
+        ),
+        labelStyle: darkTextTheme.bodyMedium?.copyWith(
+          color: colors.textMuted,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.borderSubtle),
+        ),
+      ),
+    );
   }
 
   static ThemeData light() {
@@ -36,12 +170,12 @@ class AppTheme {
     final font = GoogleFonts.inter();
 
     TextStyle s(
-      double size,
-      FontWeight weight,
-      double lineHeight, {
-      double tracking = 0,
-      Color? color,
-    }) =>
+        double size,
+        FontWeight weight,
+        double lineHeight, {
+          double tracking = 0,
+          Color? color,
+        }) =>
         font.copyWith(
           fontSize: size,
           fontWeight: weight,
@@ -103,6 +237,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.light,
       colorScheme: scheme,
       scaffoldBackgroundColor: colors.canvas,
       textTheme: textTheme,
@@ -150,7 +285,7 @@ class AppTheme {
           color: const Color(0xFF0F172A),
         ),
         contentTextStyle:
-            textTheme.bodyMedium?.copyWith(color: colors.textMuted),
+        textTheme.bodyMedium?.copyWith(color: colors.textMuted),
         actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -169,17 +304,17 @@ class AppTheme {
         dividerColor: const Color(0xFFE2E8F0),
         labelStyle: textTheme.labelLarge,
         unselectedLabelStyle:
-            textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
+        textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
+                (states) => states.contains(WidgetState.selected)
                 ? colors.primaryTonal
                 : colors.surface,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
+                (states) => states.contains(WidgetState.selected)
                 ? colors.primary
                 : colors.textMuted,
           ),
@@ -222,7 +357,7 @@ class AppTheme {
         filled: true,
         fillColor: colors.surface,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
@@ -242,7 +377,7 @@ class AppTheme {
         hintStyle: textTheme.bodyMedium?.copyWith(color: colors.textSubtle),
         labelStyle: textTheme.bodyMedium?.copyWith(color: colors.textMuted),
         prefixIconColor: WidgetStateColor.resolveWith(
-          (states) => states.contains(WidgetState.focused)
+              (states) => states.contains(WidgetState.focused)
               ? colors.primary
               : colors.textMuted,
         ),
@@ -295,7 +430,7 @@ class AppTheme {
         checkmarkColor: colors.primary,
         labelStyle: textTheme.labelLarge?.copyWith(color: colors.textMuted),
         secondaryLabelStyle:
-            textTheme.labelLarge?.copyWith(color: colors.primary),
+        textTheme.labelLarge?.copyWith(color: colors.primary),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -306,14 +441,14 @@ class AppTheme {
         indicatorColor: colors.primaryTonal,
         indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => textTheme.labelSmall?.copyWith(
+              (states) => textTheme.labelSmall?.copyWith(
             color: states.contains(WidgetState.selected)
                 ? colors.primary
                 : colors.textMuted,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
+              (states) => IconThemeData(
             size: 24,
             color: states.contains(WidgetState.selected)
                 ? colors.primary
@@ -323,12 +458,12 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? Colors.white : null,
+              (states) =>
+          states.contains(WidgetState.selected) ? Colors.white : null,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? colors.primary : null,
+              (states) =>
+          states.contains(WidgetState.selected) ? colors.primary : null,
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -340,7 +475,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: const Color(0xFF283044),
         contentTextStyle:
-            textTheme.bodyMedium?.copyWith(color: const Color(0xFFEEF0FF)),
+        textTheme.bodyMedium?.copyWith(color: const Color(0xFFEEF0FF)),
         shape: roundedMd,
       ),
       popupMenuTheme: PopupMenuThemeData(
@@ -354,16 +489,16 @@ class AppTheme {
       listTileTheme: ListTileThemeData(
         iconColor: colors.primary,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+        const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
         minVerticalPadding: 12,
         horizontalTitleGap: 14,
         titleTextStyle: textTheme.titleSmall?.copyWith(
           color: const Color(0xFF0F172A),
         ),
         subtitleTextStyle:
-            textTheme.bodySmall?.copyWith(color: colors.textMuted),
+        textTheme.bodySmall?.copyWith(color: colors.textMuted),
         leadingAndTrailingTextStyle:
-            textTheme.labelMedium?.copyWith(color: colors.textMuted),
+        textTheme.labelMedium?.copyWith(color: colors.textMuted),
         selectedColor: colors.primary,
         selectedTileColor: colors.primaryTonal,
         shape: RoundedRectangleBorder(

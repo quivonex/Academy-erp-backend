@@ -244,27 +244,40 @@ class _FeeAccountDetailScreenState
   }
 
   Widget summary(FeeAccount a) {
-    return AdminCard(
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: const Color(0xFFDDEFE7)),
+        boxShadow: [BoxShadow(
+          color: const Color(0xFF007D69).withValues(alpha: 0.055),
+          blurRadius: 14,
+          offset: const Offset(0, 4),
+        )],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Balance due',
-            style: Theme.of(context).textTheme.titleMedium,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: const Color(0xFF58786F), fontWeight: FontWeight.w700),
           ),
           Text(
             formatInr(a.balanceAmount),
-            style: Theme.of(context).textTheme.headlineMedium,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: const Color(0xFF007D69), fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 11),
           LinearProgressIndicator(
             value: a.paidFraction,
-            minHeight: 8,
+            minHeight: 7,
+            color: const Color(0xFF009E87),
+            backgroundColor: const Color(0xFFDDF8EB),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 9),
           Wrap(
-            spacing: 16,
-            runSpacing: 8,
+            spacing: 11,
+            runSpacing: 6,
             children: [
               Text('Total: ${formatInr(a.totalAmount)}'),
               Text('Discount: ${formatInr(a.discountAmount)}'),
@@ -276,11 +289,11 @@ class _FeeAccountDetailScreenState
             ],
           ),
           if (a.notes.trim().isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 9),
             Text('Notes: ${a.notes}'),
           ],
           if ((a.createdByName ?? '').isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text('Created by: ${a.createdByName}'),
           ],
           if (a.createdAt != null)
@@ -293,7 +306,18 @@ class _FeeAccountDetailScreenState
   }
 
   Widget paymentRow(Installment i) {
-    return AdminCard(
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: const Color(0xFFDDEFE7)),
+        boxShadow: [BoxShadow(
+          color: const Color(0xFF007D69).withValues(alpha: 0.055),
+          blurRadius: 14,
+          offset: const Offset(0, 4),
+        )],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -322,7 +346,7 @@ class _FeeAccountDetailScreenState
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             'Method: ${PaymentMethod.label(i.paymentMethod)}',
           ),
@@ -382,7 +406,7 @@ class _FeeAccountDetailScreenState
               ),
             for (final installment in data.results) ...[
               paymentRow(installment),
-              const SizedBox(height: 12),
+              const SizedBox(height: 9),
             ],
             IgnorePointer(
               ignoring: busy,
@@ -416,22 +440,14 @@ class _FeeAccountDetailScreenState
           final a = snapshot.data;
 
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: busy ? null : back,
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Fees'),
-                ),
-              ),
               if (busy) const LinearProgressIndicator(),
               if (error != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 9),
                 AdminErrorBanner(message: error!),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               if (state != null)
                 state
               else if (a == null)
@@ -495,14 +511,14 @@ class _FeeAccountDetailScreenState
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 13),
                   summary(a),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 15),
                   Text(
                     'Payment history',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 9),
                   paymentHistory(),
                 ],
             ],
@@ -836,7 +852,7 @@ class _FeeActionDialogState
                 },
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             if (create) ...[
               FieldLabel(
                 label: 'Discount (₹)',
@@ -869,7 +885,7 @@ class _FeeActionDialogState
                   },
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
             ],
             if (record) ...[
               FieldLabel(
@@ -894,7 +910,7 @@ class _FeeActionDialogState
                       : null,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               FieldLabel(
                 label: 'Transaction reference (optional)',
                 child: TextFormField(
@@ -911,10 +927,10 @@ class _FeeActionDialogState
                       : null,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
             ],
             dateField(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             FieldLabel(
               label: 'Notes',
               child: TextFormField(
@@ -950,7 +966,7 @@ class _FeeActionDialogState
               ),
             ),
           if (error != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 9),
             AdminErrorBanner(message: error!),
           ],
         ],

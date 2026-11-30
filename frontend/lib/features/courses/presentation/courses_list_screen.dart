@@ -4,10 +4,38 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../course_categories/data/course_category.dart';
 import '../../course_categories/data/course_category_repository.dart';
 import '../data/course.dart';
 import '../data/course_repository.dart';
+
+// Shared Rolex Academy visual language for the Courses module.
+class _CoursePalette {
+  static const navy = Color(0xFF173D36);
+  static const teal = Color(0xFF009E87);
+  static const darkTeal = Color(0xFF007D69);
+  static const aqua = Color(0xFF25C4A4);
+  static const background = Color(0xFFF0FAF5);
+  static const mint = Color(0xFFDDF8EB);
+  static const border = Color(0xFFCFEADF);
+  static const muted = Color(0xFF58786F);
+  static const white = Colors.white;
+  static const green = Color(0xFF059669);
+
+  static BoxDecoration card({double radius = 18}) => BoxDecoration(
+    color: white,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: border),
+    boxShadow: [
+      BoxShadow(
+        color: darkTeal.withValues(alpha: 0.055),
+        blurRadius: 18,
+        offset: const Offset(0, 5),
+      ),
+    ],
+  );
+}
 
 class CoursesListScreen extends ConsumerStatefulWidget {
   const CoursesListScreen({super.key});
@@ -108,128 +136,10 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      color: const Color(0xFFF8FAFC),
+      color: _CoursePalette.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top header matching screenshot ("Courses" + active badge + refresh + "+ Add course")
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: FutureBuilder<CoursePage>(
-              future: result,
-              builder: (context, snapshot) {
-                final rows = snapshot.connectionState == ConnectionState.done &&
-                    !snapshot.hasError &&
-                    snapshot.data != null
-                    ? snapshot.data!.results
-                    : const <Course>[];
-                final activeCount = rows.where((c) => c.isPublished).length;
-
-                final activeBadge = Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    snapshot.connectionState == ConnectionState.done &&
-                            !snapshot.hasError &&
-                            snapshot.data != null
-                        ? '$activeCount active'
-                        : '…',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: const Color(0xFF3730A3),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                );
-
-                final refreshButton = IconButton(
-                  onPressed: () => setState(reload),
-                  icon: const Icon(
-                    Icons.refresh_rounded,
-                    size: 20,
-                    color: Color(0xFF334155),
-                  ),
-                  tooltip: 'Refresh',
-                  visualDensity: VisualDensity.compact,
-                );
-
-                final addCourseButton = FilledButton.icon(
-                  onPressed: creating ? null : _openCreate,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add course'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF3730A3),
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(0, 46),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    textStyle: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                );
-
-                return LayoutBuilder(
-                  builder: (context, constraints) {
-                    final mobile = constraints.maxWidth < 520;
-
-                    final titleAndControls = Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Courses',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        activeBadge,
-                        const SizedBox(width: 2),
-                        refreshButton,
-                      ],
-                    );
-
-                    if (mobile) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          titleAndControls,
-                          const SizedBox(height: 12),
-                          SizedBox(width: double.infinity, child: addCourseButton),
-                        ],
-                      );
-                    }
-
-                    return Row(
-                      children: [
-                        Expanded(child: titleAndControls),
-                        const SizedBox(width: 16),
-                        addCourseButton,
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
           Expanded(
             child: FutureBuilder<CoursePage>(
               future: result,
@@ -266,20 +176,102 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
                 };
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 22),
                   children: [
-                    // 2x2 / Responsive KPI grid matching screenshot
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: FutureBuilder<CoursePage>(
+                        future: result,
+                        builder: (context, snapshot) {
+                          final courses = snapshot.data?.results ?? const <Course>[];
+                          final published = courses.where((c) => c.isPublished).length;
+                          return Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  _CoursePalette.darkTeal,
+                                  _CoursePalette.teal,
+                                  _CoursePalette.aqua,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: [BoxShadow(
+                                color: _CoursePalette.teal.withValues(alpha: 0.17),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              )],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(children: [
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text('Courses', style: TextStyle(
+                                          color: Colors.white, fontSize: 22,
+                                          fontWeight: FontWeight.w800,
+                                        )),
+                                        SizedBox(height: 4),
+                                        Text('Manage your course catalogue', style:
+                                        TextStyle(color: Color(0xFFE2FAF8), fontSize: 12)),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => setState(reload),
+                                    tooltip: 'Refresh',
+                                    icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                                  ),
+                                ]),
+                                const SizedBox(height: 12),
+                                Row(children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                                    ),
+                                    child: Text('${snapshot.hasData ? published.toString() : '…'} published',
+                                        style: const TextStyle(color: Colors.white,
+                                            fontWeight: FontWeight.w700, fontSize: 12)),
+                                  ),
+                                  const Spacer(),
+                                  FilledButton.icon(
+                                    onPressed: creating ? null : _openCreate,
+                                    icon: const Icon(Icons.add_rounded, size: 17),
+                                    label: const Text('Add Course'),
+                                    style: FilledButton.styleFrom(
+                                      foregroundColor: _CoursePalette.darkTeal,
+                                      backgroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                                    ),
+                                  ),
+                                ]),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+// 2x2 / Responsive KPI grid matching screenshot
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final width = constraints.maxWidth;
-                        final columns = width < 600
-                            ? 2
-                            : width < 1000
-                            ? 2
-                            : 4;
-                        const gap = 12.0;
+                        // Keep statistics side by side on phones and tablets.
+                        // The previous 340px breakpoint stacked all four cards.
+                        final columns = width < 1000 ? 2 : 4;
+                        const gap = 10.0;
                         final cardWidth =
-                            (width - gap * (columns - 1)) / columns;
+                            (width - gap * (columns - 1)) / columns - 0.1;
                         final draftsCount = rows.length - published;
 
                         return Wrap(
@@ -293,10 +285,10 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
                                     ? 'Total courses'
                                     : 'Matching',
                                 value: data == null ? '…' : '${data.count}',
-                                caption: 'All academy wings',
+                                caption: 'Registered courses',
                                 icon: Icons.menu_book_outlined,
-                                iconColor: const Color(0xFF4F46E5),
-                                iconBg: const Color(0xFFEEF2FF),
+                                iconColor: const Color(0xFF009E87),
+                                iconBg: const Color(0xFFDDF8EB),
                               ),
                             ),
                             SizedBox(
@@ -318,11 +310,11 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
                               child: _CourseStatCard(
                                 label: 'Featured',
                                 value: data == null ? '…' : '$featured',
-                                valueColor: const Color(0xFF1D4ED8),
-                                caption: 'Highlighted banner',
+                                valueColor: const Color(0xFF007D69),
+                                caption: 'Featured courses',
                                 icon: Icons.star_border_rounded,
-                                iconColor: const Color(0xFF1D4ED8),
-                                iconBg: const Color(0xFFEFF6FF),
+                                iconColor: const Color(0xFF007D69),
+                                iconBg: const Color(0xFFE4F9F7),
                               ),
                             ),
                             SizedBox(
@@ -330,10 +322,10 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
                               child: _CourseStatCard(
                                 label: 'Explore Listed',
                                 value: data == null ? '…' : '$online',
-                                caption: 'In public app feed',
+                                caption: 'Available to explore',
                                 icon: Icons.storefront_outlined,
-                                iconColor: const Color(0xFF4F46E5),
-                                iconBg: const Color(0xFFEEF2FF),
+                                iconColor: const Color(0xFF009E87),
+                                iconBg: const Color(0xFFDDF8EB),
                               ),
                             ),
                           ],
@@ -341,9 +333,9 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
                       },
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
 
-                    // Search bar with blue "Search" button
+// Search bar with blue "Search" button
                     _CourseSearchBar(
                       controller: searchController,
                       onSearch: applySearch,
@@ -357,7 +349,7 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
 
                     const SizedBox(height: 14),
 
-                    // Filter pill strip ("All", "Published", "Online", "Hybrid")
+// Filter pill strip ("All", "Published", "Online", "Hybrid")
                     if (data != null) ...[
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -427,7 +419,7 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
 
                     const SizedBox(height: 14),
 
-                    // Bottom Public Portal Sync status card matching screenshot
+// Bottom Public Portal Sync status card matching screenshot
                     _PublicPortalSyncCard(
                       publishedCount: published,
                     ),
@@ -442,11 +434,13 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
   }
 }
 
+
+
 class _CourseStatCard extends StatelessWidget {
   const _CourseStatCard({
     required this.label,
     required this.value,
-    this.valueColor = const Color(0xFF0F172A),
+    this.valueColor = _CoursePalette.navy,
     required this.caption,
     required this.icon,
     required this.iconColor,
@@ -463,185 +457,259 @@ class _CourseStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final Color accent;
+    final Color tint;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF334155),
-                    fontWeight: FontWeight.w500,
-                  ),
+    switch (label.toLowerCase()) {
+      case 'published':
+        accent = const Color(0xFF059669);
+        tint = const Color(0xFFDCFCE7);
+        break;
+      case 'featured':
+        accent = const Color(0xFF9333EA);
+        tint = const Color(0xFFF3E8FF);
+        break;
+      case 'explore listed':
+        accent = const Color(0xFF2563EB);
+        tint = const Color(0xFFDBEAFE);
+        break;
+      default:
+        accent = _CoursePalette.teal;
+        tint = _CoursePalette.mint;
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 170;
+
+        return Container(
+          height: 145,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(
+              color: _CoursePalette.border,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: _CoursePalette.darkTeal.withValues(
+                  alpha: 0.07,
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 18, color: iconColor),
+                blurRadius: 16,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Text(
-            value,
-            style: jakarta(
-              textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: valueColor,
-                fontSize: 28,
-                letterSpacing: -0.6,
-                fontFeatures: const [FontFeature.tabularFigures()],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 10 : 15,
+                    10,
+                    compact ? 10 : 15,
+                    8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Number and icon
+                      SizedBox(
+                        height: 40,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                value,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: compact ? 27 : 31,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1,
+                                  letterSpacing: -0.8,
+                                  color: accent,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Container(
+                              width: compact ? 36 : 40,
+                              height: compact ? 36 : 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: tint,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                icon,
+                                color: accent,
+                                size: compact ? 20 : 23,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      // Card title
+                      SizedBox(
+                        height: 36,
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: Text(
+                            label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: _CoursePalette.navy,
+                              fontSize: compact ? 13 : 14,
+                              height: 1.2,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      // Status badge
+                      Container(
+                        constraints: const BoxConstraints(
+                          minHeight: 29,
+                        ),
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tint,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: accent,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                caption,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: compact ? 10 : 11,
+                                  height: 1.15,
+                                  color: _CoursePalette.navy,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
+
+              // Bottom accent line
+              Container(
+                height: 5,
+                color: accent,
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: const Color(0xFF64748B),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
-class _CourseSearchBar extends StatelessWidget {
-  const _CourseSearchBar({
-    required this.controller,
-    required this.onSearch,
-    this.onClear,
-  });
 
+class _CourseSearchBar extends StatelessWidget {
+  const _CourseSearchBar({required this.controller,
+    required this.onSearch, this.onClear});
   final TextEditingController controller;
   final VoidCallback onSearch;
   final VoidCallback? onClear;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
+    decoration: _CoursePalette.card(radius: 15),
+    child: Row(children: [
+      const Icon(Icons.search_rounded, size: 20, color: _CoursePalette.teal),
+      const SizedBox(width: 8),
+      Expanded(child: TextField(
+        controller: controller,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => onSearch(),
+        decoration: const InputDecoration(
+          hintText: 'Search courses...',
+          hintStyle: TextStyle(color: _CoursePalette.muted, fontSize: 12),
+          border: InputBorder.none, isDense: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 10),
+        ),
+      )),
+      if (onClear != null) IconButton(
+        onPressed: onClear,
+        icon: const Icon(Icons.close_rounded, size: 17),
+        color: _CoursePalette.muted,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+        padding: EdgeInsets.zero,
       ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: Color(0xFF94A3B8),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => onSearch(),
-              decoration: const InputDecoration(
-                hintText: 'Search by course name or code...',
-                hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 10),
-              ),
-            ),
-          ),
-          if (onClear != null)
-            IconButton(
-              onPressed: onClear,
-              icon: const Icon(
-                Icons.close_rounded,
-                size: 18,
-                color: Color(0xFF94A3B8),
-              ),
-              visualDensity: VisualDensity.compact,
-            ),
-          const SizedBox(width: 4),
-          FilledButton(
-            onPressed: onSearch,
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF3730A3),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text(
-              'Search',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
+      const SizedBox(width: 4),
+      FilledButton(onPressed: onSearch,
+        style: FilledButton.styleFrom(
+          backgroundColor: _CoursePalette.teal,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(0, 38),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        ),
+        child: const Text('Search', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
       ),
-    );
-  }
+    ]),
+  );
 }
 
 class _CourseFilterPill extends StatelessWidget {
-  const _CourseFilterPill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
+  const _CourseFilterPill({required this.label,
+    required this.selected, required this.onTap});
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? const Color(0xFF3730A3) : Colors.white,
+  Widget build(BuildContext context) => Material(
+    color: selected ? _CoursePalette.teal : Colors.white,
+    borderRadius: BorderRadius.circular(999),
+    child: InkWell(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color:
-              selected ? const Color(0xFF3730A3) : const Color(0xFFE2E8F0),
-            ),
-          ),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: selected ? Colors.white : const Color(0xFF475569),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: selected ? _CoursePalette.teal : _CoursePalette.border),
         ),
+        child: Text(label, style: TextStyle(fontSize: 11,
+            color: selected ? Colors.white : _CoursePalette.navy,
+            fontWeight: FontWeight.w700)),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _CourseCatalogueCard extends StatelessWidget {
@@ -669,144 +737,160 @@ class _CourseCatalogueCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
+          padding: const EdgeInsets.all(12),
+          decoration: _CoursePalette.card(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top row: Avatar + Course title/featured/subtitle/code + Price & Published pill
+
+// TOP SECTION
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 42,
+                    height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: course.isFeatured
-                          ? const Color(0xFF3730A3)
-                          : const Color(0xFFEEF2FF),
-                      borderRadius: BorderRadius.circular(14),
+                      color: const Color(0xFF009E87),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                     child: Text(
                       avatarText,
                       style: TextStyle(
-                        color: course.isFeatured
-                            ? Colors.white
-                            : const Color(0xFF3730A3),
+                        color: Colors.white,
                         fontWeight: FontWeight.w800,
-                        fontSize: 14,
+                        fontSize: 13,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+
+                  const SizedBox(width: 10),
+
+// COURSE INFORMATION
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           course.name,
-                          maxLines: 1,
+                          maxLines: 2,
+                          softWrap: true,
                           overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleMedium?.copyWith(
+                          style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF0F172A),
+                            fontSize: 14,
+                            height: 1.3,
+                            color: const Color(0xFF173D36),
                           ),
                         ),
+
                         if (course.isFeatured) ...[
                           const SizedBox(height: 5),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
+                              horizontal: 7,
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDBEAFE),
+                              color: const Color(0xFFDDF8EB),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: Row(
+                            child: const Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: const [
+                              children: [
                                 Icon(
                                   Icons.star_rounded,
                                   size: 12,
-                                  color: Color(0xFF1D4ED8),
+                                  color: Color(0xFF007D69),
                                 ),
-                                SizedBox(width: 4),
+                                SizedBox(width: 3),
                                 Text(
                                   'Featured',
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1D4ED8),
+                                    color: Color(0xFF007D69),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ],
+
                         if (course.description.trim().isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
                             course.description,
-                            maxLines: 1,
+                            maxLines: 2,
+                            softWrap: true,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFF64748B),
+                              fontSize: 11,
+                              height: 1.3,
+                              color: const Color(0xFF58786F),
                             ),
                           ),
                         ],
-                        const SizedBox(height: 6),
+
+                        const SizedBox(height: 5),
+
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
-                            vertical: 3,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
+                            color: const Color(0xFFF2FBF6),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             course.code,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontFamily: 'monospace',
-                              fontSize: 11,
+                              fontSize: 10,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF475569),
+                              color: Color(0xFF58786F),
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+
+                  const SizedBox(width: 8),
+
+// PRICE & STATUS
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
-                        '₹${course.price}',
-                        style: jakarta(
-                          textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF1D4ED8),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
+                      ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 90),
+                          child: Text(
+                            '₹${course.price}',
+                            maxLines: 1,
+                            style: jakarta(
+                              textTheme.titleSmall?.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF007D69),
+                              ),
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          )),
+
+                      const SizedBox(height: 7),
+
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
+                          horizontal: 8,
+                          vertical: 5,
                         ),
                         decoration: BoxDecoration(
                           color: course.isPublished
                               ? const Color(0xFFDCFCE7)
-                              : const Color(0xFFF1F5F9),
+                              : const Color(0xFFF2FBF6),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Row(
@@ -818,18 +902,19 @@ class _CourseCatalogueCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: course.isPublished
                                     ? const Color(0xFF16A34A)
-                                    : const Color(0xFF64748B),
+                                    : const Color(0xFF58786F),
                                 shape: BoxShape.circle,
                               ),
                             ),
-                            const SizedBox(width: 5),
+                            const SizedBox(width: 4),
                             Text(
                               course.isPublished ? 'Published' : 'Draft',
                               style: textTheme.labelSmall?.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
                                 color: course.isPublished
                                     ? const Color(0xFF15803D)
-                                    : const Color(0xFF475569),
-                                fontWeight: FontWeight.w700,
+                                    : const Color(0xFF58786F),
                               ),
                             ),
                           ],
@@ -842,82 +927,103 @@ class _CourseCatalogueCard extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Bottom soft strip with mode, category, duration & chevron
+// BOTTOM INFORMATION STRIP
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: _CoursePalette.mint,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      modeIcon,
-                      size: 14,
-                      color: const Color(0xFF475569),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      modeLabel,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: const Color(0xFF334155),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if ((course.categoryName ?? '').isNotEmpty) ...[
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          '•',
-                          style: TextStyle(color: Color(0xFF94A3B8)),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.record_voice_over_outlined,
-                        size: 14,
-                        color: Color(0xFF475569),
-                      ),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          course.categoryName!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF334155),
-                            fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 7,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                modeIcon,
+                                size: 14,
+                                color: const Color(0xFF58786F),
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                modeLabel,
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontSize: 11,
+                                  color: const Color(0xFF173D36),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
+
+                          if ((course.categoryName ?? '').isNotEmpty)
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 125,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.record_voice_over_outlined,
+                                    size: 14,
+                                    color: Color(0xFF58786F),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      course.categoryName!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.labelMedium?.copyWith(
+                                        fontSize: 11,
+                                        color: const Color(0xFF173D36),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                          if (course.durationMonths != null)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.schedule_rounded,
+                                  size: 14,
+                                  color: Color(0xFF58786F),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${course.durationMonths} months',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontSize: 11,
+                                    color: const Color(0xFF173D36),
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
                       ),
-                    ],
-                    if (course.durationMonths != null) ...[
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          '•',
-                          style: TextStyle(color: Color(0xFF94A3B8)),
-                        ),
-                      ),
-                      const Icon(
-                        Icons.schedule_rounded,
-                        size: 14,
-                        color: Color(0xFF475569),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${course.durationMonths} months',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: const Color(0xFF334155),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                    const Spacer(),
+                    ),
+
+                    const SizedBox(width: 5),
+
                     const Icon(
                       Icons.chevron_right_rounded,
-                      size: 18,
-                      color: Color(0xFF94A3B8),
+                      size: 19,
+                      color: Color(0xFF7C999B),
                     ),
                   ],
                 ),
@@ -940,11 +1046,11 @@ class _PublicPortalSyncCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: const Color(0xFFF2FBF6),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFCFEADF)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -953,13 +1059,13 @@ class _PublicPortalSyncCard extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: const Color(0xFFEEF2FF),
+              color: const Color(0xFFDDF8EB),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.verified_user_outlined,
               size: 18,
-              color: Color(0xFF3730A3),
+              color: Color(0xFF009E87),
             ),
           ),
           const SizedBox(width: 12),
@@ -968,17 +1074,17 @@ class _PublicPortalSyncCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Public Portal Sync: Live',
+                  'Public Portal Sync',
                   style: textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF173D36),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'All $publishedCount active courses are visible on mobile explorer apps.',
+                  '$publishedCount published courses are ready for the public portal.',
                   style: textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF64748B),
+                    color: const Color(0xFF58786F),
                     height: 1.4,
                   ),
                 ),

@@ -675,366 +675,249 @@ class _BannerDetailScreenState
             );
           }
 
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: locked ? null : back,
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Banners'),
-                ),
-              ),
-              const SizedBox(height: 12),
-              AdminPageHeader(
-                title: 'Banner Details',
-                subtitle: 'Edit the image, action and schedule.',
-                actions: [
-                  AdminOutlineButton(
-                    label: deleting ? 'Deleting...' : 'Delete',
-                    icon: Icons.delete_outline,
-                    danger: true,
-                    onPressed: editable ? deleteBanner : null,
+          final textTheme = Theme.of(context).textTheme;
+          const teal = Color(0xFF009E87);
+          const navy = Color(0xFF173D36);
+          const muted = Color(0xFF607D80);
+
+          return LayoutBuilder(builder: (context, constraints) {
+            final compact = constraints.maxWidth < 650;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(0, 0, 0, 28),
+              children: [
+                Container(
+                  padding: EdgeInsets.all(compact ? 18 : 24),
+                  decoration: BoxDecoration(
+                    gradient: kAdminGradient,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [BoxShadow(color: teal.withValues(alpha: .17), blurRadius: 18, offset: const Offset(0, 7))],
                   ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              AdminCard(
-                child: Form(
-                  key: form,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 12,
                     children: [
-                      FieldLabel(
-                        label: 'Title',
-                        required: true,
-                        child: TextFormField(
-                          controller: title,
-                          enabled: editable,
-                          maxLength: 160,
-                          decoration: adminFieldDecoration(
-                            context,
-                            hint: 'Banner title',
-                          ),
-                          validator: (v) =>
-                          v == null || v.trim().isEmpty
-                              ? 'Title is required.'
-                              : v.trim().length > 160
-                              ? 'Use at most 160 characters.'
-                              : null,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FieldLabel(
-                        label: 'Subtitle',
-                        child: TextFormField(
-                          controller: subtitle,
-                          enabled: editable,
-                          minLines: 2,
-                          maxLines: 4,
-                          decoration: adminFieldDecoration(
-                            context,
-                            hint: 'Optional subtitle',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FieldLabel(
-                        label: 'Banner image',
-                        child: Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.stretch,
-                          children: [
-                            if (imageBytes == null &&
-                                banner.imageUrl.isNotEmpty)
-                              ClipRRect(
-                                borderRadius:
-                                BorderRadius.circular(12),
-                                child: Image.network(
-                                  banner.imageUrl,
-                                  height: 180,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
-                                  const SizedBox(
-                                    height: 80,
-                                    child: Center(
-                                      child: Text(
-                                        'Preview unavailable.',
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            if (imageBytes != null) ...[
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: AspectRatio(
-                                  aspectRatio: 16 / 7,
-                                  child: Image.memory(
-                                    imageBytes!,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => const SizedBox(
-                                      height: 80,
-                                      child: Center(
-                                        child: Text('Preview unavailable.'),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(imageName!),
-                              Text(
-                                '${(imageBytes!.length / 1024 / 1024).toStringAsFixed(2)} MB',
-                              ),
-                            ],
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 12,
-                              runSpacing: 8,
-                              children: [
-                                AdminOutlineButton(
-                                  label: 'Replace Image',
-                                  icon: Icons.image_outlined,
-                                  onPressed:
-                                  editable ? pickImage : null,
-                                ),
-                                if (imageBytes != null)
-                                  AdminOutlineButton(
-                                    label: 'Keep Saved Image',
-                                    icon: Icons.close,
-                                    onPressed: editable
-                                        ? () => setState(() {
-                                      imageBytes = null;
-                                      imageName = null;
-                                      error = null;
-                                    })
-                                        : null,
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'JPEG, PNG or WebP. Maximum size: 5 MB.',
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      if (!courseChanged &&
-                          existingCourseName != null) ...[
-                        Text(
-                          'Current course: $existingCourseName',
-                        ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: editable
-                                ? () => setState(() {
-                              courseChanged = true;
-                              courseUuid = null;
-                            })
-                                : null,
-                            child: const Text(
-                              'Change / remove course',
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (courseChanged &&
-                          existingCourseName != null)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: editable
-                                ? () => setState(() {
-                              courseChanged = false;
-                              courseUuid = null;
-                              actionUrl.clear();
-                              error = null;
-                            })
-                                : null,
-                            child: const Text(
-                              'Keep current course',
-                            ),
-                          ),
-                        ),
-                      if (courseChanged ||
-                          existingCourseName == null)
-                        FieldLabel(
-                          label: 'Course (optional)',
-                          child: DropdownButtonFormField<String>(
-                            key: ValueKey(
-                              '${courseUuid}_${courses.length}',
-                            ),
-                            value: courseUuid,
-                            isExpanded: true,
-                            decoration: adminFieldDecoration(
-                              context,
-                              hint: 'No course action',
-                            ),
-                            items: [
-                              const DropdownMenuItem<String>(
-                                value: null,
-                                child: Text('No course action'),
-                              ),
-                              for (final course in courses)
-                                DropdownMenuItem(
-                                  value: course.uuid,
-                                  child: Text(
-                                    '${course.name} (${course.code})'
-                                        '${course.isActive ? '' : ' — inactive'}',
-                                    overflow:
-                                    TextOverflow.ellipsis,
-                                  ),
-                                ),
-                            ],
-                            onChanged: editable &&
-                                !loadingCourses &&
-                                courseError == null
-                                ? (v) => setState(() {
-                              courseChanged = true;
-                              courseUuid = v;
-
-                              if (v != null) {
-                                actionUrl.clear();
-                              }
-
-                              error = null;
-                            })
-                                : null,
-                          ),
-                        ),
-                      if (loadingCourses) ...[
-                        const SizedBox(height: 8),
-                        const LinearProgressIndicator(),
-                      ],
-                      if (courseError != null) ...[
-                        const SizedBox(height: 12),
-                        AdminErrorBanner(
-                          message: courseError!,
-                        ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed:
-                            editable ? loadCourses : null,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Retry courses'),
-                          ),
-                        ),
-                      ],
-                      if (!publiclyEligible) ...[
-                        const SizedBox(height: 12),
-                        const Text(
-                          'This course banner will appear publicly '
-                              'only when the course is active, published '
-                              'and enabled for online purchase.',
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      FieldLabel(
-                        label: 'External action URL',
-                        child: TextFormField(
-                          controller: actionUrl,
-                          enabled: editable && !hasCourse,
-                          maxLength: 200,
-                          keyboardType: TextInputType.url,
-                          validator: urlError,
-                          decoration: adminFieldDecoration(
-                            context,
-                            hint: 'https://example.com',
-                            helper:
-                            'Use a course or an external URL.',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FieldLabel(
-                        label: 'Action label',
-                        child: TextFormField(
-                          controller: actionLabel,
-                          enabled: editable,
-                          maxLength: 60,
-                          decoration: adminFieldDecoration(
-                            context,
-                            hint: 'View Course',
-                          ),
-                          validator: (v) =>
-                          (v?.trim().length ?? 0) > 60
-                              ? 'Use at most 60 characters.'
-                              : null,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FieldLabel(
-                        label: 'Display order',
-                        required: true,
-                        child: TextFormField(
-                          controller: displayOrder,
-                          enabled: editable,
-                          keyboardType: TextInputType.number,
-                          validator: orderError,
-                          decoration: adminFieldDecoration(
-                            context,
-                            hint: '0',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      dateField('Starts at', startsAt, true),
-                      const SizedBox(height: 16),
-                      dateField('Ends at', endsAt, false),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Dates use local time. Clear a date '
-                            'to remove that schedule limit.',
-                      ),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Active'),
-                        value: isActive,
-                        onChanged: editable
-                            ? (v) => setState(() => isActive = v)
-                            : null,
-                      ),
-                      if (error != null) ...[
-                        const SizedBox(height: 12),
-                        AdminErrorBanner(message: error!),
-                      ],
-                      const SizedBox(height: 20),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 8,
-                        children: [
-                          AdminOutlineButton(
-                            label: 'Back to Banners',
-                            onPressed: locked ? null : back,
-                          ),
-                          GradientButton(
-                            label: 'Save Changes',
-                            icon: Icons.save_outlined,
-                            loading: saving,
-                            onPressed: editable &&
-                                (!courseChanged ||
-                                    (!loadingCourses &&
-                                        courseError == null))
-                                ? save
-                                : null,
-                          ),
-                        ],
+                      SizedBox(width: compact ? constraints.maxWidth - 36 : 430, child: Row(children: [
+                        Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.image_outlined, color: Colors.white, size: 26)),
+                        const SizedBox(width: 13),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Banner Details', style: textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 4),
+                          const Text('Manage your home page banner', style: TextStyle(color: Color(0xFFE5FFFB), fontSize: 12)),
+                        ])),
+                      ])),
+                      OutlinedButton.icon(
+                        onPressed: editable ? deleteBanner : null,
+                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                        label: Text(deleting ? 'Deleting...' : 'Delete Banner'),
+                        style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: .65)), backgroundColor: Colors.white.withValues(alpha: .10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
-          );
+                const SizedBox(height: 16),
+                Form(
+                  key: form,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _BannerEditSection(
+                      icon: Icons.photo_library_outlined,
+                      title: 'Banner Image',
+                      caption: 'Preview your current banner or replace the image',
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Container(
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(color: const Color(0xFFF5FCF8), borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFE0EFE8))),
+                          child: AspectRatio(
+                            aspectRatio: compact ? 16 / 9 : 16 / 6,
+                            child: imageBytes != null
+                                ? Image.memory(imageBytes!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const _BannerImagePlaceholder())
+                                : banner.imageUrl.isNotEmpty
+                                ? Image.network(banner.imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const _BannerImagePlaceholder())
+                                : const _BannerImagePlaceholder(),
+                          ),
+                        ),
+                        if (imageName != null) ...[
+                          const SizedBox(height: 9),
+                          Text(imageName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: navy, fontWeight: FontWeight.w600)),
+                          Text('${(imageBytes!.length / 1024 / 1024).toStringAsFixed(2)} MB', style: const TextStyle(color: muted, fontSize: 12)),
+                        ],
+                        const SizedBox(height: 12),
+                        Wrap(spacing: 10, runSpacing: 8, children: [
+                          AdminOutlineButton(label: picking ? 'Selecting...' : 'Replace Image', icon: Icons.upload_file_rounded, onPressed: editable ? pickImage : null),
+                          if (imageBytes != null) AdminOutlineButton(label: 'Keep Saved Image', icon: Icons.undo_rounded, onPressed: editable ? () => setState(() { imageBytes = null; imageName = null; error = null; }) : null),
+                        ]),
+                        const SizedBox(height: 9),
+                        const Text('JPEG, PNG or WebP • Maximum 5 MB', style: TextStyle(color: muted, fontSize: 12)),
+                      ]),
+                    ),
+                    const SizedBox(height: 14),
+                    _BannerEditSection(
+                      icon: Icons.edit_note_rounded,
+                      title: 'Banner Information',
+                      caption: 'Edit the title and supporting description',
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        FieldLabel(label: 'Title', required: true, child: TextFormField(
+                          controller: title, enabled: editable, maxLength: 160,
+                          decoration: adminFieldDecoration(context, hint: 'Banner title', icon: Icons.title_rounded),
+                          validator: (v) => v == null || v.trim().isEmpty ? 'Title is required.' : v.trim().length > 160 ? 'Use at most 160 characters.' : null,
+                        )),
+                        const SizedBox(height: 12),
+                        FieldLabel(label: 'Subtitle', child: TextFormField(
+                          controller: subtitle, enabled: editable, minLines: 2, maxLines: 4,
+                          decoration: adminFieldDecoration(context, hint: 'Optional subtitle', icon: Icons.notes_rounded),
+                        )),
+                      ]),
+                    ),
+                    const SizedBox(height: 14),
+                    _BannerEditSection(
+                      icon: Icons.touch_app_outlined,
+                      title: 'Banner Action',
+                      caption: 'Link to a course or an external website',
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        if (!courseChanged && existingCourseName != null) ...[
+                          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFDDF8EB), borderRadius: BorderRadius.circular(12)), child: Row(children: [
+                            const Icon(Icons.school_outlined, color: teal), const SizedBox(width: 10),
+                            Expanded(child: Text('Current course: $existingCourseName', style: const TextStyle(color: navy, fontWeight: FontWeight.w600))),
+                          ])),
+                          Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: editable ? () => setState(() { courseChanged = true; courseUuid = null; }) : null, child: const Text('Change / remove course'))),
+                        ],
+                        if (courseChanged && existingCourseName != null)
+                          Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: editable ? () => setState(() { courseChanged = false; courseUuid = null; actionUrl.clear(); error = null; }) : null, child: const Text('Keep current course'))),
+                        if (courseChanged || existingCourseName == null)
+                          FieldLabel(label: 'Course (optional)', child: DropdownButtonFormField<String>(
+                            key: ValueKey('${courseUuid}_${courses.length}'), value: courseUuid, isExpanded: true,
+                            decoration: adminFieldDecoration(context, hint: 'No course action', icon: Icons.school_outlined),
+                            items: [
+                              const DropdownMenuItem<String>(value: null, child: Text('No course action')),
+                              for (final course in courses) DropdownMenuItem(value: course.uuid, child: Text('${course.name} (${course.code})${course.isActive ? '' : ' — inactive'}', overflow: TextOverflow.ellipsis)),
+                            ],
+                            onChanged: editable && !loadingCourses && courseError == null ? (v) => setState(() { courseChanged = true; courseUuid = v; if (v != null) actionUrl.clear(); error = null; }) : null,
+                          )),
+                        if (loadingCourses) ...[const SizedBox(height: 8), const LinearProgressIndicator()],
+                        if (courseError != null) ...[
+                          const SizedBox(height: 10),
+                          AdminErrorBanner(message: courseError!),
+                          Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: editable ? loadCourses : null, icon: const Icon(Icons.refresh), label: const Text('Retry courses'))),
+                        ],
+                        if (!publiclyEligible) ...[
+                          const SizedBox(height: 8),
+                          const _BannerNotice(icon: Icons.info_outline_rounded, text: 'This course banner will appear publicly only when the course is active, published and enabled for online purchase.'),
+                        ],
+                        const SizedBox(height: 12),
+                        FieldLabel(label: 'External action URL', child: TextFormField(
+                          controller: actionUrl, enabled: editable && !hasCourse, maxLength: 200,
+                          keyboardType: TextInputType.url, validator: urlError,
+                          decoration: adminFieldDecoration(context, hint: 'https://example.com', icon: Icons.link_rounded, helper: 'Use a course or an external URL.'),
+                        )),
+                        const SizedBox(height: 12),
+                        FieldLabel(label: 'Action label', child: TextFormField(
+                          controller: actionLabel, enabled: editable, maxLength: 60,
+                          decoration: adminFieldDecoration(context, hint: 'View Course', icon: Icons.ads_click_outlined),
+                          validator: (v) => (v?.trim().length ?? 0) > 60 ? 'Use at most 60 characters.' : null,
+                        )),
+                      ]),
+                    ),
+                    const SizedBox(height: 14),
+                    _BannerEditSection(
+                      icon: Icons.tune_rounded,
+                      title: 'Display & Schedule',
+                      caption: 'Set banner priority, timing and visibility',
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        FieldLabel(label: 'Display order', required: true, child: TextFormField(
+                          controller: displayOrder, enabled: editable, keyboardType: TextInputType.number,
+                          validator: orderError, decoration: adminFieldDecoration(context, hint: '0', icon: Icons.sort_rounded),
+                        )),
+                        const SizedBox(height: 12),
+                        LayoutBuilder(builder: (context, dimensions) {
+                          if (dimensions.maxWidth < 500) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [dateField('Starts at', startsAt, true), const SizedBox(height: 12), dateField('Ends at', endsAt, false)]);
+                          return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: dateField('Starts at', startsAt, true)), const SizedBox(width: 12), Expanded(child: dateField('Ends at', endsAt, false))]);
+                        }),
+                        const SizedBox(height: 8),
+                        const Text('Dates use local time. Clear a date to remove that schedule limit.', style: TextStyle(color: muted, fontSize: 12)),
+                        const SizedBox(height: 12),
+                        Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFE0EFE8)), color: const Color(0xFFFBFEFC)), child: SwitchListTile.adaptive(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                          title: const Text('Active banner', style: TextStyle(color: navy, fontWeight: FontWeight.w700, fontSize: 14)),
+                          subtitle: const Text('Control whether this banner is enabled', style: TextStyle(fontSize: 12, color: muted)),
+                          activeColor: teal,
+                          value: isActive, onChanged: editable ? (v) => setState(() => isActive = v) : null,
+                        )),
+                      ]),
+                    ),
+                    if (error != null) ...[const SizedBox(height: 14), AdminErrorBanner(message: error!)],
+                    const SizedBox(height: 18),
+                    Center(child: ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: compact ? 190 : 230, maxWidth: 320),
+                      child: GradientButton(label: 'Save Changes', icon: Icons.save_outlined, loading: saving,
+                        onPressed: editable && (!courseChanged || (!loadingCourses && courseError == null)) ? save : null,
+                        height: 48,
+                      ),
+                    )),
+                  ]),
+                ),
+              ],
+            );
+          });
         },
       ),
     );
   }
+}
+
+
+class _BannerEditSection extends StatelessWidget {
+  const _BannerEditSection({required this.icon, required this.title, required this.caption, required this.child});
+  final IconData icon;
+  final String title;
+  final String caption;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFE0EFE8)),
+      boxShadow: [BoxShadow(color: const Color(0xFF009E87).withValues(alpha: .04), blurRadius: 16, offset: const Offset(0, 5))],
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Container(width: 39, height: 39, decoration: BoxDecoration(color: const Color(0xFFDDF8EB), borderRadius: BorderRadius.circular(11)), child: Icon(icon, color: const Color(0xFF009E87), size: 21)),
+        const SizedBox(width: 11),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: const TextStyle(color: Color(0xFF173D36), fontSize: 16, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 2),
+          Text(caption, style: const TextStyle(color: Color(0xFF607D80), fontSize: 12)),
+        ])),
+      ]),
+      const SizedBox(height: 15),
+      child,
+    ]),
+  );
+}
+
+class _BannerImagePlaceholder extends StatelessWidget {
+  const _BannerImagePlaceholder();
+  @override
+  Widget build(BuildContext context) => const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    Icon(Icons.image_not_supported_outlined, color: Color(0xFF009E87), size: 36),
+    SizedBox(height: 6),
+    Text('Preview unavailable', style: TextStyle(color: Color(0xFF607D80), fontSize: 12)),
+  ]));
+}
+
+class _BannerNotice extends StatelessWidget {
+  const _BannerNotice({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: const Color(0xFFDDF8EB), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE0EFE8))),
+    child: Row(children: [Icon(icon, color: const Color(0xFF009E87), size: 20), const SizedBox(width: 9), Expanded(child: Text(text, style: const TextStyle(color: Color(0xFF173D36), fontSize: 12, height: 1.4)))]),
+  );
 }
 
 String _date(DateTime? value) {

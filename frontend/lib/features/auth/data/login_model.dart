@@ -1,8 +1,5 @@
 class LoginRequest {
-  const LoginRequest({
-    required this.email,
-    required this.password,
-  });
+  const LoginRequest({required this.email, required this.password});
 
   final String email;
   final String password;
@@ -34,10 +31,7 @@ class LoginResponse {
 }
 
 class LoginData {
-  const LoginData({
-    required this.user,
-    required this.tokens,
-  });
+  const LoginData({required this.user, required this.tokens});
 
   final AuthUser user;
   final AuthTokens tokens;
@@ -89,16 +83,14 @@ class AuthUser {
       firmUuid: json['firm_uuid'] as String?,
       firmName: json['firm_name'] as String?,
       isActive: json['is_active'] as bool? ?? false,
-      dateJoined: DateTime.tryParse(json['date_joined'] as String? ?? '') ?? DateTime.now(),
+      dateJoined: DateTime.tryParse(json['date_joined'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }
 
 class AuthTokens {
-  const AuthTokens({
-    required this.access,
-    required this.refresh,
-  });
+  const AuthTokens({required this.access, required this.refresh});
 
   final String access;
   final String refresh;

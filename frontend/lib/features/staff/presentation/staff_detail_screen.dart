@@ -157,16 +157,20 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   InitialsBadge(label: adminInitials(name)),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           name,
-                          style: Theme.of(context).textTheme.headlineSmall,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF173D36),
+                          ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
                         Wrap(
                           spacing: 10,
                           runSpacing: 8,
@@ -190,42 +194,45 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
-            AdminCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Staff information',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 14),
-                  _InfoRow(label: 'Employee ID', value: staff.employeeId),
-                  _InfoRow(label: 'First name', value: staff.firstName),
-                  _InfoRow(label: 'Last name', value: staff.lastName),
-                  _InfoRow(label: 'Email', value: staff.email),
-                  _InfoRow(label: 'Phone', value: staff.phone),
-                  _InfoRow(
-                    label: 'Designation',
-                    value: staff.designation,
-                  ),
-                  _InfoRow(
-                    label: 'Department',
-                    value: staff.department,
-                  ),
-                  _InfoRow(
-                    label: 'Joined date',
-                    value: staff.joinedDate ?? '',
-                  ),
-                  _InfoRow(
-                    label: 'Academy',
-                    value: staff.firmName ?? '',
-                  ),
-                  _InfoRow(label: 'Address', value: staff.address),
-                ],
+            const SizedBox(height: 12),
+            Text(
+              'Staff information',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF173D36),
+                fontSize: 18,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 10),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 960 ? 4 : 2;
+                const gap = 10.0;
+                final tileWidth =
+                    (constraints.maxWidth - gap * (columns - 1)) / columns;
+                final details = <Widget>[
+                  _StaffInfoTile(label: 'Employee ID', value: staff.employeeId),
+                  _StaffInfoTile(label: 'First name', value: staff.firstName),
+                  _StaffInfoTile(label: 'Last name', value: staff.lastName),
+                  _StaffInfoTile(label: 'Email', value: staff.email),
+                  _StaffInfoTile(label: 'Phone', value: staff.phone),
+                  _StaffInfoTile(label: 'Designation', value: staff.designation),
+                  _StaffInfoTile(label: 'Department', value: staff.department),
+                  _StaffInfoTile(label: 'Joined date', value: staff.joinedDate ?? ''),
+                  _StaffInfoTile(label: 'Academy', value: staff.firmName ?? ''),
+                  _StaffInfoTile(label: 'Address', value: staff.address),
+                ];
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final tile in details)
+                      SizedBox(width: tileWidth, child: tile),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -248,7 +255,7 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
               ],
             ),
             if (busy) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               const LinearProgressIndicator(),
             ],
           ],
@@ -258,44 +265,51 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
   );
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
+class _StaffInfoTile extends StatelessWidget {
+  const _StaffInfoTile({required this.label, required this.value});
 
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final labelWidget = Text(label, style: textTheme.bodySmall);
-    final valueWidget = SelectableText(
-      value.trim().isEmpty ? '—' : value,
-      style: textTheme.bodyMedium,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < 480) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                labelWidget,
-                const SizedBox(height: 4),
-                valueWidget,
-              ],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 160, child: labelWidget),
-              const SizedBox(width: 16),
-              Expanded(child: valueWidget),
-            ],
-          );
-        },
+    final display = value.trim().isEmpty ? '—' : value.trim();
+    return Container(
+      constraints: const BoxConstraints(minHeight: 100),
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFCFEADF)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF007D69).withValues(alpha: 0.045),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF58786F))),
+          const SizedBox(height: 6),
+          SelectableText(
+            display,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              height: 1.3,
+              color: Color(0xFF173D36),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -450,7 +464,7 @@ class _EditStaffDialogState extends State<_EditStaffDialog> {
               mandatory: true,
               maxLength: 50,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             FormRow(
               left: field(
                 label: 'First name',
@@ -464,7 +478,7 @@ class _EditStaffDialogState extends State<_EditStaffDialog> {
                 maxLength: 100,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Email',
               controller: email,
@@ -479,26 +493,26 @@ class _EditStaffDialogState extends State<_EditStaffDialog> {
                     : 'Enter a valid email';
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Phone',
               controller: phone,
               maxLength: 20,
               keyboardType: TextInputType.phone,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Designation',
               controller: designation,
               maxLength: 150,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Department',
               controller: department,
               maxLength: 150,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Address',
               controller: address,
@@ -506,7 +520,7 @@ class _EditStaffDialogState extends State<_EditStaffDialog> {
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             FieldLabel(
               label: 'Joined date',
               child: ListTile(
@@ -534,7 +548,7 @@ class _EditStaffDialogState extends State<_EditStaffDialog> {
               ),
             ),
             if (error != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               AdminErrorBanner(message: error!),
             ],
           ],

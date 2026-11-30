@@ -447,306 +447,259 @@ class _BannerCreateScreenState extends ConsumerState<BannerCreateScreen> {
         ),
       );
 
+// Local presentation helpers; existing form and repository logic stays unchanged.
+  Widget _sectionTitle(IconData icon, String label, String description) => Row(
+    children: [
+      Container(
+        width: 40, height: 40,
+        decoration: BoxDecoration(color: const Color(0xFFDDF8EB), borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, color: const Color(0xFF009E87), size: 21),
+      ),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF173D36))),
+        const SizedBox(height: 3),
+        Text(description, style: const TextStyle(fontSize: 12, color: Color(0xFF58786F))),
+      ])),
+    ],
+  );
+
+  Widget _panel({required Widget child}) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFE0EFE8)),
+      boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: .04), blurRadius: 18, offset: const Offset(0, 5))],
+    ),
+    child: child,
+  );
+
+  Widget _hint(IconData icon, String message) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+    decoration: BoxDecoration(color: const Color(0xFFEBF9F1), borderRadius: BorderRadius.circular(12)),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, size: 18, color: const Color(0xFF009E87)),
+      const SizedBox(width: 9),
+      Expanded(child: Text(message, style: const TextStyle(fontSize: 12, height: 1.45, color: Color(0xFF315D60)))),
+    ]),
+  );
+
   @override
   Widget build(BuildContext context) {
     Course? selected;
-
     for (final course in courses) {
       if (course.uuid == courseUuid) selected = course;
     }
-
     final publiclyEligible = selected == null ||
-        (selected.isActive &&
-            selected.isPublished &&
-            selected.isPurchasableOnline);
+        (selected.isActive && selected.isPublished && selected.isPurchasableOnline);
 
     return PopScope(
       canPop: !locked,
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: locked ? null : back,
-              icon: const Icon(Icons.arrow_back),
-              label: const Text('Banners'),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final compact = constraints.maxWidth < 640;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 28),
+          children: [
+            Container(
+              padding: EdgeInsets.all(compact ? 18 : 24),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFF008C78), Color(0xFF009E87), Color(0xFF38C6A7)]),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(children: [
+                Container(width: 48, height: 48,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .17), borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.add_photo_alternate_outlined, color: Colors.white, size: 27)),
+                const SizedBox(width: 14),
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Create Banner', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white)),
+                  SizedBox(height: 4),
+                  Text('Create a promotional banner for the home page.', style: TextStyle(fontSize: 13, color: Color(0xFFF0FFF8))),
+                ])),
+              ]),
             ),
-          ),
-          const SizedBox(height: 12),
-          const AdminPageHeader(
-            title: 'Create Banner',
-            subtitle:
-            'Add an image and an optional action to the home page.',
-          ),
-          const SizedBox(height: 24),
-          AdminCard(
-            child: Form(
+            const SizedBox(height: 16),
+            Form(
               key: form,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FieldLabel(
-                    label: 'Title',
-                    required: true,
-                    child: TextFormField(
-                      controller: title,
-                      enabled: editable,
-                      maxLength: 160,
-                      decoration: adminFieldDecoration(
-                        context,
-                        hint: 'Banner title',
-                      ),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) {
-                          return 'Title is required.';
-                        }
-                        if (v.trim().length > 160) {
-                          return 'Use at most 160 characters.';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _sectionTitle(Icons.image_outlined, 'Banner Image', 'Upload and preview your promotional artwork'),
                   const SizedBox(height: 16),
-                  FieldLabel(
-                    label: 'Subtitle',
-                    child: TextFormField(
-                      controller: subtitle,
-                      enabled: editable,
-                      minLines: 2,
-                      maxLines: 4,
-                      decoration: adminFieldDecoration(
-                        context,
-                        hint: 'Optional subtitle',
+                  Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFBFEFC),
+                      border: Border.all(color: const Color(0xFFD6EBDF)),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (imageBytes != null)
+                        AspectRatio(aspectRatio: 16 / 7,
+                            child: Image.memory(imageBytes!, fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Center(child: Text('Preview unavailable.'))))
+                      else
+                        const SizedBox(height: 170, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Icon(Icons.cloud_upload_outlined, size: 44, color: Color(0xFF009E87)),
+                          SizedBox(height: 8),
+                          Text('Upload banner image', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF173D36))),
+                          SizedBox(height: 4),
+                          Text('JPEG, PNG or WebP • Up to 5 MB', style: TextStyle(fontSize: 12, color: Color(0xFF58786F))),
+                        ])),
+                      if (imageBytes != null) Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                        child: Row(children: [
+                          const Icon(Icons.check_circle_outline, color: Color(0xFF009E87), size: 20),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(imageName ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF173D36)))),
+                          Text('${(imageBytes!.length / 1024 / 1024).toStringAsFixed(2)} MB',
+                              style: const TextStyle(color: Color(0xFF58786F), fontSize: 12)),
+                        ]),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  FieldLabel(
-                    label: 'Banner image',
-                    required: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (imageBytes != null) ...[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: AspectRatio(
-                              aspectRatio: 16 / 7,
-                              child: Image.memory(
-                                imageBytes!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const SizedBox(
-                                  height: 80,
-                                  child: Center(
-                                    child: Text('Preview unavailable.'),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(imageName!),
-                          Text(
-                            '${(imageBytes!.length / 1024 / 1024).toStringAsFixed(2)} MB',
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 8,
-                          children: [
-                            AdminOutlineButton(
-                              label: 'Select Image',
-                              icon: Icons.image_outlined,
-                              onPressed: editable ? pickImage : null,
-                            ),
-                            if (imageBytes != null)
-                              AdminOutlineButton(
-                                label: 'Remove',
-                                icon: Icons.close,
-                                onPressed: editable
-                                    ? () {
-                                  setState(() {
-                                    imageBytes = null;
-                                    imageName = null;
-                                    error = null;
-                                  });
-                                }
-                                    : null,
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'JPEG, PNG or WebP. Maximum size: 5 MB.',
-                        ),
+                      Padding(padding: const EdgeInsets.all(12), child: Wrap(
+                        alignment: WrapAlignment.center, spacing: 10, runSpacing: 8, children: [
+                        AdminOutlineButton(label: picking ? 'Selecting...' : imageBytes == null ? 'Select Image' : 'Change Image',
+                            icon: Icons.image_outlined, onPressed: editable ? pickImage : null),
+                        if (imageBytes != null) AdminOutlineButton(label: 'Remove', icon: Icons.close,
+                            onPressed: editable ? () => setState(() {
+                              imageBytes = null; imageName = null; error = null;
+                            }) : null),
                       ],
-                    ),
+                      )),
+                    ]),
                   ),
-                  const SizedBox(height: 20),
-                  FieldLabel(
-                    label: 'Course (optional)',
-                    child: DropdownButtonFormField<String>(
-                      key: ValueKey('${courseUuid}_${courses.length}'),
-                      value: courseUuid,
-                      isExpanded: true,
-                      decoration: adminFieldDecoration(
-                        context,
-                        hint: 'No course action',
-                      ),
-                      items: [
-                        const DropdownMenuItem<String>(
-                          value: null,
-                          child: Text('No course action'),
-                        ),
-                        for (final course in courses)
-                          DropdownMenuItem(
-                            value: course.uuid,
-                            child: Text(
-                              '${course.name} (${course.code})'
-                                  '${course.isActive ? '' : ' — inactive'}',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: editable &&
-                          !loadingCourses &&
-                          courseError == null
-                          ? (v) {
-                        setState(() {
-                          courseUuid = v;
-                          if (v != null) actionUrl.clear();
-                          error = null;
-                        });
-                      }
-                          : null,
-                    ),
-                  ),
+                  const SizedBox(height: 10),
+                  _hint(Icons.info_outline_rounded, 'Recommended wide banner ratio: 16:7. Supported formats: JPEG, PNG, WebP. Maximum size: 5 MB.'),
+                ])),
+                const SizedBox(height: 14),
+                _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _sectionTitle(Icons.edit_note_outlined, 'Banner Details', 'Give your banner a title and supporting text'),
+                  const SizedBox(height: 17),
+                  FieldLabel(label: 'Title', required: true, child: TextFormField(
+                    controller: title, enabled: editable, maxLength: 160,
+                    decoration: adminFieldDecoration(context, hint: 'Banner title', icon: Icons.title_rounded),
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) return 'Title is required.';
+                      if (v.trim().length > 160) return 'Use at most 160 characters.';
+                      return null;
+                    },
+                  )),
+                  const SizedBox(height: 14),
+                  FieldLabel(label: 'Subtitle', child: TextFormField(
+                    controller: subtitle, enabled: editable, minLines: 2, maxLines: 4,
+                    decoration: adminFieldDecoration(context, hint: 'Optional subtitle'),
+                  )),
+                ])),
+                const SizedBox(height: 14),
+                _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _sectionTitle(Icons.touch_app_outlined, 'Banner Action', 'Connect the banner to a course or external URL'),
+                  const SizedBox(height: 17),
+                  FieldLabel(label: 'Course (optional)', child: DropdownButtonFormField<String>(
+                    key: ValueKey('${courseUuid}_${courses.length}'),
+                    value: courseUuid, isExpanded: true,
+                    decoration: adminFieldDecoration(context, hint: 'No course action', icon: Icons.school_outlined),
+                    items: [
+                      const DropdownMenuItem<String>(value: null, child: Text('No course action')),
+                      for (final course in courses)
+                        DropdownMenuItem(value: course.uuid,
+                            child: Text('${course.name} (${course.code})${course.isActive ? '' : ' — inactive'}',
+                                overflow: TextOverflow.ellipsis)),
+                    ],
+                    onChanged: editable && !loadingCourses && courseError == null ? (v) => setState(() {
+                      courseUuid = v;
+                      if (v != null) actionUrl.clear();
+                      error = null;
+                    }) : null,
+                  )),
                   if (loadingCourses) ...[
                     const SizedBox(height: 8),
-                    const LinearProgressIndicator(),
+                    const LinearProgressIndicator(color: Color(0xFF009E87)),
                   ],
                   if (courseError != null) ...[
                     const SizedBox(height: 12),
                     AdminErrorBanner(message: courseError!),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
+                    Align(alignment: Alignment.centerLeft, child: TextButton.icon(
                         onPressed: editable ? loadCourses : null,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Retry courses'),
-                      ),
-                    ),
+                        icon: const Icon(Icons.refresh), label: const Text('Retry courses'))),
                   ],
                   if (!publiclyEligible) ...[
                     const SizedBox(height: 12),
-                    const Text(
-                      'This course banner will appear publicly only '
-                          'when the course is active, published and '
-                          'enabled for online purchase.',
-                    ),
+                    _hint(Icons.info_outline_rounded,
+                        'This course banner will appear publicly only when the course is active, published and enabled for online purchase.'),
                   ],
-                  const SizedBox(height: 16),
-                  FieldLabel(
-                    label: 'External action URL',
-                    child: TextFormField(
-                      controller: actionUrl,
-                      enabled: editable && courseUuid == null,
-                      maxLength: 200,
-                      keyboardType: TextInputType.url,
-                      validator: urlError,
-                      decoration: adminFieldDecoration(
-                        context,
-                        hint: 'https://example.com',
-                        helper: 'Use a course or an external URL.',
-                      ),
+                  const SizedBox(height: 14),
+                  FieldLabel(label: 'External action URL', child: TextFormField(
+                    controller: actionUrl, enabled: editable && courseUuid == null,
+                    maxLength: 200, keyboardType: TextInputType.url, validator: urlError,
+                    decoration: adminFieldDecoration(context, hint: 'https://example.com',
+                        icon: Icons.link_rounded, helper: 'Use a course or an external URL.'),
+                  )),
+                  const SizedBox(height: 14),
+                  FieldLabel(label: 'Action label', child: TextFormField(
+                    controller: actionLabel, enabled: editable, maxLength: 60,
+                    decoration: adminFieldDecoration(context, hint: 'View Course', icon: Icons.ads_click_outlined),
+                    validator: (v) => (v?.trim().length ?? 0) > 60 ? 'Use at most 60 characters.' : null,
+                  )),
+                ])),
+                const SizedBox(height: 14),
+                _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _sectionTitle(Icons.event_available_outlined, 'Display Settings', 'Set priority, schedule and visibility'),
+                  const SizedBox(height: 17),
+                  FieldLabel(label: 'Display order', required: true, child: TextFormField(
+                    controller: displayOrder, enabled: editable,
+                    keyboardType: TextInputType.number, validator: orderError,
+                    decoration: adminFieldDecoration(context, hint: '0', icon: Icons.format_list_numbered_rounded),
+                  )),
+                  const SizedBox(height: 14),
+                  if (compact) ...[
+                    dateField('Starts at', startsAt, true),
+                    const SizedBox(height: 14),
+                    dateField('Ends at', endsAt, false),
+                  ] else Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(child: dateField('Starts at', startsAt, true)),
+                    const SizedBox(width: 14),
+                    Expanded(child: dateField('Ends at', endsAt, false)),
+                  ]),
+                  const SizedBox(height: 10),
+                  _hint(Icons.schedule_outlined, 'Dates use local time. Leave a date unset to remove that schedule limit.'),
+                  const SizedBox(height: 14),
+                  Container(
+                    decoration: BoxDecoration(border: Border.all(color: const Color(0xFFE0EFE8)),
+                        borderRadius: BorderRadius.circular(13)),
+                    child: SwitchListTile.adaptive(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                      title: const Text('Active Banner', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF173D36))),
+                      subtitle: const Text('Enable this banner to be displayed when eligible.', style: TextStyle(fontSize: 12)),
+                      value: isActive,
+                      activeColor: const Color(0xFF009E87),
+                      onChanged: editable ? (v) => setState(() => isActive = v) : null,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  FieldLabel(
-                    label: 'Action label',
-                    child: TextFormField(
-                      controller: actionLabel,
-                      enabled: editable,
-                      maxLength: 60,
-                      decoration: adminFieldDecoration(
-                        context,
-                        hint: 'View Course',
-                      ),
-                      validator: (v) =>
-                      (v?.trim().length ?? 0) > 60
-                          ? 'Use at most 60 characters.'
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  FieldLabel(
-                    label: 'Display order',
-                    required: true,
-                    child: TextFormField(
-                      controller: displayOrder,
-                      enabled: editable,
-                      keyboardType: TextInputType.number,
-                      validator: orderError,
-                      decoration: adminFieldDecoration(
-                        context,
-                        hint: '0',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  dateField('Starts at', startsAt, true),
-                  const SizedBox(height: 16),
-                  dateField('Ends at', endsAt, false),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Dates use local time. Clear a date '
-                        'to remove that schedule limit.',
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Active'),
-                    value: isActive,
-                    onChanged: editable
-                        ? (v) => setState(() => isActive = v)
-                        : null,
-                  ),
-                  if (error != null) ...[
-                    const SizedBox(height: 12),
-                    AdminErrorBanner(message: error!),
-                  ],
-                  const SizedBox(height: 20),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    children: [
-                      AdminOutlineButton(
-                        label: created ? 'Open Banners' : 'Cancel',
-                        onPressed: locked ? null : back,
-                      ),
-                      if (!created)
-                        GradientButton(
-                          label: 'Create Banner',
-                          icon: Icons.add,
-                          loading: saving,
-                          onPressed: editable &&
-                              !loadingCourses &&
-                              courseError == null
-                              ? save
-                              : null,
-                        ),
-                    ],
-                  ),
+                ])),
+                if (error != null) ...[
+                  const SizedBox(height: 14),
+                  AdminErrorBanner(message: error!),
                 ],
-              ),
+                const SizedBox(height: 18),
+                _panel(child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12, runSpacing: 10, children: [
+                    AdminOutlineButton(label: created ? 'Open Banners' : 'Cancel', onPressed: locked ? null : back),
+                    if (!created) ConstrainedBox(constraints: const BoxConstraints(minWidth: 190),
+                        child: GradientButton(label: 'Create Banner', icon: Icons.add_photo_alternate_outlined,
+                            loading: saving,
+                            onPressed: editable && !loadingCourses && courseError == null ? save : null)),
+                  ],
+                )),
+              ]),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      }),
     );
   }
+
 }
 
 String _date(DateTime? value) {

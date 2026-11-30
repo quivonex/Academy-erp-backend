@@ -97,96 +97,10 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      color: const Color(0xFFF8FAFC),
+      color: const Color(0xFFF0FAF5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Eyebrow + "Fees" + refresh + "+ Create fee account"
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      'FINANCE',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFF4F46E5),
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.7,
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(
-                        '•',
-                        style: TextStyle(color: Color(0xFFCBD5E1)),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'Course fees & installments',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF64748B),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      'Fees',
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A),
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    IconButton(
-                      onPressed: refresh,
-                      icon: const Icon(
-                        Icons.refresh_rounded,
-                        size: 20,
-                        color: Color(0xFF64748B),
-                      ),
-                      tooltip: 'Refresh',
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    const Spacer(),
-                    FilledButton.icon(
-                      onPressed: _create,
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Create fee account'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF3730A3),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        textStyle: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
           Expanded(
             child: FutureBuilder<Paged<FeeAccount>>(
               future: result,
@@ -210,18 +124,16 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                 rows.where((a) => _matchesSearch(a, query)).toList();
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 22),
                   children: [
+                    _FeesHero(onRefresh: refresh, onCreate: _create),
+                    const SizedBox(height: 14),
                     // 2x2 / Responsive KPI grid matching screenshot
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final width = constraints.maxWidth;
-                        final columns = width < 600
-                            ? 2
-                            : width < 1000
-                            ? 2
-                            : 4;
-                        const gap = 12.0;
+                        final columns = width >= 1000 ? 4 : 2;
+                        const gap = 9.0;
                         final cardWidth =
                             (width - gap * (columns - 1)) / columns;
 
@@ -236,8 +148,8 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                                 value: data == null ? '…' : '${data.count}',
                                 caption: 'Total registered',
                                 icon: Icons.credit_card_outlined,
-                                iconColor: const Color(0xFF7C3AED),
-                                iconBg: const Color(0xFFF5F3FF),
+                                iconColor: const Color(0xFF009E87),
+                                iconBg: const Color(0xFFDDF8EB),
                               ),
                             ),
                             SizedBox(
@@ -280,7 +192,7 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                       },
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 11),
 
                     // Filter chips ("All", "Unpaid", "Partially paid", "Paid")
                     SingleChildScrollView(
@@ -315,14 +227,14 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFDDEFE7)),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.search_rounded,
                             size: 20,
-                            color: Color(0xFF94A3B8),
+                            color: Color(0xFF6F9184),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -334,8 +246,8 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                                 hintText:
                                 'Search fee account, student name, receipt...',
                                 hintStyle: TextStyle(
-                                  color: Color(0xFF94A3B8),
-                                  fontSize: 13.5,
+                                  color: Color(0xFF6F9184),
+                                  fontSize: 13,
                                 ),
                                 border: InputBorder.none,
                                 isDense: true,
@@ -353,7 +265,7 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                               icon: const Icon(
                                 Icons.close_rounded,
                                 size: 18,
-                                color: Color(0xFF94A3B8),
+                                color: Color(0xFF6F9184),
                               ),
                               visualDensity: VisualDensity.compact,
                             ),
@@ -416,92 +328,211 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
   }
 }
 
-class _FeeStatCard extends StatelessWidget {
-  const _FeeStatCard({
-    required this.label,
-    required this.value,
-    this.valueColor = const Color(0xFF0F172A),
-    required this.caption,
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-  });
 
-  final String label;
-  final String value;
-  final Color valueColor;
-  final String caption;
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
+class _FeesHero extends StatelessWidget {
+  const _FeesHero({required this.onRefresh, required this.onCreate});
+
+  final VoidCallback onRefresh;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
+    final narrow = MediaQuery.sizeOf(context).width < 560;
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF007D69), Color(0xFF009E87), Color(0xFF25C4A4)],
+          stops: [0, 0.55, 1],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(
+          color: const Color(0xFF009E87).withValues(alpha: 0.17),
+          blurRadius: 22, offset: const Offset(0, 9),
+        )],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF334155),
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 18, color: iconColor),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: jakarta(
-              textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: valueColor,
-                fontSize: 24,
-                letterSpacing: -0.6,
-                fontFeatures: const [FontFeature.tabularFigures()],
+          Positioned(
+            right: -58, top: -70,
+            child: Container(
+              width: 190, height: 190,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.07),
+                shape: BoxShape.circle,
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: const Color(0xFF64748B),
-              fontWeight: FontWeight.w500,
+          Positioned(
+            right: -20, bottom: -70,
+            child: Container(
+              width: 150, height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.10), width: 23,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(narrow ? 15 : 21),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Flexible(child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                    ),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.account_balance_wallet_outlined,
+                          size: 15, color: Colors.white),
+                      SizedBox(width: 7),
+                      Flexible(child: Text('ACADEMY FINANCE',
+                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white,
+                              fontWeight: FontWeight.w700, fontSize: 11,
+                              letterSpacing: 0.5))),
+                    ]),
+                  )),
+                  const Spacer(),
+                  IconButton.filled(
+                    onPressed: onRefresh,
+                    tooltip: 'Refresh fee accounts',
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
+                ]),
+                const SizedBox(height: 13),
+                Text('Fees & Payments', style: TextStyle(
+                    fontSize: narrow ? 22 : 27, fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6, color: Colors.white)),
+                const SizedBox(height: 8),
+                Text('Manage fee accounts, collections and installments in one place.',
+                    style: TextStyle(fontSize: 13, height: 1.45,
+                        color: Colors.white.withValues(alpha: 0.88))),
+                const SizedBox(height: 13),
+                FilledButton.icon(
+                  onPressed: onCreate,
+                  icon: const Icon(Icons.add_rounded, size: 19),
+                  label: const Text('Create Fee Account'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF007D69),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+class _FeeStatCard extends StatelessWidget {
+  const _FeeStatCard({
+    required this.label, required this.value, required this.caption,
+    required this.icon, required this.iconColor, required this.iconBg,
+    this.valueColor = const Color(0xFF173D36),
+  });
+
+  final String label, value, caption;
+  final IconData icon;
+  final Color iconColor, iconBg;
+  final Color valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    // Keep number, title and status aligned across every statistics card.
+    final key = label.toLowerCase();
+    Color accent = const Color(0xFF009E87);
+    Color tint = const Color(0xFFDDF8EB);
+    if (key.startsWith('collected')) {
+      accent = const Color(0xFF059669);
+      tint = const Color(0xFFDCFCE7);
+    }
+    if (key.startsWith('outstanding')) {
+      accent = const Color(0xFFD97706);
+      tint = const Color(0xFFFFF3DB);
+    }
+    if (key.startsWith('overdue')) {
+      accent = const Color(0xFFE11D48);
+      tint = const Color(0xFFFFE4EC);
+    }
+
+    return LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxWidth < 165;
+      final inset = compact ? 10.0 : 14.0;
+
+      return Container(
+        height: 142, width: double.infinity, clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFDDEFE7)),
+          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: 0.06),
+              blurRadius: 15, offset: const Offset(0, 4))],
+        ),
+        child: Column(children: [
+          Expanded(child: Padding(
+            padding: EdgeInsets.fromLTRB(inset, 10, inset, 7),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(height: 35, child: Row(children: [
+                Expanded(child: Align(alignment: Alignment.centerLeft,
+                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+                    child: Text(value, maxLines: 1, style: TextStyle(
+                      fontSize: compact ? 24 : 30, fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6, height: 1, color: accent,
+                    )),
+                  ),
+                )),
+                const SizedBox(width: 5),
+                Container(width: compact ? 31 : 37, height: compact ? 31 : 37,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
+                    child: Icon(icon, size: compact ? 18 : 21, color: accent)),
+              ])),
+              const SizedBox(height: 6),
+              SizedBox(height: 31, child: Align(alignment: Alignment.topLeft,
+                child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: compact ? 11.5 : 13, height: 1.18,
+                        fontWeight: FontWeight.w800, color: const Color(0xFF173D36))),
+              )),
+              const SizedBox(height: 5),
+              Expanded(child: Container(
+                width: double.infinity, alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(10)),
+                child: Row(children: [
+                  Container(width: 6, height: 6,
+                      decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: compact ? 10 : 11, height: 1.15,
+                          fontWeight: FontWeight.w600, color: const Color(0xFF173D36)))),
+                ]),
+              )),
+            ]),
+          )),
+          Container(height: 4, color: accent),
+        ]),
+      );
+    });
   }
 }
 
@@ -519,7 +550,7 @@ class _FeeFilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? const Color(0xFF3730A3) : Colors.white,
+      color: selected ? const Color(0xFF009E87) : Colors.white,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -530,7 +561,7 @@ class _FeeFilterPill extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color:
-              selected ? const Color(0xFF3730A3) : const Color(0xFFE2E8F0),
+              selected ? const Color(0xFF009E87) : const Color(0xFFDDEFE7),
             ),
           ),
           child: Row(
@@ -547,7 +578,7 @@ class _FeeFilterPill extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected ? Colors.white : const Color(0xFF334155),
+                  color: selected ? Colors.white : const Color(0xFF173D36),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -579,7 +610,7 @@ class _EmptyFeeAccountsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFDDEFE7)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -588,22 +619,22 @@ class _EmptyFeeAccountsCard extends StatelessWidget {
             width: 54,
             height: 54,
             decoration: BoxDecoration(
-              color: const Color(0xFFEEF2FF),
+              color: const Color(0xFFDDF8EB),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(
               Icons.payments_outlined,
               size: 26,
-              color: Color(0xFF3730A3),
+              color: Color(0xFF009E87),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 11),
           Text(
             isFiltered ? 'No $filterLabel fee accounts' : 'No fee accounts yet',
             textAlign: TextAlign.center,
             style: textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF173D36),
             ),
           ),
           const SizedBox(height: 8),
@@ -615,12 +646,12 @@ class _EmptyFeeAccountsCard extends StatelessWidget {
                   : 'Create a fee account for an enrollment to start recording payments, installment plans, and generate GST receipts.',
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF64748B),
+                color: const Color(0xFF58786F),
                 height: 1.45,
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -631,9 +662,9 @@ class _EmptyFeeAccountsCard extends StatelessWidget {
               ),
               label: Text(isFiltered ? 'Show all' : 'Create fee account'),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF3730A3),
+                backgroundColor: const Color(0xFF009E87),
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding: const EdgeInsets.symmetric(vertical: 11),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -673,7 +704,11 @@ class _FeeAccountCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: const Color(0xFFDDEFE7)),
+            boxShadow: [BoxShadow(
+              color: const Color(0xFF007D69).withValues(alpha: 0.055),
+              blurRadius: 14, offset: const Offset(0, 5),
+            )],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -686,7 +721,7 @@ class _FeeAccountCard extends StatelessWidget {
                     height: 44,
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF3730A3),
+                      color: Color(0xFF009E87),
                       shape: BoxShape.circle,
                     ),
                     child: Text(
@@ -710,9 +745,11 @@ class _FeeAccountCard extends StatelessWidget {
                           children: [
                             Text(
                               account.studentName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF173D36),
                               ),
                             ),
                             if (account.admissionNumber.isNotEmpty)
@@ -722,7 +759,7 @@ class _FeeAccountCard extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEEF2FF),
+                                  color: const Color(0xFFDDF8EB),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
@@ -731,7 +768,7 @@ class _FeeAccountCard extends StatelessWidget {
                                     fontFamily: 'monospace',
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF3730A3),
+                                    color: Color(0xFF009E87),
                                   ),
                                 ),
                               ),
@@ -743,7 +780,7 @@ class _FeeAccountCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF475569),
+                            color: const Color(0xFF58786F),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -770,7 +807,7 @@ class _FeeAccountCard extends StatelessWidget {
                 padding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: const Color(0xFFF5FCF8),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Wrap(
@@ -789,8 +826,9 @@ class _FeeAccountCard extends StatelessWidget {
                         const SizedBox(width: 5),
                         Text(
                           'Paid ${formatInr(account.paidAmount)} of ${formatInr(account.netPayable)}',
+                          softWrap: true,
                           style: textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF1E293B),
+                            color: const Color(0xFF173D36),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -808,8 +846,9 @@ class _FeeAccountCard extends StatelessWidget {
                           const SizedBox(width: 5),
                           Text(
                             'Balance ${formatInr(account.balanceAmount)}',
+                            softWrap: true,
                             style: textTheme.labelMedium?.copyWith(
-                              color: const Color(0xFF475569),
+                              color: const Color(0xFF58786F),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -826,7 +865,7 @@ class _FeeAccountCard extends StatelessWidget {
                             size: 14,
                             color: account.isOverdue
                                 ? const Color(0xFFE11D48)
-                                : const Color(0xFF64748B),
+                                : const Color(0xFF58786F),
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -836,7 +875,7 @@ class _FeeAccountCard extends StatelessWidget {
                             style: textTheme.labelMedium?.copyWith(
                               color: account.isOverdue
                                   ? const Color(0xFFE11D48)
-                                  : const Color(0xFF475569),
+                                  : const Color(0xFF58786F),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

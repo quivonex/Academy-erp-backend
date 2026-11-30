@@ -3,28 +3,27 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
 
-/// Shared building blocks for the admin web console, following the
-/// "Luminous Enterprise" Stitch design: white cards with hairline borders,
-/// indigo→periwinkle gradient actions, Plus Jakarta Sans headlines.
-/// Pure UI — no data access.
+/// Shared presentation widgets for the Rolex Academy admin console.
+/// Teal, aqua, mint, and white surfaces are used throughout the app.
+/// These widgets contain presentation logic only.
 
 /// Plus Jakarta Sans applied on top of an existing text style.
 TextStyle jakarta(TextStyle? base) =>
     GoogleFonts.plusJakartaSans(textStyle: base);
 
-/// 135° indigo → periwinkle gradient used on primary actions and avatars.
+/// Teal-to-aqua gradient used on primary actions and avatars.
 const LinearGradient kAdminGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF4F46E5), Color(0xFF6366F1)],
+  colors: [Color(0xFF006D77), Color(0xFF008C95), Color(0xFF20BDB5)],
 );
 
 /// Alternate avatar gradients so neighbouring rows look distinct.
 const List<List<Color>> kAvatarGradients = [
-  [Color(0xFF4F46E5), Color(0xFF6366F1)],
-  [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-  [Color(0xFF3B82F6), Color(0xFF6366F1)],
-  [Color(0xFF0EA5E9), Color(0xFF4F46E5)],
+  [Color(0xFF006D77), Color(0xFF008C95)],
+  [Color(0xFF008C95), Color(0xFF20BDB5)],
+  [Color(0xFF006D77), Color(0xFF20BDB5)],
+  [Color(0xFF008C95), Color(0xFF006D77)],
 ];
 
 List<Color> avatarGradientFor(String seed) {
@@ -61,37 +60,41 @@ class AdminCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
 
-  /// Faint indigo wash in the top-right corner (hero cards).
+  /// Faint mint wash in the top-right corner (hero cards).
   final bool gradientWash;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(18);
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface,
-        gradient: gradientWash
-            ? const LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.topRight,
-                colors: [Colors.white, Colors.white, Color(0xFFF1F0FF)],
-                stops: [0, 0.6, 1],
-              )
-            : null,
+        color: Colors.white,
         borderRadius: radius,
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: const [
+        gradient: gradientWash
+            ? LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.topRight,
+          colors: [
+            Colors.white,
+            Colors.white,
+            const Color(0xFFEAF8F6),
+          ],
+          stops: const [0, 0.6, 1],
+        )
+            : null,
+        border: Border.all(color: colors.borderSubtle),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x0A0F172A),
+            color: colors.textPrimary.withValues(alpha: 0.04),
             blurRadius: 3,
-            offset: Offset(0, 1),
+            offset: const Offset(0, 1),
           ),
           BoxShadow(
-            color: Color(0x0D4F46E5),
+            color: colors.primary.withValues(alpha: 0.08),
             blurRadius: 15,
-            offset: Offset(0, 8),
+            offset: const Offset(0, 8),
             spreadRadius: -6,
           ),
         ],
@@ -101,7 +104,7 @@ class AdminCard extends StatelessWidget {
         child: InkWell(
           borderRadius: radius,
           onTap: onTap,
-          hoverColor: const Color(0xFFF8FAFC),
+          hoverColor: colors.canvas,
           child: Padding(padding: padding, child: child),
         ),
       ),
@@ -132,7 +135,7 @@ class AdminIconTile extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: background ?? colors.primaryTonal,
-        borderRadius: BorderRadius.circular(size * 0.28),
+        borderRadius: BorderRadius.circular(size * 0.30),
         border: Border.all(
           color: (foreground ?? colors.primary).withValues(alpha: 0.12),
         ),
@@ -161,8 +164,20 @@ class GradientAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradient = avatarGradientFor(seed ?? label);
+    final colors = context.colors;
 
+    final sum = (seed ?? label)
+        .codeUnits
+        .fold<int>(0, (a, b) => a + b);
+
+    final gradients = [
+      [colors.primaryDeep, colors.primary],
+      [colors.primary, colors.secondary],
+      [colors.secondary, colors.primaryDeep],
+      [colors.primaryHover, colors.secondary],
+    ];
+
+    final gradient = gradients[sum % gradients.length];
     final avatar = Container(
       width: size,
       height: size,
@@ -177,7 +192,7 @@ class GradientAvatar extends StatelessWidget {
         borderRadius: circle ? null : BorderRadius.circular(size * 0.26),
         boxShadow: [
           BoxShadow(
-            color: gradient.first.withValues(alpha: 0.28),
+            color: colors.primary.withValues(alpha: 0.28),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -210,7 +225,7 @@ class GradientAvatar extends StatelessWidget {
             decoration: BoxDecoration(
               color: statusDot,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.5),
+              border: Border.all(color: colors.surface, width: 2.5),
             ),
           ),
         ),
@@ -234,22 +249,22 @@ class InitialsBadge extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: colors.primaryTonal,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: colors.borderSubtle),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
 }
 
-/// Primary action with the signature indigo gradient and glow.
+/// Primary action with the Rolex Academy mint-to-teal design.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
@@ -269,19 +284,22 @@ class GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
-    final radius = BorderRadius.circular(10);
-
+    final radius = BorderRadius.circular(13);
     return Opacity(
       opacity: enabled || loading ? 1 : 0.55,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: kAdminGradient,
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0xFF007D69), Color(0xFF009E87), Color(0xFF25C4A4)],
+          ),
           borderRadius: radius,
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x4D4F46E5),
-              blurRadius: 10,
-              offset: Offset(0, 3),
+              color: const Color(0xFF009E87).withValues(alpha: 0.19),
+              blurRadius: 9,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -293,7 +311,7 @@ class GradientButton extends StatelessWidget {
             child: SizedBox(
               height: height,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -308,13 +326,22 @@ class GradientButton extends StatelessWidget {
                         ),
                       )
                     else if (icon != null)
-                      Icon(icon, size: 18, color: Colors.white),
-                    if (loading || icon != null) const SizedBox(width: 8),
-                    Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      Icon(icon, size: 17, color: Colors.white),
+                    if (loading || icon != null) const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: jakarta(
+                          Theme.of(context).textTheme.labelLarge?.copyWith(
+                            fontSize: 13,
                             color: Colors.white,
+                            fontWeight: FontWeight.w700,
                           ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -327,7 +354,7 @@ class GradientButton extends StatelessWidget {
   }
 }
 
-/// White outline button from the design (secondary actions).
+/// Secondary action, consistent with the mint dialog footer.
 class AdminOutlineButton extends StatelessWidget {
   const AdminOutlineButton({
     super.key,
@@ -347,39 +374,40 @@ class AdminOutlineButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fg = danger ? const Color(0xFFE11D48) : const Color(0xFF334155);
-
+    final foreground = danger ? colors.danger : const Color(0xFF007D69);
     final style = OutlinedButton.styleFrom(
-      backgroundColor: danger ? const Color(0xFFFFF7F8) : colors.surface,
-      foregroundColor: fg,
+      backgroundColor: danger ? colors.dangerBg : Colors.white,
+      foregroundColor: foreground,
       minimumSize: Size(0, height),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 15),
       side: BorderSide(
-        color: danger ? const Color(0xFFFECDD3) : const Color(0xFFE2E8F0),
+        color: danger
+            ? colors.danger.withValues(alpha: 0.30)
+            : const Color(0xFFB6E8D7),
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      textStyle: jakarta(
+        Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-      textStyle: Theme.of(context).textTheme.labelLarge,
     );
 
     return SizedBox(
       height: height,
       child: icon == null
-          ? OutlinedButton(
-              style: style,
-              onPressed: onPressed,
-              child: Text(label),
-            )
+          ? OutlinedButton(style: style, onPressed: onPressed, child: Text(label))
           : OutlinedButton.icon(
-              style: style,
-              onPressed: onPressed,
-              icon: Icon(icon, size: 18),
-              label: Text(label),
-            ),
+        style: style,
+        onPressed: onPressed,
+        icon: Icon(icon, size: 17),
+        label: Text(label),
+      ),
     );
   }
 }
+
 
 /// Small pill used for eyebrows / counters ("● 2 total academies").
 class SoftBadge extends StatelessWidget {
@@ -436,15 +464,15 @@ class SoftBadge extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: monospace
                     ? TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: fg,
-                      )
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                )
                     : Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(color: fg, fontWeight: FontWeight.w600),
+                    .textTheme
+                    .labelMedium
+                    ?.copyWith(color: fg, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -486,8 +514,8 @@ class AdminPageHeader extends StatelessWidget {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // Long screen titles must wrap on narrow phones rather than
-            // overflowing alongside badges or action controls.
+// Long screen titles must wrap on narrow phones rather than
+// overflowing alongside badges or action controls.
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: compact
@@ -500,10 +528,11 @@ class AdminPageHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: jakarta(
                   textTheme.headlineLarge?.copyWith(
-                    fontSize: compact ? 24 : 30,
-                    fontWeight: FontWeight.w700,
+                    fontSize: compact ? 26 : 34,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
-                    color: const Color(0xFF0F172A),
+                    height: 1.3,
+                    color: colors.textPrimary,
                   ),
                 ),
               ),
@@ -574,7 +603,7 @@ class CountFilterPill extends StatelessWidget {
       color: selected ? colors.primary : colors.surface,
       shape: StadiumBorder(
         side: BorderSide(
-          color: selected ? colors.primary : const Color(0xFFE2E8F0),
+          color: selected ? colors.primary : colors.borderSubtle,
         ),
       ),
       child: InkWell(
@@ -594,18 +623,18 @@ class CountFilterPill extends StatelessWidget {
                 style: textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
-                  color: selected ? Colors.white : const Color(0xFF334155),
+                  color: selected ? Colors.white : colors.textPrimary,
                 ),
               ),
               if (count != null) ...[
                 const SizedBox(width: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                  const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                   decoration: BoxDecoration(
                     color: selected
                         ? Colors.white.withValues(alpha: 0.22)
-                        : const Color(0xFFF1F5F9),
+                        : colors.primaryTonal,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -644,9 +673,9 @@ class AdminSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c, width: w),
-        );
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: c, width: w),
+    );
 
     return TextField(
       controller: controller,
@@ -657,21 +686,21 @@ class AdminSearchField extends StatelessWidget {
         fillColor: colors.surface,
         prefixIcon: const Icon(Icons.search_rounded),
         contentPadding: const EdgeInsets.symmetric(vertical: 16),
-        border: border(const Color(0xFFE2E8F0)),
-        enabledBorder: border(const Color(0xFFE2E8F0)),
-        focusedBorder: border(const Color(0xFF6366F1), 1.5),
+        border: border(colors.borderSubtle),
+        enabledBorder: border(colors.borderSubtle),
+        focusedBorder: border(colors.primary, 1.5),
         suffixIcon: controller.text.isEmpty
             ? null
             : Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: TextButton(
-                  onPressed: onClear,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.textMuted,
-                  ),
-                  child: const Text('Clear'),
-                ),
-              ),
+          padding: const EdgeInsets.only(right: 6),
+          child: TextButton(
+            onPressed: onClear,
+            style: TextButton.styleFrom(
+              foregroundColor: colors.textMuted,
+            ),
+            child: const Text('Clear'),
+          ),
+        ),
       ),
     );
   }
@@ -726,7 +755,7 @@ class AdminStateMessage extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style:
-                    textTheme.bodyMedium?.copyWith(color: colors.textMuted),
+                textTheme.bodyMedium?.copyWith(color: colors.textMuted),
               ),
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: 18),
@@ -772,7 +801,7 @@ class FieldLabel extends StatelessWidget {
             Text(
               label,
               style: textTheme.labelLarge?.copyWith(
-                color: const Color(0xFF0F172A),
+                color: colors.textPrimary,
               ),
             ),
             if (required)
@@ -793,32 +822,37 @@ class FieldLabel extends StatelessWidget {
 
 /// Input style for admin dialog forms.
 InputDecoration adminFieldDecoration(
-  BuildContext context, {
-  String? hint,
-  IconData? icon,
-  Widget? suffix,
-  String? helper,
-}) {
-  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: c, width: w),
+    BuildContext context, {
+      String? hint,
+      IconData? icon,
+      Widget? suffix,
+      String? helper,
+    }) {
+  final colors = context.colors;
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: BorderSide(color: color, width: width),
       );
 
   return InputDecoration(
     hintText: hint,
     helperText: helper,
+    helperMaxLines: 3,
+    prefixIconColor: const Color(0xFF008C95),
+    suffixIconColor: const Color(0xFF006D77),
     filled: true,
-    fillColor: const Color(0xFFF8FAFC),
+    fillColor: const Color(0xFFF6FBFA),
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     prefixIcon: icon == null ? null : Icon(icon, size: 20),
     suffixIcon: suffix,
     counterText: '',
-    border: border(const Color(0xFFCBD5E1)),
-    enabledBorder: border(const Color(0xFFDCE1EA)),
-    focusedBorder: border(const Color(0xFF6366F1), 1.5),
-    errorBorder: border(context.colors.danger),
-    focusedErrorBorder: border(context.colors.danger, 1.5),
+    border: border(const Color(0xFFD8ECEB)),
+    enabledBorder: border(const Color(0xFFD8ECEB)),
+    focusedBorder: border(const Color(0xFF008C95), 1.6),
+    errorBorder: border(colors.danger),
+    focusedErrorBorder: border(colors.danger, 1.6),
   );
 }
 
@@ -855,7 +889,7 @@ class AdminFormDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0x99FFFFFF)),
+        side: BorderSide(color: colors.borderSubtle),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
@@ -865,13 +899,15 @@ class AdminFormDialog extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(24, 22, 14, 18),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFFF8F9FF), Colors.white],
+                  colors: [colors.surface, colors.primaryTonal],
                 ),
                 borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(20)),
-                border: Border(bottom: BorderSide(color: Color(0xFFEEF0F5))),
+                const BorderRadius.vertical(top: Radius.circular(20)),
+                border: Border(
+                  bottom: BorderSide(color: colors.borderSubtle),
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -916,15 +952,29 @@ class AdminFormDialog extends StatelessWidget {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0xFFEEF0F5))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: colors.borderSubtle)),
               ),
-              child: Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 10,
-                runSpacing: 10,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: actions,
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  textButtonTheme: TextButtonThemeData(
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF007D69),
+                      backgroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                      side: const BorderSide(color: Color(0xFFB6E8D7)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 10,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: actions,
+                ),
               ),
             ),
           ],
@@ -976,9 +1026,10 @@ class AdminErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F2),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFECDD3)),
+        color: colors.dangerBg,
+        border: Border.all(
+          color: colors.danger.withValues(alpha: 0.30),
+        ),
       ),
       child: Row(
         children: [
@@ -1071,65 +1122,62 @@ class AdminKpiCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AdminCard(
-      padding: const EdgeInsets.all(18),
-      child: Row(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: const Color(0xFF475569),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: jakarta(
-                    textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
-                      color: const Color(0xFF0F172A),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                if (caption != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    caption!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelMedium?.copyWith(
-                      color: captionColor ?? colors.textMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AdminIconTile(
+              icon: icon,
+              size: 38,
+              background: iconBackground ?? const Color(0xFFDFF6F3),
+              foreground: iconForeground ?? const Color(0xFF008C95),
             ),
           ),
-          const SizedBox(width: 10),
-          AdminIconTile(
-            icon: icon,
-            size: 46,
-            background: iconBackground,
-            foreground: iconForeground,
+          const SizedBox(height: 12),
+          Text(
+            value,
+            maxLines: 2,
+            softWrap: true,
+            style: jakarta(
+              textTheme.headlineMedium?.copyWith(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                color: colors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            softWrap: true,
+            style: textTheme.labelMedium?.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
+            ),
+          ),
+          if (caption != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              caption!,
+              softWrap: true,
+              style: textTheme.labelSmall?.copyWith(
+                color: captionColor ?? colors.textMuted,
+                height: 1.3,
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Responsive KPI grid: 4 / 2 / 1 columns depending on width.
+/// Responsive KPI grid: four columns on desktop and two on mobile.
 class AdminKpiGrid extends StatelessWidget {
   const AdminKpiGrid({super.key, required this.children});
 
@@ -1142,10 +1190,8 @@ class AdminKpiGrid extends StatelessWidget {
         final w = constraints.maxWidth;
         final columns = w >= 1000
             ? (children.length >= 4 ? 4 : children.length)
-            : w >= 520
-                ? 2
-                : 1;
-        const gap = 16.0;
+            : w >= 300 ? 2 : 1;
+        const gap = 12.0;
         final width = (w - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
@@ -1178,9 +1224,9 @@ class AdminToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: c, width: w),
-        );
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: c, width: w),
+    );
 
     final field = TextField(
       controller: controller,
@@ -1190,12 +1236,12 @@ class AdminToolbar extends StatelessWidget {
         hintText: hint,
         isDense: true,
         filled: true,
-        fillColor: const Color(0xFFF8FAFC),
+        fillColor: colors.canvas,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         prefixIcon: Icon(Icons.search_rounded, color: colors.textSubtle),
-        border: border(const Color(0xFFE2E8F0)),
-        enabledBorder: border(const Color(0xFFE2E8F0)),
-        focusedBorder: border(const Color(0xFF6366F1), 1.5),
+        border: border(colors.borderSubtle),
+        enabledBorder: border(colors.borderSubtle),
+        focusedBorder: border(colors.primary, 1.5),
       ),
     );
 
@@ -1265,10 +1311,10 @@ class AdminListRow extends StatelessWidget {
 
     final leading = initials != null
         ? GradientAvatar(
-            label: initials!,
-            seed: seed ?? title,
-            size: compact ? 40 : 46,
-          )
+      label: initials!,
+      seed: seed ?? title,
+      size: compact ? 40 : 46,
+    )
         : AdminIconTile(icon: icon ?? Icons.article_outlined, size: 44);
 
     final body = Column(
@@ -1282,7 +1328,7 @@ class AdminListRow extends StatelessWidget {
             Text(
               title,
               style: textTheme.titleSmall?.copyWith(
-                color: const Color(0xFF0F172A),
+                color: colors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1296,7 +1342,7 @@ class AdminListRow extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodySmall?.copyWith(
-              color: const Color(0xFF475569),
+              color: colors.textMuted,
             ),
           ),
         ],
@@ -1314,41 +1360,41 @@ class AdminListRow extends StatelessWidget {
         onTap: onTap,
         child: compact && trailing.isNotEmpty
             ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      leading,
-                      const SizedBox(width: 12),
-                      Expanded(child: body),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: trailing,
-                  ),
-                ],
-              )
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                leading,
+                const SizedBox(width: 12),
+                Expanded(child: body),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: trailing,
+            ),
+          ],
+        )
             : Row(
-                children: [
-                  leading,
-                  const SizedBox(width: 16),
-                  Expanded(child: body),
-                  for (final widget in trailing) ...[
-                    const SizedBox(width: 10),
-                    widget,
-                  ],
-                  if (onTap != null) ...[
-                    const SizedBox(width: 4),
-                    Icon(Icons.chevron_right_rounded,
-                        color: colors.textSubtle),
-                  ],
-                ],
-              ),
+          children: [
+            leading,
+            const SizedBox(width: 16),
+            Expanded(child: body),
+            for (final widget in trailing) ...[
+              const SizedBox(width: 10),
+              widget,
+            ],
+            if (onTap != null) ...[
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded,
+                  color: colors.textSubtle),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -1377,8 +1423,8 @@ class MetaChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: const Color(0xFF475569),
-                  ),
+                color: colors.textMuted,
+              ),
             ),
           ),
         ],
@@ -1402,15 +1448,18 @@ class ActiveBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = active ? const Color(0xFF059669) : const Color(0xFF64748B);
+    final colors = context.colors;
+    final fg = active ? colors.success : colors.textMuted;
     return Container(
       height: 26,
       padding: const EdgeInsets.symmetric(horizontal: 11),
       decoration: BoxDecoration(
-        color: active ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
+        color: active ? colors.successBg : colors.canvas,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: active ? const Color(0xFFA7F3D0) : const Color(0xFFE2E8F0),
+          color: active
+              ? colors.success.withValues(alpha: 0.30)
+              : colors.borderSubtle,
         ),
       ),
       child: Row(
@@ -1425,9 +1474,9 @@ class ActiveBadge extends StatelessWidget {
           Text(
             active ? activeLabel : inactiveLabel,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: fg,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -1435,7 +1484,7 @@ class ActiveBadge extends StatelessWidget {
   }
 }
 
-/// "Showing 1–20 of 312" with previous / next controls.
+/// Compact, responsive pagination shared across admin list screens.
 class AdminPager extends StatelessWidget {
   const AdminPager({
     super.key,
@@ -1454,76 +1503,123 @@ class AdminPager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
-    final start = total == 0 ? 0 : (page - 1) * pageSize + 1;
-    final end = (page * pageSize).clamp(0, total);
-    final lastPage = total == 0 ? 1 : ((total - 1) ~/ pageSize) + 1;
+// An empty list already has its own empty-state UI.
+    if (total <= 0) return const SizedBox.shrink();
 
-    Widget nav(IconData icon, bool enabled, int target) => Material(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: const BorderSide(color: Color(0xFFE2E8F0)),
+    const teal = Color(0xFF009E87);
+    const navy = Color(0xFF173D36);
+    const muted = Color(0xFF58786F);
+    const border = Color(0xFFCBE8DC);
+    final textTheme = Theme.of(context).textTheme;
+    final safePageSize = pageSize > 0 ? pageSize : 1;
+    final lastPage = ((total - 1) ~/ safePageSize) + 1;
+    final currentPage = page.clamp(1, lastPage);
+    final start = (currentPage - 1) * safePageSize + 1;
+    final end = (currentPage * safePageSize).clamp(0, total);
+
+    Widget navButton(IconData icon, String hint, int target, bool enabled) => Tooltip(
+      message: hint,
+      child: Material(
+        color: enabled ? Colors.white : const Color(0xFFF0FAF5),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: enabled ? () => onPage(target) : null,
+          child: Container(
+            width: 36, height: 36, alignment: Alignment.center,
+            decoration: BoxDecoration(border: Border.all(color: border), borderRadius: BorderRadius.circular(10)),
+            child: Icon(icon, size: 19, color: enabled ? teal : const Color(0xFF94B8AA)),
           ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: enabled ? () => onPage(target) : null,
-            child: SizedBox(
-              width: 38,
-              height: 38,
-              child: Icon(
-                icon,
-                size: 20,
-                color: enabled ? colors.textPrimary : const Color(0xFFCBD5E1),
-              ),
+        ),
+      ),
+    );
+
+    Widget pageButton(int number) {
+      final selected = number == currentPage;
+      return Material(
+        color: selected ? teal : const Color(0xFFF8FCFA),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: selected ? null : () => onPage(number),
+          child: Container(
+            width: 36, height: 36, alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: selected ? teal : border),
             ),
+            child: Text('$number', style: textTheme.labelMedium?.copyWith(
+              color: selected ? Colors.white : navy, fontWeight: FontWeight.w800,
+            )),
           ),
-        );
+        ),
+      );
+    }
 
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: 'Showing '),
-                  TextSpan(
-                    text: '$start–$end',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const TextSpan(text: ' of '),
-                  TextSpan(
-                    text: '$total',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  TextSpan(text: ' $noun'),
-                ],
-              ),
-              style: textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF475569),
-              ),
-            ),
-          ),
-          nav(Icons.chevron_left_rounded, page > 1, page - 1),
-          Container(
-            width: 38,
-            height: 38,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
-            alignment: Alignment.center,
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 620;
+          final visibleCount = compact ? 3 : 5;
+          final count = lastPage < visibleCount ? lastPage : visibleCount;
+          final firstVisible = (currentPage - count ~/ 2).clamp(1, lastPage - count + 1);
+
+          final controls = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              navButton(Icons.chevron_left_rounded, 'Previous page', currentPage - 1, currentPage > 1),
+              const SizedBox(width: 6),
+              for (var n = firstVisible; n < firstVisible + count; n++) ...[
+                pageButton(n),
+                if (n < firstVisible + count - 1) const SizedBox(width: 6),
+              ],
+              const SizedBox(width: 6),
+              navButton(Icons.chevron_right_rounded, 'Next page', currentPage + 1, currentPage < lastPage),
+            ],
+          );
+
+          final summary = Text.rich(
+            TextSpan(children: [
+              const TextSpan(text: 'Showing '),
+              TextSpan(text: '$start–$end', style: const TextStyle(fontWeight: FontWeight.w800, color: navy)),
+              const TextSpan(text: ' of '),
+              TextSpan(text: '$total', style: const TextStyle(fontWeight: FontWeight.w800, color: navy)),
+              TextSpan(text: ' $noun'),
+            ]),
+            style: textTheme.bodySmall?.copyWith(color: muted, height: 1.3),
+          );
+          final pageLabel = Text('Page $currentPage of $lastPage',
+              style: textTheme.labelSmall?.copyWith(color: muted, fontWeight: FontWeight.w600));
+
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              gradient: kAdminGradient,
-              borderRadius: BorderRadius.circular(10),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: border),
+              boxShadow: [BoxShadow(color: teal.withValues(alpha: 0.045), blurRadius: 14, offset: const Offset(0, 4))],
             ),
-            child: Text(
-              '$page',
-              style: textTheme.labelLarge?.copyWith(color: Colors.white),
-            ),
-          ),
-          nav(Icons.chevron_right_rounded, page < lastPage, page + 1),
-        ],
+            child: compact
+                ? Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Flexible(child: summary),
+                const SizedBox(width: 8),
+                pageLabel,
+              ]),
+              const SizedBox(height: 12),
+              controls,
+            ])
+                : Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                summary, const SizedBox(height: 3), pageLabel,
+              ])),
+              const SizedBox(width: 12),
+              controls,
+            ]),
+          );
+        },
       ),
     );
   }
@@ -1531,10 +1627,10 @@ class AdminPager extends StatelessWidget {
 
 /// Loading / error / empty handling for FutureBuilder-driven list pages.
 Widget? adminFutureState<T>(
-  AsyncSnapshot<T> snapshot, {
-  required String noun,
-  required VoidCallback onRetry,
-}) {
+    AsyncSnapshot<T> snapshot, {
+      required String noun,
+      required VoidCallback onRetry,
+    }) {
   if (snapshot.connectionState != ConnectionState.done) {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 48),

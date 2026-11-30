@@ -89,7 +89,7 @@ class _SubjectsListScreenState extends ConsumerState<SubjectsListScreen> {
           ),
         ],
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 14),
       Expanded(
         child: FutureBuilder<SubjectPage>(
           future: result,
@@ -112,29 +112,59 @@ class _SubjectsListScreenState extends ConsumerState<SubjectsListScreen> {
             }
 
             return ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.only(bottom: 14),
               children: [
-                for (final subject in data.results)
-                  AdminListRow(
-                    title: subject.name,
-                    icon: Icons.menu_book_outlined,
-                    subtitle: subject.courseName,
-                    meta: [
-                      if (subject.code.isNotEmpty)
-                        SoftBadge(label: subject.code, monospace: true),
-                      MetaChip(
-                        icon: Icons.person_outline_rounded,
-                        label: (subject.teacherName ?? '').trim().isEmpty
-                            ? 'Teacher not assigned'
-                            : subject.teacherName!,
-                      ),
-                    ],
-                    trailing: [ActiveBadge(active: subject.isActive)],
-                    onTap: () async {
-                      await context.push('/subjects/${subject.uuid}');
-                      if (mounted) refresh();
-                    },
-                  ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const gap = 10.0;
+                    final columns = constraints.maxWidth >= 1050 ? 4 : 2;
+                    final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (final subject in data.results)
+                          SizedBox(
+                            width: width,
+                            child: AdminCard(
+                              onTap: () async {
+                                await context.push('/subjects/${subject.uuid}');
+                                if (mounted) refresh();
+                              },
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(children: [
+                                    const Icon(Icons.menu_book_outlined, color: Color(0xFF009E87), size: 19),
+                                    const SizedBox(width: 6),
+                                    Expanded(child: Text(subject.name, maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF173D36)))),
+                                  ]),
+                                  const SizedBox(height: 7),
+                                  Text(subject.courseName, maxLines: 2, overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF58786F))),
+                                  const SizedBox(height: 8),
+                                  Wrap(spacing: 5, runSpacing: 5, children: [
+                                    if (subject.code.isNotEmpty)
+                                      SoftBadge(label: subject.code, monospace: true),
+                                    ActiveBadge(active: subject.isActive),
+                                  ]),
+                                  const SizedBox(height: 6),
+                                  Text((subject.teacherName ?? '').trim().isEmpty
+                                      ? 'Teacher not assigned' : subject.teacherName!,
+                                      maxLines: 2, overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 11, color: Color(0xFF58786F))),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 10),
                 AdminPager(
                   page: page,
                   pageSize: 20,
@@ -331,7 +361,7 @@ class _SubjectDialogState extends ConsumerState<_SubjectDialog> {
                     ? 'Subject name is required' : null,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             FieldLabel(
               label: 'Subject code',
               child: TextFormField(
@@ -342,7 +372,7 @@ class _SubjectDialogState extends ConsumerState<_SubjectDialog> {
                 decoration: adminFieldDecoration(context, hint: 'Optional'),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             FieldLabel(
               label: 'Course',
               required: true,
@@ -375,7 +405,7 @@ class _SubjectDialogState extends ConsumerState<_SubjectDialog> {
                 padding: EdgeInsets.only(top: 8),
                 child: Text('Create a course before adding a subject.'),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             FieldLabel(
               label: 'Teacher',
               child: DropdownButtonFormField<String>(
@@ -411,7 +441,7 @@ class _SubjectDialogState extends ConsumerState<_SubjectDialog> {
                 ),
               ),
             if (error != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               AdminErrorBanner(message: error!),
             ],
           ],
@@ -433,3 +463,4 @@ class _SubjectDialogState extends ConsumerState<_SubjectDialog> {
     ),
   );
 }
+

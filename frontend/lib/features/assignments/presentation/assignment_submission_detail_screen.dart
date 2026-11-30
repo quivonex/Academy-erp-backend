@@ -106,224 +106,236 @@ class _AssignmentSubmissionDetailScreenState
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !grading,
-    child: ListView(
-      padding: const EdgeInsets.only(bottom: 24),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: grading ? null : back,
-            icon: const Icon(Icons.arrow_back),
-            label: const Text('Submissions'),
-          ),
-        ),
-        const SizedBox(height: 12),
-        FutureBuilder<AssignmentSubmissionReview>(
-          future: result,
-          builder: (context, snapshot) {
-            final state = adminFutureState(
-              snapshot,
-              noun: 'submission',
-              onRetry: refresh,
-            );
+    child: Container(
+      color: const Color(0xFFF5FCF8),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1120),
+              child: FutureBuilder<AssignmentSubmissionReview>(
+                future: result,
+                builder: (context, snapshot) {
+                  final state = adminFutureState(snapshot, noun: 'submission', onRetry: refresh);
+                  if (state != null) return state;
+                  final s = snapshot.data!;
 
-            if (state != null) return state;
-
-            final s = snapshot.data!;
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AdminPageHeader(
-                  title: s.studentName,
-                  subtitle: s.assignmentTitle,
-                  titleTrailing: [
-                    SoftBadge(label: s.status),
-                  ],
-                  actions: [
-                    AdminOutlineButton(
-                      label: 'Refresh',
-                      icon: Icons.refresh,
-                      onPressed: grading ? null : refresh,
-                    ),
-                    if (_canGrade(s))
-                      GradientButton(
-                        label: s.status == 'GRADED'
-                            ? 'Update Grade'
-                            : 'Grade Submission',
-                        icon: Icons.fact_check_outlined,
-                        onPressed: grading ? null : () => grade(s),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                AdminCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        'Submission information',
-                        style: Theme.of(context).textTheme.titleLarge,
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFF008E79), Color(0xFF009E87), Color(0xFF32CBA9)]),
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [BoxShadow(color: const Color(0xFF009E87).withValues(alpha: 0.10), blurRadius: 18, offset: const Offset(0, 6))],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(children: [
+                              const Icon(Icons.fact_check_outlined, size: 17, color: Colors.white),
+                              const SizedBox(width: 8),
+                              const Expanded(child: Text('SUBMISSION REVIEW', style: TextStyle(color: Color(0xFFDEFFFB), fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w800))),
+                              IconButton(onPressed: grading ? null : refresh, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded, color: Colors.white)),
+                            ]),
+                            const SizedBox(height: 9),
+                            Text(s.studentName, softWrap: true, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+                            const SizedBox(height: 5),
+                            Text(s.assignmentTitle, softWrap: true, style: const TextStyle(fontSize: 13, color: Color(0xFFE4FFFD))),
+                            const SizedBox(height: 12),
+                            SoftBadge(label: s.status, foreground: const Color(0xFF007D69), background: Colors.white),
+                            if (_canGrade(s)) ...[
+                              const SizedBox(height: 14),
+                              FilledButton.icon(
+                                onPressed: grading ? null : () => grade(s),
+                                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                                label: Text(s.status == 'GRADED' ? 'Update Grade' : 'Grade Submission'),
+                                style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF007D69), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      _InfoRow(
-                        label: 'Admission number',
-                        value: s.admissionNumber,
+                      LayoutBuilder(builder: (context, box) {
+                        final columns = box.maxWidth >= 760 ? 3 : box.maxWidth >= 360 ? 2 : 1;
+                        const gap = 9.0;
+                        final tileWidth = (box.maxWidth - gap * (columns - 1)) / columns;
+                        return Wrap(spacing: gap, runSpacing: gap, children: [
+                          SizedBox(width: tileWidth, child: _SubmissionMetricCard(label: 'Answers', value: '${s.answers.length}', caption: 'Submitted', icon: Icons.quiz_outlined, accent: const Color(0xFF009E87), tint: const Color(0xFFDDF8EB))),
+                          SizedBox(width: tileWidth, child: _SubmissionMetricCard(label: 'Max Marks', value: _marks(s.assignmentMaxMarks), caption: 'Available', icon: Icons.stars_outlined, accent: const Color(0xFF9333EA), tint: const Color(0xFFF3E8FF))),
+                          SizedBox(width: tileWidth, child: _SubmissionMetricCard(label: 'Obtained', value: s.totalMarksObtained == null ? '—' : _marks(s.totalMarksObtained!), caption: s.totalMarksObtained == null ? 'Not graded' : 'Total score', icon: Icons.verified_outlined, accent: const Color(0xFF059669), tint: const Color(0xFFDCFCE7))),
+                        ]);
+                      }),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: _submissionCardDecoration(),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Row(children: [
+                            Icon(Icons.person_outline_rounded, color: Color(0xFF009E87), size: 21),
+                            SizedBox(width: 8),
+                            Expanded(child: Text('Submission Information', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF173D36)))),
+                          ]),
+                          const SizedBox(height: 11),
+                          _InfoRow(label: 'Admission number', value: s.admissionNumber),
+                          _InfoRow(label: 'Assignment', value: s.assignmentTitle),
+                          _InfoRow(label: 'Maximum marks', value: _marks(s.assignmentMaxMarks)),
+                          _InfoRow(label: 'Marks obtained', value: s.totalMarksObtained == null ? null : _marks(s.totalMarksObtained!)),
+                          _InfoRow(label: 'Submitted at', value: _date(s.submittedAt)),
+                          _InfoRow(label: 'Graded at', value: _date(s.gradedAt)),
+                          _InfoRow(label: 'Graded by', value: s.gradedByName),
+                          _InfoRow(label: 'Overall feedback', value: s.feedback),
+                        ]),
                       ),
-                      _InfoRow(
-                        label: 'Assignment',
-                        value: s.assignmentTitle,
-                      ),
-                      _InfoRow(
-                        label: 'Maximum marks',
-                        value: _marks(s.assignmentMaxMarks),
-                      ),
-                      _InfoRow(
-                        label: 'Marks obtained',
-                        value: s.totalMarksObtained == null
-                            ? null
-                            : _marks(s.totalMarksObtained!),
-                      ),
-                      _InfoRow(
-                        label: 'Submitted at',
-                        value: _date(s.submittedAt),
-                      ),
-                      _InfoRow(
-                        label: 'Graded at',
-                        value: _date(s.gradedAt),
-                      ),
-                      _InfoRow(
-                        label: 'Graded by',
-                        value: s.gradedByName,
-                      ),
-                      _InfoRow(
-                        label: 'Overall feedback',
-                        value: s.feedback,
-                      ),
+                      if (!['SUBMITTED', 'GRADED'].contains(s.status)) ...[
+                        const SizedBox(height: 12),
+                        const _SubmissionNotice(text: 'Only submitted or graded work can be graded.'),
+                      ],
+                      if (!s.answers.any(_manual)) ...[
+                        const SizedBox(height: 12),
+                        const _SubmissionNotice(text: 'No text or file answers require manual grading. MCQ marks are automatic.'),
+                      ],
+                      const SizedBox(height: 21),
+                      Row(children: [
+                        const Icon(Icons.library_books_outlined, color: Color(0xFF009E87), size: 22),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text('Student Answers (${s.answers.length})', style: const TextStyle(color: Color(0xFF173D36), fontSize: 18, fontWeight: FontWeight.w800))),
+                      ]),
+                      const SizedBox(height: 12),
+                      if (s.answers.isEmpty)
+                        const AdminStateMessage(icon: Icons.inbox_outlined, title: 'No answers', message: 'No answers are available for this submission.'),
+                      for (final answer in s.answers) ...[
+                        _AnswerCard(answer: answer),
+                        const SizedBox(height: 12),
+                      ],
                     ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (!['SUBMITTED', 'GRADED'].contains(s.status))
-                  const Text(
-                    'Only submitted or graded work can be graded.',
-                  ),
-                if (!s.answers.any(_manual))
-                  const Text(
-                    'No text or file answers require manual grading. '
-                        'MCQ marks are automatic.',
-                  ),
-                const SizedBox(height: 24),
-                Text(
-                  'Student answers (${s.answers.length})',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                if (s.answers.isEmpty)
-                  const AdminStateMessage(
-                    icon: Icons.inbox_outlined,
-                    title: 'No answers',
-                    message:
-                    'No answers are available for this submission.',
-                  ),
-                for (final answer in s.answers) ...[
-                  _AnswerCard(answer: answer),
-                  const SizedBox(height: 12),
-                ],
-              ],
-            );
-          },
-        ),
-      ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
     ),
+  );
+}
+
+BoxDecoration _submissionCardDecoration() => BoxDecoration(
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(18),
+  border: Border.all(color: const Color(0xFFDCEFE6)),
+  boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: 0.055), blurRadius: 16, offset: const Offset(0, 5))],
+);
+
+class _SubmissionMetricCard extends StatelessWidget {
+  const _SubmissionMetricCard({required this.label, required this.value, required this.caption, required this.icon, required this.accent, required this.tint});
+  final String label, value, caption;
+  final IconData icon;
+  final Color accent, tint;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+    final compact = constraints.maxWidth < 135;
+    return Container(
+      height: 154,
+      clipBehavior: Clip.antiAlias,
+      decoration: _submissionCardDecoration(),
+      child: Column(children: [
+        Expanded(child: Padding(
+          padding: EdgeInsets.fromLTRB(compact ? 9 : 13, 10, compact ? 9 : 13, 7),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: accent, fontSize: compact ? 23 : 30, height: 1.1, fontWeight: FontWeight.w800))),
+              Container(width: compact ? 29 : 35, height: compact ? 29 : 35, decoration: BoxDecoration(color: tint.withValues(alpha: .60), borderRadius: BorderRadius.circular(10)), child: Icon(icon, color: accent, size: compact ? 16 : 20)),
+            ]),
+            const SizedBox(height: 5),
+            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: const Color(0xFF173D36), fontSize: compact ? 11 : 13, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 7),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+              decoration: BoxDecoration(color: tint.withValues(alpha: .55), borderRadius: BorderRadius.circular(9)),
+              child: Row(children: [
+                Container(width: 5, height: 5, decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
+                const SizedBox(width: 5),
+                Expanded(child: Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: const Color(0xFF173D36), fontSize: compact ? 9 : 10, fontWeight: FontWeight.w600))),
+              ]),
+            ),
+          ]),
+        )),
+        Container(height: 5, color: accent),
+      ]),
+    );
+  });
+}
+
+class _SubmissionNotice extends StatelessWidget {
+  const _SubmissionNotice({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: const Color(0xFFDDF8EB), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFDCEFE6))),
+    child: Row(children: [
+      const Icon(Icons.info_outline_rounded, color: Color(0xFF007D69), size: 20),
+      const SizedBox(width: 9),
+      Expanded(child: Text(text, style: const TextStyle(color: Color(0xFF173D36), fontSize: 12, height: 1.4))),
+    ]),
   );
 }
 
 class _AnswerCard extends StatelessWidget {
   const _AnswerCard({required this.answer});
-
   final SubmissionAnswer answer;
 
   @override
-  Widget build(BuildContext context) => AdminCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SelectableText(
-          answer.questionText,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            SoftBadge(label: answer.answerType),
-            SoftBadge(
-              label: 'Maximum ${_marks(answer.maxMarks)} marks',
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        _StudentAnswer(answer: answer),
-        const SizedBox(height: 16),
-        _InfoRow(
-          label: 'Marks obtained',
-          value: answer.marksObtained == null
-              ? 'Not graded'
-              : '${_marks(answer.marksObtained!)} / '
-              '${_marks(answer.maxMarks)}',
-        ),
-        if (answer.feedback.isNotEmpty)
-          _InfoRow(
-            label: 'Feedback',
-            value: answer.feedback,
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(15),
+    decoration: _submissionCardDecoration(),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SelectableText(answer.questionText, style: const TextStyle(color: Color(0xFF173D36), fontSize: 15, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 10),
+      Wrap(spacing: 7, runSpacing: 7, children: [
+        SoftBadge(label: answer.answerType, foreground: const Color(0xFF009E87), background: const Color(0xFFDDF8EB)),
+        SoftBadge(label: 'Maximum ${_marks(answer.maxMarks)} marks', foreground: const Color(0xFF007D69)),
+      ]),
+      const SizedBox(height: 12),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: const Color(0xFFF8FCFA), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFDCEFE6))),
+        child: _StudentAnswer(answer: answer),
+      ),
+      const SizedBox(height: 10),
+      _InfoRow(label: 'Marks obtained', value: answer.marksObtained == null ? 'Not graded' : '${_marks(answer.marksObtained!)} / ${_marks(answer.maxMarks)}'),
+      if (answer.feedback.isNotEmpty) _InfoRow(label: 'Feedback', value: answer.feedback),
+    ]),
   );
 }
 
 class _StudentAnswer extends StatelessWidget {
   const _StudentAnswer({required this.answer});
-
   final SubmissionAnswer answer;
 
   @override
   Widget build(BuildContext context) {
     switch (answer.answerType) {
       case 'TEXT':
-        return SelectableText(
-          answer.textAnswer.trim().isEmpty
-              ? 'No text answer provided.'
-              : answer.textAnswer,
-        );
-
+        return SelectableText(answer.textAnswer.trim().isEmpty ? 'No text answer provided.' : answer.textAnswer);
       case 'FILE':
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Submitted file'),
-            const SizedBox(height: 6),
-            SelectableText(
-              answer.fileKey.isEmpty
-                  ? 'No file submitted.'
-                  : answer.fileKey,
-            ),
-          ],
-        );
-
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Submitted file', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF173D36))),
+          const SizedBox(height: 5),
+          SelectableText(answer.fileKey.isEmpty ? 'No file submitted.' : answer.fileKey),
+        ]);
       case 'MCQ':
-        return Text(
-          answer.selectedOption.isEmpty
-              ? 'No option selected.'
-              : 'Selected option: ${answer.selectedOption}',
-        );
-
+        return Text(answer.selectedOption.isEmpty ? 'No option selected.' : 'Selected option: ${answer.selectedOption}');
       default:
-        return const Text(
-          'Answer type is not supported by this screen.',
-        );
+        return const Text('Answer type is not supported by this screen.');
     }
   }
 }
@@ -582,22 +594,23 @@ class _GradeDialogState extends ConsumerState<_GradeDialog> {
 
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.label, this.value});
-
   final String label;
   final String? value;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: FormRow(
-      left: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge,
-      ),
-      right: SelectableText(
-        value?.trim().isNotEmpty == true ? value! : '—',
-      ),
-    ),
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: LayoutBuilder(builder: (context, constraints) {
+      final narrow = constraints.maxWidth < 400;
+      final labelText = Text(label, style: const TextStyle(color: Color(0xFF58786F), fontSize: 12, fontWeight: FontWeight.w600));
+      final valueText = SelectableText(value?.trim().isNotEmpty == true ? value! : '—', style: const TextStyle(color: Color(0xFF173D36), fontSize: 12.5, fontWeight: FontWeight.w700));
+      if (narrow) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [labelText, const SizedBox(height: 3), valueText]);
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(flex: 2, child: labelText),
+        const SizedBox(width: 12),
+        Expanded(flex: 3, child: valueText),
+      ]);
+    }),
   );
 }
 

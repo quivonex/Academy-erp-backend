@@ -53,9 +53,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF1E1B4B),
-              Color(0xFF3525CD),
-              Color(0xFF4F46E5),
+              Color(0xFF006D77),
+              Color(0xFF008C95),
+              Color(0xFF20BDB5),
             ],
           ),
         ),
@@ -83,7 +83,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 height: 320,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF818CF8).withValues(alpha: 0.1),
+                  color: const Color(0xFFDFF6F3).withValues(alpha: 0.1),
                 ),
               ),
             ),
@@ -113,7 +113,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
+                          color: const Color(0xFF004F56).withValues(alpha: 0.25),
                           blurRadius: 24,
                           offset: const Offset(0, 10),
                         ),
@@ -130,7 +130,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             return const Icon(
                               Icons.school_rounded,
                               size: 54,
-                              color: Color(0xFF3525CD),
+                              color: Color(0xFF008C95),
                             );
                           },
                         );
@@ -166,7 +166,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     child: const Text(
                       'KNOWLEDGE BRIDGE • ACADEMY ERP',
                       style: TextStyle(
-                        color: Color(0xFFC7D2FE),
+                        color: Color(0xFFDFF6F3),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
@@ -184,14 +184,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (session.restoreError == null)
-                  const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white70),
+                    const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white70),
+                      ),
                     ),
-                  ),
                   if (session.restoreError != null) ...[
                     const Text(
                       'Connection is taking too long.',

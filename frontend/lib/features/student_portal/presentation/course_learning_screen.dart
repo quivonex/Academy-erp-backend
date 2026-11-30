@@ -96,9 +96,7 @@ class _CourseLearningScreenState
           : api.classesPage(widget.courseUuid, page: nextPage));
       if (!mounted || revision != _loadRevision) return;
       setState(() {
-        final combined = Future<List<Map<String, dynamic>>>.value(
-          <Map<String, dynamic>>[...existing, ...page.items],
-        );
+        final combined = Future.value([...existing, ...page.items]);
         if (materials) {
           _materials = combined;
           _materialsPage = nextPage;
@@ -217,7 +215,7 @@ class _CourseLearningScreenState
                                 label: course.categoryName ?? course.code,
                                 icon: Icons.school_rounded,
                                 background:
-                                    Colors.white.withValues(alpha: 0.18),
+                                Colors.white.withValues(alpha: 0.18),
                                 foreground: Colors.white,
                               ),
                               TonalPill(
@@ -226,7 +224,7 @@ class _CourseLearningScreenState
                                     : 'Access until ${course.accessEndAt}',
                                 icon: Icons.verified_outlined,
                                 background:
-                                    Colors.white.withValues(alpha: 0.18),
+                                Colors.white.withValues(alpha: 0.18),
                                 foreground: Colors.white,
                               ),
                             ],
@@ -256,6 +254,8 @@ class _CourseLearningScreenState
                 _progressCard(),
                 _resourceList(
                   title: 'Study materials & videos',
+                  groupMaterials: true,
+                  courseName: course.name,
                   icon: Icons.video_library_outlined,
                   countNoun: 'lesson',
                   future: _materials,
@@ -279,7 +279,7 @@ class _CourseLearningScreenState
                     if (uuid == null || uuid.isEmpty) return;
 
                     await context.push<void>(
-                      '/student/materials/$uuid',
+                      '/student/materials/$uuid?courseUuid=${widget.courseUuid}',
                     );
 
                     if (!mounted) return;
@@ -303,9 +303,9 @@ class _CourseLearningScreenState
                   emptyIcon: Icons.event_busy_rounded,
                   titleKey: 'title',
                   iconFor: (item) =>
-                      item['status']?.toString().toUpperCase() == 'LIVE'
-                          ? Icons.podcasts_rounded
-                          : Icons.videocam_outlined,
+                  item['status']?.toString().toUpperCase() == 'LIVE'
+                      ? Icons.podcasts_rounded
+                      : Icons.videocam_outlined,
                   accent: colors.danger,
                   accentBg: colors.dangerBg,
                   subtitleBuilder: (item) => _resourceSubtitle(
@@ -366,9 +366,9 @@ class _CourseLearningScreenState
   }
 
   String _resourceSubtitle(
-    Map<String, dynamic> item, {
-    required String typeKey,
-  }) {
+      Map<String, dynamic> item, {
+        required String typeKey,
+      }) {
     final parts = <String>[];
 
     for (final key in [
@@ -429,8 +429,8 @@ class _CourseLearningScreenState
             (data['completed_materials'] as num?)?.toInt() ?? 0;
 
         final rawPercentage = double.tryParse(
-              data['completion_percentage']?.toString() ?? '0',
-            ) ??
+          data['completion_percentage']?.toString() ?? '0',
+        ) ??
             0;
 
         final percentage = rawPercentage.clamp(0.0, 100.0).toDouble();
@@ -502,7 +502,7 @@ class _CourseLearningScreenState
     );
     final marks = assignment['max_marks']?.toString();
     final marksLabel =
-        marks == null || marks.isEmpty ? '' : ' · $marks marks';
+    marks == null || marks.isEmpty ? '' : ' · $marks marks';
 
     if (dueAt == null) {
       return 'No due date$marksLabel';
@@ -522,7 +522,206 @@ class _CourseLearningScreenState
     return 'Due $date$marksLabel';
   }
 
+  // Keep breadcrumb links compact while retaining accessible tap targets.
+  static final ButtonStyle _breadcrumbStyle = TextButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0),
+    minimumSize: const Size(0, 36),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+  );
+
+  // Navigate through curriculum folders without expanding inline lists.
+  Widget _materialFolders(
+      List<Map<String, dynamic>> items,
+      Widget Function(Map<String, dynamic>) buildItem,
+      {int level = 0, List<String> folderPath = const [], BuildContext? folderContext, required String courseName, required void Function(Map<String, dynamic>) onLessonTap}
+      ) {
+    if (level >= 2) {
+      const accents = [Color(0xFF008C95), Color(0xFF2563EB), Color(0xFF7C3AED), Color(0xFFB7791F)];
+      const pastels = [Color(0xFFDFF6F3), Color(0xFFDBEAFE), Color(0xFFEDE9FE), Color(0xFFFFF1D9)];
+      return Column(children: [
+        for (final entry in items.asMap().entries)
+          PremiumCard(
+            margin: const EdgeInsets.only(bottom: 7),
+            padding: EdgeInsets.zero,
+            onTap: () => onLessonTap(entry.value),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: IntrinsicHeight(child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(width: 62, color: pastels[entry.key % 4],
+                      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 3),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text((entry.key + 1).toString().padLeft(2, '0'), style: TextStyle(color: accents[entry.key % 4], fontSize: 22, fontWeight: FontWeight.w800)),
+                        Text('LESSON', style: TextStyle(color: accents[entry.key % 4], fontSize: 9, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 3),
+                        Icon(_materialIcon(entry.value), color: accents[entry.key % 4], size: 19),
+                      ])),
+                  Expanded(child: Padding(padding: const EdgeInsets.all(8), child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(entry.value['title']?.toString() ?? 'Untitled', style: const TextStyle(color: Color(0xFF12343D), fontSize: 14, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(entry.value['material_type']?.toString() ?? 'Study material', style: const TextStyle(color: Color(0xFF527478), fontSize: 12)),
+                    const SizedBox(height: 4),
+                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                      Flexible(child: Text((entry.value['material_type']?.toString().toUpperCase() ?? '').contains('VIDEO') ? 'Watch Lesson' : 'Open Lesson', style: TextStyle(color: accents[entry.key % 4], fontSize: 12, fontWeight: FontWeight.w700))),
+                      const SizedBox(width: 5),
+                      Icon(Icons.arrow_forward_rounded, color: accents[entry.key % 4], size: 15),
+                    ]),
+                  ],
+                  ))),
+                ],
+              )),
+            ),
+          ),
+      ]);
+    }
+    const idKeys = ['subject_uuid', 'chapter_uuid', 'lesson_uuid'];
+    const nameKeys = ['subject_name', 'chapter_title', 'lesson_title'];
+    const fallbackNames = ['Other course materials', 'Unassigned chapter', 'General lessons'];
+    final groups = <String, List<Map<String, dynamic>>>{};
+    final names = <String, String>{};
+    final direct = <Map<String, dynamic>>[];
+    for (final item in items) {
+      final id = item[idKeys[level]]?.toString().trim() ?? '';
+      final name = item[nameKeys[level]]?.toString().trim() ?? '';
+      if (id.isEmpty && name.isEmpty && level == 2) {
+        direct.add(item);
+        continue;
+      }
+      final key = id.isNotEmpty ? 'id:$id' : name.isNotEmpty ? 'name:$name' : 'unassigned';
+      groups.putIfAbsent(key, () => []).add(item);
+      names[key] = name.isNotEmpty ? name : fallbackNames[level];
+    }
+    const accents = [Color(0xFF008C95), Color(0xFF2563EB), Color(0xFF7C3AED), Color(0xFFB7791F)];
+    const pastels = [Color(0xFFDFF6F3), Color(0xFFDBEAFE), Color(0xFFEDE9FE), Color(0xFFFFF1D9)];
+    final folderLabel = ['Subject', 'Chapter', 'Lesson'][level];
+    final entries = groups.entries.toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final indexed in entries.asMap().entries)
+          Builder(builder: (context) {
+            final entry = indexed.value;
+            final accent = accents[indexed.key % accents.length];
+            final pastel = pastels[indexed.key % pastels.length];
+            final number = (indexed.key + 1).toString().padLeft(2, '0');
+            return PremiumCard(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: EdgeInsets.zero,
+              onTap: () {
+                final navigator = Navigator.of(folderContext ?? context);
+                final nextPath = [...folderPath, names[entry.key]!];
+                navigator.push<void>(MaterialPageRoute<void>(
+                  builder: (pageContext) => Scaffold(
+                    backgroundColor: const Color(0xFFEFF9F9),
+                    body: SafeArea(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1000),
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+                            children: [
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  for (int i = 0; i <= nextPath.length; i++) ...[
+                                    if (i > 0)
+                                      const Icon(Icons.chevron_right_rounded,
+                                          size: 15, color: Color(0xFF78999B)),
+                                    if (i < nextPath.length)
+                                      TextButton(
+                                        style: _breadcrumbStyle,
+                                        onPressed: () {
+                                          for (int n = 0; n < nextPath.length - i; n++) {
+                                            navigator.pop();
+                                          }
+                                        },
+                                        child: Text(i == 0 ? courseName : nextPath[i - 1]),
+                                      )
+                                    else
+                                      Text(nextPath.last,
+                                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF12343D))),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(level == 0 ? 'Chapters' : 'Lessons',
+                                  style: Theme.of(pageContext).textTheme.titleLarge),
+                              const SizedBox(height: 8),
+                              if (level == 0 && entry.value.every((item) =>
+                              (item['chapter_uuid']?.toString().trim() ?? '').isEmpty &&
+                                  (item['chapter_title']?.toString().trim() ?? '').isEmpty))
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 12),
+                                  child: Text('No chapters assigned yet. Open Unassigned chapter to view available materials.'),
+                                ),
+                              _materialFolders(entry.value, buildItem, level: level + 1,
+                                  folderPath: nextPath, folderContext: pageContext, courseName: courseName, onLessonTap: onLessonTap),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ));
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        width: 82,
+                        color: pastel,
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(number, style: TextStyle(color: accent, fontSize: 28, fontWeight: FontWeight.w800)),
+                            Text(folderLabel.toUpperCase(), style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
+                            Icon(Icons.menu_book_outlined, color: accent, size: 24),
+                          ],
+                        ),
+                      ),
+                      Expanded(child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(names[entry.key]!, style: const TextStyle(color: Color(0xFF12343D), fontSize: 16, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 8),
+                            Row(children: [
+                              Icon(Icons.description_outlined, color: accent, size: 17),
+                              const SizedBox(width: 6),
+                              Expanded(child: Text('${entry.value.length} loaded materials', style: const TextStyle(color: Color(0xFF527478), fontSize: 13))),
+                            ]),
+                            const SizedBox(height: 10),
+                            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                              Flexible(child: Text('Explore $folderLabel', textAlign: TextAlign.end, style: TextStyle(color: accent, fontSize: 13, fontWeight: FontWeight.w700))),
+                              const SizedBox(width: 5),
+                              Icon(Icons.arrow_forward_rounded, color: accent, size: 18),
+                            ]),
+                          ],
+                        ),
+                      )),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ...direct.map(buildItem),
+      ],
+    );
+  }
+
   Widget _resourceList({
+    bool groupMaterials = false,
+    String courseName = 'Course',
     required String title,
     required IconData icon,
     required String countNoun,
@@ -555,11 +754,11 @@ class _CourseLearningScreenState
           trailing: count == null || count == 0
               ? null
               : Text(
-                  '$count ${count == 1 ? countNoun : '${countNoun}s'}',
-                  style: textTheme.labelLarge?.copyWith(
-                    color: colors.textMuted,
-                  ),
-                ),
+            '$count ${count == 1 ? countNoun : '${countNoun}s'}',
+            style: textTheme.labelLarge?.copyWith(
+              color: colors.textMuted,
+            ),
+          ),
         );
 
         Widget body;
@@ -606,71 +805,69 @@ class _CourseLearningScreenState
             ),
           );
         } else {
-          body = Column(
-            children: [
-              for (final item in snapshot.data!)
-                PremiumCard(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(14),
-                  onTap: () => onTap(item),
-                  child: Row(
+          Widget buildItem(Map<String, dynamic> item) => PremiumCard(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            onTap: () => onTap(item),
+            child: Row(
+              children: [
+                IconTile(
+                  icon: iconFor(item),
+                  size: 48,
+                  radius: 14,
+                  background: accentBg,
+                  foreground: accent,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      IconTile(
-                        icon: iconFor(item),
-                        size: 48,
-                        radius: 14,
-                        background: accentBg,
-                        foreground: accent,
+                      Text(
+                        item[titleKey]?.toString() ?? 'Untitled',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleMedium,
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item[titleKey]?.toString() ?? 'Untitled',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              subtitleBuilder?.call(item) ??
-                                  item['material_type']?.toString() ??
-                                  item['status']?.toString() ??
-                                  '',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitleBuilder?.call(item) ??
+                            item['material_type']?.toString() ??
+                            item['status']?.toString() ??
+                            '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall,
                       ),
-                      const SizedBox(width: 8),
-                      if (trailingIcon != null)
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: colors.primaryDeep,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            trailingIcon,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        )
-                      else
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: colors.textSubtle,
-                        ),
                     ],
                   ),
                 ),
-            ],
+                const SizedBox(width: 8),
+                if (trailingIcon != null)
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.primaryDeep,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      trailingIcon,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: colors.textSubtle,
+                  ),
+              ],
+            ),
           );
+          body = groupMaterials
+              ? _materialFolders(snapshot.data!, buildItem, courseName: courseName, onLessonTap: onTap)
+              : Column(children: snapshot.data!.map(buildItem).toList());
         }
 
         return Column(
@@ -693,3 +890,4 @@ class _CourseLearningScreenState
     );
   }
 }
+

@@ -43,10 +43,10 @@ Widget _dateTile({
         icon: Icons.calendar_today_outlined,
         suffix: value != null && onClear != null && enabled
             ? IconButton(
-                tooltip: 'Clear date',
-                icon: const Icon(Icons.clear_rounded, size: 18),
-                onPressed: onClear,
-              )
+          tooltip: 'Clear date',
+          icon: const Icon(Icons.clear_rounded, size: 18),
+          onPressed: onClear,
+        )
             : null,
       ),
       child: Text(value == null ? emptyLabel : formatDate(value)),
@@ -125,7 +125,7 @@ class _CreateFeeAccountDialogState
       setState(() {
         enrollments = loaded
             .where((e) =>
-                !existing.contains(e.uuid) || e.uuid == widget.enrollmentUuid)
+        !existing.contains(e.uuid) || e.uuid == widget.enrollmentUuid)
             .toList();
         error = null;
       });
@@ -167,12 +167,12 @@ class _CreateFeeAccountDialogState
 
     try {
       final created = await ref.read(feeRepositoryProvider).createFeeAccount(
-            enrollmentUuid: enrollmentUuid!,
-            totalAmount: _total,
-            discountAmount: _discount,
-            dueDate: dueDate,
-            notes: notes.text,
-          );
+        enrollmentUuid: enrollmentUuid!,
+        totalAmount: _total,
+        discountAmount: _discount,
+        dueDate: dueDate,
+        notes: notes.text,
+      );
       if (mounted) Navigator.of(context).pop(created);
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
@@ -219,8 +219,8 @@ class _CreateFeeAccountDialogState
                     hint: loading
                         ? 'Loading enrollments…'
                         : enrollments.isEmpty
-                            ? 'Every enrollment already has a fee account'
-                            : 'Select student and course',
+                        ? 'Every enrollment already has a fee account'
+                        : 'Select student and course',
                   ),
                   items: [
                     for (final e in enrollments)
@@ -228,8 +228,8 @@ class _CreateFeeAccountDialogState
                         value: e.uuid,
                         child: Text(
                           '${e.studentName}'
-                          '${e.admissionNumber.isEmpty ? '' : ' (${e.admissionNumber})'}'
-                          ' — ${e.courseName}',
+                              '${e.admissionNumber.isEmpty ? '' : ' (${e.admissionNumber})'}'
+                              ' — ${e.courseName}',
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -237,16 +237,16 @@ class _CreateFeeAccountDialogState
                   onChanged: saving || loading || locked
                       ? null
                       : (value) => setState(() {
-                            enrollmentUuid = value;
-                            error = null;
-                          }),
+                    enrollmentUuid = value;
+                    error = null;
+                  }),
                 ),
               ),
               if (loading) ...[
                 const SizedBox(height: 6),
                 const LinearProgressIndicator(minHeight: 2),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               FormRow(
                 left: FieldLabel(
                   label: 'Total fee (₹)',
@@ -255,7 +255,7 @@ class _CreateFeeAccountDialogState
                     controller: total,
                     enabled: !saving,
                     keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [_amountFormatter],
                     decoration: adminFieldDecoration(context, hint: '25000'),
                     validator: _requiredAmount,
@@ -267,7 +267,7 @@ class _CreateFeeAccountDialogState
                     controller: discount,
                     enabled: !saving,
                     keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [_amountFormatter],
                     decoration: adminFieldDecoration(context, hint: '0'),
                     validator: (value) {
@@ -285,11 +285,11 @@ class _CreateFeeAccountDialogState
               Text(
                 'Student pays ${formatInr(net)}',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.textMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  color: colors.textMuted,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               FieldLabel(
                 label: 'Due date',
                 child: _dateTile(
@@ -301,13 +301,13 @@ class _CreateFeeAccountDialogState
                   onClear: () => setState(() => dueDate = null),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               FieldLabel(
                 label: 'Notes',
                 child: TextFormField(
                   controller: notes,
                   enabled: !saving,
-                  maxLines: 3,
+                  maxLines: 2,
                   decoration: adminFieldDecoration(
                     context,
                     hint: 'Optional, e.g. scholarship details',
@@ -315,7 +315,7 @@ class _CreateFeeAccountDialogState
                 ),
               ),
               if (error != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 11),
                 AdminErrorBanner(message: error!),
               ],
             ],
@@ -392,14 +392,14 @@ class _RecordInstallmentDialogState
 
     try {
       final change =
-          await ref.read(feeRepositoryProvider).recordInstallment(
-                feeAccountUuid: widget.account.uuid,
-                amount: _parseAmount(amount.text)!,
-                paymentMethod: method,
-                transactionReference: reference.text,
-                paymentDate: paymentDate,
-                notes: notes.text,
-              );
+      await ref.read(feeRepositoryProvider).recordInstallment(
+        feeAccountUuid: widget.account.uuid,
+        amount: _parseAmount(amount.text)!,
+        paymentMethod: method,
+        transactionReference: reference.text,
+        paymentDate: paymentDate,
+        notes: notes.text,
+      );
       if (mounted) Navigator.of(context).pop(change);
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
@@ -446,7 +446,7 @@ class _RecordInstallmentDialogState
                   enabled: !saving,
                   autofocus: true,
                   keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [_amountFormatter],
                   decoration: adminFieldDecoration(
                     context,
@@ -463,7 +463,7 @@ class _RecordInstallmentDialogState
                   },
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               FormRow(
                 left: FieldLabel(
                   label: 'Payment method',
@@ -496,7 +496,7 @@ class _RecordInstallmentDialogState
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 11),
               FieldLabel(
                 label: 'Transaction reference',
                 required: PaymentMethod.expectsReference(method),
@@ -511,10 +511,10 @@ class _RecordInstallmentDialogState
                         : 'Optional, e.g. receipt number',
                   ),
                   validator: (value) =>
-                      PaymentMethod.expectsReference(method) &&
-                              (value ?? '').trim().isEmpty
-                          ? 'Enter the transaction reference'
-                          : null,
+                  PaymentMethod.expectsReference(method) &&
+                      (value ?? '').trim().isEmpty
+                      ? 'Enter the transaction reference'
+                      : null,
                 ),
               ),
               const SizedBox(height: 8),
@@ -528,7 +528,7 @@ class _RecordInstallmentDialogState
                 ),
               ),
               if (error != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 11),
                 AdminErrorBanner(message: error!),
               ],
             ],
@@ -588,9 +588,9 @@ class _VoidInstallmentDialogState
 
     try {
       final change = await ref.read(feeRepositoryProvider).voidInstallment(
-            installmentUuid: widget.installment.uuid,
-            reason: reason.text,
-          );
+        installmentUuid: widget.installment.uuid,
+        reason: reason.text,
+      );
       if (mounted) Navigator.of(context).pop(change);
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
@@ -631,7 +631,7 @@ class _VoidInstallmentDialogState
                   controller: reason,
                   enabled: !saving,
                   autofocus: true,
-                  maxLines: 3,
+                  maxLines: 2,
                   maxLength: 1000,
                   decoration: adminFieldDecoration(
                     context,

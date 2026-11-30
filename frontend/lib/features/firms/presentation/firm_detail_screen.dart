@@ -159,7 +159,7 @@ class _FirmDetailScreenState
                   : () => _toggleActive(firm),
             ),
             if (_busy) const LinearProgressIndicator(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             _InfoGrid(firm: firm),
             if (firm.address?.trim().isNotEmpty == true) ...[
               const SizedBox(height: 16),
@@ -193,7 +193,7 @@ class _FirmDetailScreenState
                 ),
               ),
             ],
-            const SizedBox(height: 28),
+            const SizedBox(height: 16),
             FirmAdminsSection(
               firmUuid: firm.uuid,
               firmName: firm.name,
@@ -208,7 +208,7 @@ class _FirmDetailScreenState
 
 TextStyle? _tileLabel(BuildContext context) {
   return Theme.of(context).textTheme.labelMedium?.copyWith(
-    color: const Color(0xFF64748B),
+    color: const Color(0xFF58786F),
     fontWeight: FontWeight.w600,
     letterSpacing: 0.3,
   );
@@ -237,12 +237,12 @@ class _Header extends StatelessWidget {
               ? firm.name[0].toUpperCase()
               : '?',
           seed: firm.code,
-          size: 64,
+          size: 48,
           statusDot: firm.isActive
               ? const Color(0xFF10B981)
               : const Color(0xFF94A3B8),
         ),
-        const SizedBox(width: 18),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,10 +256,10 @@ class _Header extends StatelessWidget {
                   Text(
                     firm.name,
                     style: jakarta(
-                      textTheme.headlineMedium?.copyWith(
+                      textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF173D36),
                       ),
                     ),
                   ),
@@ -279,13 +279,13 @@ class _Header extends StatelessWidget {
                   SoftBadge(
                     label: firm.code,
                     monospace: true,
-                    background: const Color(0xFFF1F5F9),
-                    foreground: const Color(0xFF334155),
+                    background: const Color(0xFFEAF8F1),
+                    foreground: const Color(0xFF315C51),
                   ),
                   Text(
                     '•  Educational institution',
                     style: textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF475569),
+                      color: const Color(0xFF58786F),
                     ),
                   ),
                   if (firm.address?.trim().isNotEmpty == true)
@@ -298,7 +298,7 @@ class _Header extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF475569),
+                          color: const Color(0xFF58786F),
                         ),
                       ),
                     ),
@@ -336,7 +336,7 @@ class _Header extends StatelessWidget {
 
     return AdminCard(
       gradientWash: true,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       child: compact
           ? Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +368,7 @@ class _InfoGrid extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final valueStyle = textTheme.titleSmall?.copyWith(
-      color: const Color(0xFF0F172A),
+      color: const Color(0xFF173D36),
       fontWeight: FontWeight.w600,
     );
 
@@ -378,9 +378,9 @@ class _InfoGrid extends StatelessWidget {
             ? 4
             : constraints.maxWidth >= 560
             ? 2
-            : 1;
+            : 2;
 
-        const gap = 16.0;
+        const gap = 10.0;
         final unit =
             (constraints.maxWidth - gap * (columns - 1)) /
                 columns;
@@ -397,9 +397,9 @@ class _InfoGrid extends StatelessWidget {
           return SizedBox(
             width: width ?? unit,
             child: AdminCard(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                height: 58,
+              padding: const EdgeInsets.all(11),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 66),
                 child: Column(
                   crossAxisAlignment:
                   CrossAxisAlignment.start,
@@ -436,8 +436,8 @@ class _InfoGrid extends StatelessWidget {
                 child: SoftBadge(
                   label: firm.code,
                   monospace: true,
-                  background: const Color(0xFFF1F5F9),
-                  foreground: const Color(0xFF0F172A),
+                  background: const Color(0xFFEAF8F1),
+                  foreground: const Color(0xFF173D36),
                 ),
               ),
             ),
@@ -496,7 +496,7 @@ class _InfoGrid extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 13,
-                        color: Color(0xFF334155),
+                        color: Color(0xFF315C51),
                       ),
                     ),
                   ),
@@ -536,10 +536,7 @@ class _InfoGrid extends StatelessWidget {
                     color: colors.textMuted,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    formatDate(firm.createdAt),
-                    style: valueStyle,
-                  ),
+                  Expanded(child: Text(formatDate(firm.createdAt), maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle)),
                 ],
               ),
             ),
@@ -553,12 +550,7 @@ class _InfoGrid extends StatelessWidget {
                     color: colors.textMuted,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    firm.updatedAt != null
-                        ? formatDate(firm.updatedAt!)
-                        : '—',
-                    style: valueStyle,
-                  ),
+                  Expanded(child: Text(firm.updatedAt != null ? formatDate(firm.updatedAt!) : '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle)),
                 ],
               ),
             ),
@@ -805,7 +797,7 @@ class _EditFirmDialogState
                 ? null
                 : () => Navigator.of(context).pop(false),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF334155),
+              foregroundColor: const Color(0xFF315C51),
               minimumSize: const Size(0, 44),
             ),
             child: const Text('Cancel'),

@@ -96,208 +96,609 @@ class _TeacherDetailScreenState extends ConsumerState<TeacherDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Teacher>(
-    future: result,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      if (snapshot.hasError || !snapshot.hasData) {
-        final error = snapshot.error;
-        return SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: goBack,
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  label: const Text('Teachers'),
-                ),
+  Widget build(BuildContext context) {
+    return Container(
+      color: _TeacherDetailTheme.background,
+      child: FutureBuilder<Teacher>(
+        future: result,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: _TeacherDetailTheme.primary,
               ),
-              AdminStateMessage(
-                icon: Icons.cloud_off_rounded,
-                title: 'Could not load teacher',
-                message: error is ApiException
-                    ? error.message
-                    : 'Please try again.',
-                actionLabel: 'Retry',
-                onAction: () => setState(reload),
-                isError: true,
-              ),
-            ],
-          ),
-        );
-      }
+            );
+          }
 
-      final teacher = snapshot.data!;
-      final name = teacher.fullName.trim().isEmpty
-          ? teacher.employeeId
-          : teacher.fullName;
-      return SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: goBack,
-                icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text('Teachers'),
-              ),
-            ),
-            const SizedBox(height: 8),
-            AdminCard(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InitialsBadge(label: adminInitials(name)),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            SoftBadge(
-                              label: teacher.employeeId,
-                              monospace: true,
-                            ),
-                            ActiveBadge(active: teacher.isActive),
-                          ],
-                        ),
-                      ],
+          if (snapshot.hasError || !snapshot.hasData) {
+            final error = snapshot.error;
+            return ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: goBack,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    label: const Text('Back to Teachers'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: _TeacherDetailTheme.primary,
                     ),
                   ),
-                  IconButton(
-                    onPressed: busy ? null : () => setState(reload),
-                    tooltip: 'Refresh',
-                    icon: const Icon(Icons.refresh_rounded),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            AdminCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Teacher information',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 14),
-                  _InfoRow(label: 'Employee ID', value: teacher.employeeId),
-                  _InfoRow(label: 'First name', value: teacher.firstName),
-                  _InfoRow(label: 'Last name', value: teacher.lastName),
-                  _InfoRow(label: 'Email', value: teacher.email),
-                  _InfoRow(label: 'Phone', value: teacher.phone),
-                  _InfoRow(label: 'Gender', value: teacher.gender ?? ''),
-                  _InfoRow(
-                    label: 'Qualification',
-                    value: teacher.qualification ?? '',
-                  ),
-                  _InfoRow(
-                    label: 'Specialization',
-                    value: teacher.specialization,
-                  ),
-                  _InfoRow(
-                    label: 'Experience years',
-                    value: teacher.experienceYears.toString(),
-                  ),
-                  _InfoRow(
-                    label: 'Joined date',
-                    value: teacher.joinedDate ?? '',
-                  ),
-                  _InfoRow(
-                    label: 'Academy',
-                    value: teacher.firmName ?? '',
-                  ),
-                  _InfoRow(label: 'Address', value: teacher.address ?? ''),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                GradientButton(
-                  label: 'Edit teacher',
-                  icon: Icons.edit_outlined,
-                  onPressed: busy ? null : () => editTeacher(teacher),
                 ),
-                AdminOutlineButton(
-                  label: teacher.isActive
-                      ? 'Deactivate teacher'
-                      : 'Activate teacher',
-                  icon: teacher.isActive
-                      ? Icons.person_off_outlined
-                      : Icons.person_outline_rounded,
-                  danger: teacher.isActive,
-                  onPressed: busy ? null : () => toggleStatus(teacher),
+                const SizedBox(height: 22),
+                AdminStateMessage(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'Could not load teacher',
+                  message: error is ApiException
+                      ? error.message
+                      : 'Please try again.',
+                  actionLabel: 'Retry',
+                  onAction: () => setState(reload),
+                  isError: true,
                 ),
               ],
-            ),
-            if (busy) ...[
-              const SizedBox(height: 14),
-              const LinearProgressIndicator(),
+            );
+          }
+
+          final teacher = snapshot.data!;
+          final name = teacher.fullName.trim().isEmpty
+              ? teacher.employeeId
+              : teacher.fullName;
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 36),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1040),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: goBack,
+                                icon: const Icon(Icons.arrow_back_rounded, size: 19),
+                                label: const Text('Teachers'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: _TeacherDetailTheme.darkTeal,
+                                  textStyle: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          IconButton.filledTonal(
+                            tooltip: 'Refresh teacher',
+                            onPressed: busy ? null : () => setState(reload),
+                            icon: const Icon(Icons.refresh_rounded, size: 20),
+                            style: IconButton.styleFrom(
+                              foregroundColor: _TeacherDetailTheme.primary,
+                              backgroundColor: _TeacherDetailTheme.mint,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _TeacherProfileHero(teacher: teacher, name: name),
+                      const SizedBox(height: 12),
+                      _TeacherHighlights(teacher: teacher),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          const Icon(Icons.badge_outlined,
+                              color: _TeacherDetailTheme.primary, size: 22),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              'Personal & Professional Details',
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: _TeacherDetailTheme.navy,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: _TeacherDetailTheme.cardDecoration(),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns = constraints.maxWidth >= 850 ? 4 : 2;
+                            const spacing = 9.0;
+                            final tileWidth =
+                                (constraints.maxWidth - (columns - 1) * spacing) /
+                                    columns;
+                            return Wrap(
+                              spacing: spacing,
+                              runSpacing: spacing,
+                              children: [
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.badge_outlined,
+                                  label: 'Employee ID', value: teacher.employeeId,
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.person_outline_rounded,
+                                  label: 'First Name', value: teacher.firstName,
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.person_outline_rounded,
+                                  label: 'Last Name', value: teacher.lastName,
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.mail_outline_rounded,
+                                  label: 'Email', value: teacher.email,
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.phone_outlined,
+                                  label: 'Phone', value: teacher.phone,
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.wc_outlined,
+                                  label: 'Gender', value: teacher.gender ?? '',
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.school_outlined,
+                                  label: 'Qualification',
+                                  value: teacher.qualification ?? '',
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.menu_book_outlined,
+                                  label: 'Specialization',
+                                  value: teacher.specialization,
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.workspace_premium_outlined,
+                                  label: 'Experience',
+                                  value: '${teacher.experienceYears} years',
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.event_outlined,
+                                  label: 'Joined Date',
+                                  value: teacher.joinedDate ?? '',
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.apartment_outlined,
+                                  label: 'Academy', value: teacher.firmName ?? '',
+                                )),
+                                SizedBox(width: tileWidth, child: _TeacherInfoTile(
+                                  icon: Icons.location_on_outlined,
+                                  label: 'Address', value: teacher.address ?? '',
+                                )),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text('Manage Faculty', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: _TeacherDetailTheme.navy, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 12),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final narrow = constraints.maxWidth < 470;
+                          final edit = FilledButton.icon(
+                            onPressed: busy ? null : () => editTeacher(teacher),
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            label: const Text('Edit Teacher'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _TeacherDetailTheme.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 22, vertical: 17,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          );
+                          final status = OutlinedButton.icon(
+                            onPressed: busy ? null : () => toggleStatus(teacher),
+                            icon: Icon(teacher.isActive
+                                ? Icons.person_off_outlined
+                                : Icons.person_outline_rounded, size: 18),
+                            label: Text(teacher.isActive
+                                ? 'Deactivate Teacher'
+                                : 'Activate Teacher'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: teacher.isActive
+                                  ? const Color(0xFFB45309)
+                                  : _TeacherDetailTheme.darkTeal,
+                              side: BorderSide(
+                                color: teacher.isActive
+                                    ? const Color(0xFFF1C99C)
+                                    : _TeacherDetailTheme.border,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 17,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          );
+                          if (narrow) {
+                            return Row(children: [
+                              Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: edit)),
+                              const SizedBox(width: 8),
+                              Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: status)),
+                            ]);
+                          }
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [edit, status],
+                          );
+                        },
+                      ),
+                      if (busy) ...[
+                        const SizedBox(height: 14),
+                        const LinearProgressIndicator(
+                          color: _TeacherDetailTheme.primary,
+                          backgroundColor: _TeacherDetailTheme.mint,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ],
-          ],
-        ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TeacherHighlights extends StatelessWidget {
+  const _TeacherHighlights({required this.teacher});
+
+  final Teacher teacher;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <Widget>[
+      _HighlightTile(
+        icon: Icons.workspace_premium_outlined,
+        value: '${teacher.experienceYears} yrs',
+        label: 'Experience',
+      ),
+      _HighlightTile(
+        icon: Icons.menu_book_outlined,
+        value: teacher.specialization.trim().isEmpty
+            ? 'Not specified'
+            : teacher.specialization,
+        label: 'Specialization',
+      ),
+      _HighlightTile(
+        icon: teacher.isActive
+            ? Icons.verified_user_outlined
+            : Icons.person_off_outlined,
+        value: teacher.isActive ? 'Active' : 'Inactive',
+        label: 'Faculty status',
+      ),
+    ];
+    return LayoutBuilder(builder: (context, constraints) {
+      final columns = constraints.maxWidth >= 850 ? 3 : 2;
+      const gap = 9.0;
+      final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [for (final item in items) SizedBox(width: width, child: item)],
       );
-    },
+    });
+  }
+}
+
+class _HighlightTile extends StatelessWidget {
+  const _HighlightTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
+      decoration: _TeacherDetailTheme.cardDecoration(),
+      child: Row(children: [
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            color: _TeacherDetailTheme.mint,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(icon, color: _TeacherDetailTheme.primary, size: 17),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(
+              color: _TeacherDetailTheme.muted,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            )),
+            const SizedBox(height: 4),
+            Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: _TeacherDetailTheme.navy,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        )),
+      ]),
+    );
+  }
+}
+
+class _TeacherDetailTheme {
+  static const Color navy = Color(0xFF173D36);
+  static const Color primary = Color(0xFF009E87);
+  static const Color aqua = Color(0xFF25C4A4);
+  static const Color darkTeal = Color(0xFF007D69);
+  static const Color mint = Color(0xFFDDF8EB);
+  static const Color background = Color(0xFFF0FAF5);
+  static const Color border = Color(0xFFCFEADF);
+  static const Color muted = Color(0xFF58786F);
+
+  static BoxDecoration cardDecoration() => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: border),
+    boxShadow: [
+      BoxShadow(
+        color: darkTeal.withValues(alpha: 0.055),
+        blurRadius: 18,
+        offset: const Offset(0, 6),
+      ),
+    ],
   );
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
+class _TeacherProfileHero extends StatelessWidget {
+  const _TeacherProfileHero({required this.teacher, required this.name});
 
+  final Teacher teacher;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 500;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.all(narrow ? 14 : 20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            _TeacherDetailTheme.darkTeal,
+            _TeacherDetailTheme.primary,
+            _TeacherDetailTheme.aqua,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: _TeacherDetailTheme.primary.withValues(alpha: 0.18),
+            blurRadius: 22,
+            offset: const Offset(0, 9),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -70,
+            right: -50,
+            child: Container(
+              height: 180,
+              width: 180,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.07),
+              ),
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: narrow ? 52 : 76,
+                height: narrow ? 52 : 76,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Text(
+                  adminInitials(name),
+                  style: TextStyle(
+                    fontSize: narrow ? 19 : 27,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'FACULTY PROFILE',
+                      style: TextStyle(
+                        fontSize: 10,
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFD7FFFA),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      name,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: narrow ? 19 : 24,
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _HeroPill(
+                          icon: Icons.badge_outlined,
+                          label: teacher.employeeId,
+                        ),
+                        _HeroPill(
+                          icon: teacher.isActive
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.do_not_disturb_on_outlined,
+                          label: teacher.isActive ? 'Active' : 'Inactive',
+                        ),
+                      ],
+                    ),
+                    if (teacher.specialization.trim().isNotEmpty) ...[
+                      const SizedBox(height: 11),
+                      Text(
+                        teacher.specialization,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroPill extends StatelessWidget {
+  const _HeroPill({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(30),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13, color: Colors.white),
+        const SizedBox(width: 6),
+        Flexible(child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        )),
+      ],
+    ),
+  );
+}
+
+class _TeacherInfoTile extends StatelessWidget {
+  const _TeacherInfoTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final labelWidget = Text(label, style: textTheme.bodySmall);
-    final valueWidget = SelectableText(
-      value.trim().isEmpty ? '—' : value,
-      style: textTheme.bodyMedium,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth < 480) {
-            return Column(
+    return Container(
+      constraints: const BoxConstraints(minHeight: 88),
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FCF9),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _TeacherDetailTheme.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: 29,
+            width: 29,
+            decoration: BoxDecoration(
+              color: _TeacherDetailTheme.mint,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 16, color: _TeacherDetailTheme.primary),
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                labelWidget,
-                const SizedBox(height: 4),
-                valueWidget,
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: _TeacherDetailTheme.muted,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                SelectableText(
+                  value.trim().isEmpty ? '—' : value,
+                  style: const TextStyle(
+                    color: _TeacherDetailTheme.navy,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                ),
               ],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(width: 160, child: labelWidget),
-              const SizedBox(width: 16),
-              Expanded(child: valueWidget),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -529,3 +930,4 @@ class _EditTeacherDialogState extends State<_EditTeacherDialog> {
 
 String? requiredField(String? value) =>
     value == null || value.trim().isEmpty ? 'Required' : null;
+

@@ -6,7 +6,6 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
 import '../../course_categories/data/course_category.dart';
 import '../../course_categories/data/course_category_repository.dart';
-import '../../materials/presentation/materials_list_screen.dart';
 import '../../subjects/data/chapter.dart';
 import '../../subjects/data/chapter_repository.dart';
 import '../../subjects/data/lesson.dart';
@@ -98,14 +97,14 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
               if (course.categoryName != null) Text('Category: ${course.categoryName}'),
               const SizedBox(height: 12),
               Text(course.description.isEmpty ? 'No description added.' : course.description),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               const Text('Publishing lists this active course in Explore. The Firm Admin verifies UPI payments and enrolls students separately.'),
             ],
           ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Close')),
+              child: const Text('Close')),
           if (!course.isPublished)
             FilledButton(
               onPressed: course.isActive ? () => Navigator.pop(dialogContext, true) : null,
@@ -152,14 +151,6 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: goBack,
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  label: const Text('Courses'),
-                ),
-              ),
               AdminStateMessage(
                 icon: Icons.cloud_off_rounded,
                 title: 'Could not load course',
@@ -184,63 +175,61 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: goBack,
-                icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text('Courses'),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: [_CourseUi.deep, _CourseUi.primary, _CourseUi.aqua],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [BoxShadow(color: _CourseUi.primary.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 6))],
               ),
-            ),
-            const SizedBox(height: 8),
-            AdminCard(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  InitialsBadge(label: adminInitials(name)),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            SoftBadge(
-                              label: course.code,
-                              monospace: true,
-                            ),
-                            ActiveBadge(active: course.isActive),
-                          ],
-                        ),
-                      ],
-                    ),
+                  Container(
+                    width: 48, height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.school_outlined, color: Colors.white, size: 27),
                   ),
+                  const SizedBox(width: 14),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('COURSE OVERVIEW', style: TextStyle(color: Color(0xFFDDF8EB), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                      const SizedBox(height: 5),
+                      Text(name, softWrap: true, style: const TextStyle(color: Colors.white, fontSize: 20, height: 1.22, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 12),
+                      Wrap(spacing: 7, runSpacing: 7, children: [
+                        _CourseHeroBadge(label: course.code, icon: Icons.tag_rounded),
+                        _CourseHeroBadge(label: course.isActive ? 'Active' : 'Inactive', icon: Icons.circle, iconSize: 10),
+                        _CourseHeroBadge(label: course.isPublished ? 'Published' : 'Draft', icon: Icons.public_rounded),
+                      ]),
+                    ],
+                  )),
                   IconButton(
                     onPressed: busy ? null : () => setState(reload),
                     tooltip: 'Refresh',
-                    icon: const Icon(Icons.refresh_rounded),
+                    icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
+            _CourseOverviewSummary(
+              fee: '₹${course.price}',
+              delivery: course.deliveryMode,
+              access: course.accessDurationDays == null ? 'Not set' : '${course.accessDurationDays} days',
+            ),
+            const SizedBox(height: 14),
             AdminCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Course information',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 14),
+                  const _CourseSectionHeading(icon: Icons.info_outline_rounded, title: 'Course information', subtitle: 'Course settings and visibility'),
+                  const SizedBox(height: 12),
                   _InfoRow(label: 'Code', value: course.code),
                   _InfoRow(label: 'Category', value: course.categoryName ?? ''),
                   _InfoRow(label: 'Price', value: '₹${course.price}'),
@@ -267,7 +256,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                     _InfoRow(
                       label: 'Required video watch',
                       value:
-                          '${course.certificateRequiredWatchPercentage.toStringAsFixed(0)}%',
+                      '${course.certificateRequiredWatchPercentage.toStringAsFixed(0)}%',
                     ),
                   _InfoRow(label: 'Featured', value: course.isFeatured ? 'Yes' : 'No'),
                   if (course.isFeatured)
@@ -277,50 +266,34 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                GradientButton(
-                  label: 'Edit course',
-                  icon: Icons.edit_outlined,
-                  onPressed: busy ? null : () => editCourse(course),
-                ),
-                AdminOutlineButton(
-                  label: 'Preview course',
-                  icon: Icons.preview_outlined,
-                  onPressed: busy ? null : () => previewCourse(course),
-                ),
-                AdminOutlineButton(
-                  label: course.isPublished
-                      ? 'Unpublish course' : 'Publish course',
-                  icon: Icons.public_rounded,
+            const SizedBox(height: 14),
+            LayoutBuilder(builder: (context, constraints) {
+              final narrow = constraints.maxWidth < 560;
+              final cardWidth = narrow ? (constraints.maxWidth - 10) / 2 : (constraints.maxWidth - 20) / 3;
+              return Wrap(spacing: 10, runSpacing: 10, children: [
+                SizedBox(width: cardWidth, child: _CourseQuickAction(
+                  label: 'Edit course', icon: Icons.edit_outlined,
+                  primary: true, onTap: busy ? null : () => editCourse(course),
+                )),
+                SizedBox(width: cardWidth, child: _CourseQuickAction(
+                  label: 'Preview course', icon: Icons.visibility_outlined,
+                  onTap: busy ? null : () => previewCourse(course),
+                )),
+                SizedBox(width: narrow ? constraints.maxWidth : cardWidth, child: _CourseQuickAction(
+                  label: course.isPublished ? 'Unpublish course' : 'Publish course',
+                  icon: course.isPublished ? Icons.public_off_outlined : Icons.public_rounded,
                   danger: course.isPublished,
-                  onPressed: busy ? null : () => course.isPublished
-                      ? toggleStatus(course) : previewCourse(course),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
+                  onTap: busy ? null : () => course.isPublished ? toggleStatus(course) : previewCourse(course),
+                )),
+              ]);
+            }),
+            const SizedBox(height: 14),
             if (!course.isPublished)
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),
-                child: Text('Draft: add subjects, chapters, lessons and materials below, then preview and publish when ready.'),
+                child: _CourseNotice(icon: Icons.edit_note_outlined, message: 'Draft: add subjects, chapters and lessons below. Add materials from the Materials section, then preview and publish when ready.'),
               ),
             _CourseCurriculumSection(course: course),
-            const SizedBox(height: 24),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: SizedBox(
-                height: 680,
-                child: MaterialsListScreen(
-                  key: ValueKey('course-materials-${course.uuid}'),
-                  courseUuid: course.uuid,
-                  courseName: course.name,
-                ),
-              ),
-            ),
             if (busy) ...[
               const SizedBox(height: 14),
               const LinearProgressIndicator(),
@@ -341,14 +314,15 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final labelWidget = Text(label, style: textTheme.bodySmall);
+    final labelWidget = Text(label, style: textTheme.bodySmall?.copyWith(color: const Color(0xFF58786F), fontWeight: FontWeight.w600));
     final valueWidget = SelectableText(
       value.trim().isEmpty ? '—' : value,
-      style: textTheme.bodyMedium,
+      style: textTheme.bodyMedium?.copyWith(color: _CourseUi.navy, fontWeight: FontWeight.w700),
     );
 
-    return Padding(
+    return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFE7F1EC)))),
       child: LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth < 480) {
@@ -415,25 +389,26 @@ class _CourseCurriculumSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AdminPageHeader(
-          eyebrow: const AdminEyebrow(
-            section: 'Curriculum',
-            detail: 'Subjects, Chapters & Lessons',
-          ),
-          title: 'Subjects & Curriculum',
-          actions: [
-            GradientButton(
-              label: 'Add Subject',
-              icon: Icons.add_rounded,
-              onPressed: _addSubject,
-            ),
-            AdminOutlineButton(
-              label: 'Add Video',
-              icon: Icons.video_call_outlined,
-              onPressed: () => context.go('/materials'),
-            ),
-          ],
-        ),
+        const Text('CURRICULUM  •  Subjects, Chapters & Lessons',
+            style: TextStyle(fontSize: 10, color: Color(0xFF58786F), fontWeight: FontWeight.w700, letterSpacing: 0.5)),
+        const SizedBox(height: 7),
+        const Text('Subjects & Curriculum', style: TextStyle(
+            color: Color(0xFF173D36), fontSize: 22, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 12),
+        LayoutBuilder(builder: (context, constraints) {
+          final buttonWidth = (constraints.maxWidth - 10) / 2;
+          return Row(children: [
+            SizedBox(width: buttonWidth, child: _CourseQuickAction(
+              label: 'Add Subject', icon: Icons.add_rounded,
+              primary: true, onTap: _addSubject,
+            )),
+            const SizedBox(width: 10),
+            SizedBox(width: buttonWidth, child: _CourseQuickAction(
+              label: 'Add Video', icon: Icons.video_call_outlined,
+              onTap: () => context.go('/materials'),
+            )),
+          ]);
+        }),
         const SizedBox(height: 14),
         FutureBuilder<SubjectPage>(
           future: subjectsFuture,
@@ -454,12 +429,31 @@ class _CourseCurriculumSectionState
 
             final subjects = snapshot.data!.results;
             if (subjects.isEmpty) {
-              return AdminStateMessage(
-                icon: Icons.menu_book_outlined,
-                title: 'No subjects in this course yet',
-                message: 'Click "Add Subject" to create subjects for this course.',
-                actionLabel: 'Add Subject',
-                onAction: _addSubject,
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFCFEADF)),
+                  boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: 0.04), blurRadius: 14, offset: const Offset(0, 4))],
+                ),
+                child: Column(children: [
+                  Container(width: 54, height: 54,
+                      decoration: BoxDecoration(color: const Color(0xFFDDF8EB), borderRadius: BorderRadius.circular(16)),
+                      child: const Icon(Icons.menu_book_outlined, size: 27, color: Color(0xFF009E87))),
+                  const SizedBox(height: 12),
+                  const Text('No subjects in this course yet', textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF173D36), fontSize: 16, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  const Text('Start organizing this course by adding its first subject.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF58786F), fontSize: 12, height: 1.4)),
+                  const SizedBox(height: 12),
+                  ConstrainedBox(constraints: const BoxConstraints(minWidth: 158, maxWidth: 210),
+                      child: _CourseQuickAction(label: 'Add Subject', icon: Icons.add_rounded,
+                          primary: true, onTap: _addSubject)),
+                ]),
               );
             }
 
@@ -475,6 +469,53 @@ class _CourseCurriculumSectionState
           },
         ),
       ],
+    );
+  }
+}
+
+class _CourseQuickAction extends StatelessWidget {
+  const _CourseQuickAction({required this.label, required this.icon, required this.onTap,
+    this.primary = false, this.danger = false});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool primary;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    const teal = Color(0xFF009E87);
+    const navy = Color(0xFF173D36);
+    final background = primary ? null : (danger ? const Color(0xFFFFECEC) : Colors.white);
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: Ink(
+          height: 46,
+          decoration: BoxDecoration(
+            color: background,
+            gradient: primary ? const LinearGradient(colors: [Color(0xFF007D69), teal, Color(0xFF25C4A4)]) : null,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: primary ? teal : (danger ? const Color(0xFFFFB1B1) : const Color(0xFFCFEADF))),
+            boxShadow: primary ? [BoxShadow(color: teal.withValues(alpha: 0.17), blurRadius: 10, offset: const Offset(0, 4))] : null,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 17, color: primary ? Colors.white : (danger ? const Color(0xFFD62828) : navy)),
+              const SizedBox(width: 6),
+              Flexible(child: Text(label, maxLines: 2, textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, height: 1.15, fontWeight: FontWeight.w700,
+                      color: primary ? Colors.white : (danger ? const Color(0xFFD62828) : navy)))),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -531,14 +572,15 @@ class _SubjectCardState extends ConsumerState<_SubjectCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: AdminCard(
+        padding: const EdgeInsets.all(17),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.book_rounded, color: Theme.of(context).primaryColor),
-                const SizedBox(width: 10),
+                const AdminIconTile(icon: Icons.menu_book_rounded, size: 42, background: _CourseUi.mint, foreground: _CourseUi.primary),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,9 +606,11 @@ class _SubjectCardState extends ConsumerState<_SubjectCard> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 6,
               children: [
                 TextButton.icon(
                   onPressed: _editSubject,
@@ -575,6 +619,7 @@ class _SubjectCardState extends ConsumerState<_SubjectCard> {
                 ),
                 const SizedBox(width: 8),
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: _CourseUi.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
                   onPressed: _addChapter,
                   icon: const Icon(Icons.add_rounded, size: 16),
                   label: const Text('Add Chapter'),
@@ -684,23 +729,23 @@ class _ChapterTileState extends ConsumerState<_ChapterTile> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: const Color(0xFFF5FCF8),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xFFCFEADF)),
       ),
       child: ExpansionTile(
         initiallyExpanded: expanded,
         leading: CircleAvatar(
           radius: 14,
-          backgroundColor: const Color(0xFFE2E8F0),
+          backgroundColor: _CourseUi.mint,
           child: Text(
             '${widget.chapter.sequence}',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 12, color: _CourseUi.primary, fontWeight: FontWeight.bold),
           ),
         ),
         title: Text(
           widget.chapter.title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(fontWeight: FontWeight.w700, color: _CourseUi.navy),
         ),
         subtitle: widget.chapter.description.isNotEmpty
             ? Text(
@@ -785,7 +830,7 @@ class _LessonRow extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          const Icon(Icons.play_circle_outline_rounded, size: 18),
+          const Icon(Icons.play_circle_outline_rounded, size: 19, color: _CourseUi.primary),
           const SizedBox(width: 8),
           Text('${lesson.sequence}.',
               style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -869,7 +914,9 @@ class _AddSubjectDialogState extends ConsumerState<_AddSubjectDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.subject != null;
     return AlertDialog(
-      title: Text(isEdit ? 'Edit Subject' : 'Add Subject'),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFCFEADF))),
+      title: Text(isEdit ? 'Edit Subject' : 'Add Subject', style: const TextStyle(color: _CourseUi.navy, fontWeight: FontWeight.w800)),
       content: Form(
         key: formKey,
         child: SizedBox(
@@ -986,7 +1033,9 @@ class _AddChapterDialogState extends ConsumerState<_AddChapterDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.chapter != null;
     return AlertDialog(
-      title: Text(isEdit ? 'Edit Chapter' : 'Add Chapter'),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFCFEADF))),
+      title: Text(isEdit ? 'Edit Chapter' : 'Add Chapter', style: const TextStyle(color: _CourseUi.navy, fontWeight: FontWeight.w800)),
       content: Form(
         key: formKey,
         child: SizedBox(
@@ -1104,7 +1153,9 @@ class _AddLessonDialogState extends ConsumerState<_AddLessonDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.lesson != null;
     return AlertDialog(
-      title: Text(isEdit ? 'Edit Lesson' : 'Add Lesson'),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFCFEADF))),
+      title: Text(isEdit ? 'Edit Lesson' : 'Add Lesson', style: const TextStyle(color: _CourseUi.navy, fontWeight: FontWeight.w800)),
       content: Form(
         key: formKey,
         child: SizedBox(
@@ -1336,7 +1387,7 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
         isFeatured: isFeatured,
         isCertificateEnabled: isCertificateEnabled,
         certificateRequiredWatchPercentage:
-            certificateWatchPercentage.text.trim(),
+        certificateWatchPercentage.text.trim(),
         featuredOrder: isFeatured ? int.parse(featuredOrder.text.trim()) : widget.course.featuredOrder,
       );
 
@@ -1531,10 +1582,10 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
                 onChanged: saving
                     ? null
                     : (value) {
-                        setState(() {
-                          isCertificateEnabled = value;
-                        });
-                      },
+                  setState(() {
+                    isCertificateEnabled = value;
+                  });
+                },
               ),
               if (isCertificateEnabled) ...[
                 const SizedBox(height: 10),
@@ -1650,7 +1701,9 @@ class __CreateCategoryQuickDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add Course Category'),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFCFEADF))),
+      title: const Text('Add Course Category', style: TextStyle(color: _CourseUi.navy, fontWeight: FontWeight.w800)),
       content: Form(
         key: formKey,
         child: Column(
@@ -1696,3 +1749,152 @@ class __CreateCategoryQuickDialogState
 
 String? requiredField(String? value) =>
     value == null || value.trim().isEmpty ? 'Required' : null;
+
+class _CourseUi {
+  static const deep = Color(0xFF007D69);
+  static const primary = Color(0xFF009E87);
+  static const aqua = Color(0xFF25C4A4);
+  static const mint = Color(0xFFDDF8EB);
+  static const navy = Color(0xFF173D36);
+  static const muted = Color(0xFF58786F);
+}
+
+class _CourseHeroBadge extends StatelessWidget {
+  const _CourseHeroBadge({required this.label, required this.icon, this.iconSize = 14});
+  final String label;
+  final IconData icon;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .15), borderRadius: BorderRadius.circular(999), border: Border.all(color: Colors.white.withValues(alpha: .22))),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: iconSize, color: Colors.white),
+      const SizedBox(width: 5),
+      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11))),
+    ]),
+  );
+}
+
+class _CourseOverviewSummary extends StatelessWidget {
+  const _CourseOverviewSummary({required this.fee, required this.delivery, required this.access});
+  final String fee;
+  final String delivery;
+  final String access;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(12, 12, 12, 13),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFCFEADF)),
+      boxShadow: [BoxShadow(color: _CourseUi.deep.withValues(alpha: 0.05), blurRadius: 14, offset: const Offset(0, 4))],
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Container(width: 34, height: 34, alignment: Alignment.center,
+            decoration: BoxDecoration(color: _CourseUi.mint, borderRadius: BorderRadius.circular(10)),
+            child: const Icon(Icons.bar_chart_rounded, size: 19, color: _CourseUi.primary)),
+        const SizedBox(width: 10),
+        const Expanded(child: Text('Course Overview', style: TextStyle(color: _CourseUi.navy, fontSize: 15, fontWeight: FontWeight.w800))),
+      ]),
+      const SizedBox(height: 12),
+      const Divider(height: 1, color: Color(0xFFDCEEE5)),
+      const SizedBox(height: 13),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: _CourseOverviewValue(label: 'Fee', value: fee, color: _CourseUi.primary)),
+        Container(height: 37, width: 1, color: const Color(0xFFDCEEE5)),
+        Expanded(child: _CourseOverviewValue(label: 'Delivery', value: delivery, color: const Color(0xFF8066BA))),
+        Container(height: 37, width: 1, color: const Color(0xFFDCEEE5)),
+        Expanded(child: _CourseOverviewValue(label: 'Access', value: access, color: const Color(0xFF16825B))),
+      ]),
+    ]),
+  );
+}
+
+class _CourseOverviewValue extends StatelessWidget {
+  const _CourseOverviewValue({required this.label, required this.value, required this.color});
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 3),
+    child: Column(children: [
+      SizedBox(height: 23, child: FittedBox(fit: BoxFit.scaleDown,
+          child: Text(value, maxLines: 1, style: TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w800)))),
+      const SizedBox(height: 5),
+      Text(label, maxLines: 1, textAlign: TextAlign.center,
+          style:  TextStyle(color: _CourseUi.muted, fontSize: 11, fontWeight: FontWeight.w600)),
+    ]),
+  );
+}
+
+
+class _CourseStatCard extends StatelessWidget {
+  const _CourseStatCard({required this.label, required this.value, required this.icon, required this.accent, required this.tint});
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color accent;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 112,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFCFEADF))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 19, color: accent, fontWeight: FontWeight.w800))),
+          Container(width: 32, height: 32, decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(9)), child: Icon(icon, size: 18, color: accent)),
+        ]),
+        const SizedBox(height: 9),
+        Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: _CourseUi.navy)),
+      ]))),
+      Container(height: 4, width: 54, margin: const EdgeInsets.only(left: 12), decoration: BoxDecoration(color: accent, borderRadius: const BorderRadius.vertical(top: Radius.circular(4)))),
+    ]),
+  );
+}
+
+class _CourseSectionHeading extends StatelessWidget {
+  const _CourseSectionHeading({required this.icon, required this.title, required this.subtitle});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+    const SizedBox(width: 2),
+    Container(width: 39, height: 39, decoration: BoxDecoration(color: _CourseUi.mint, borderRadius: BorderRadius.circular(11)), child: Icon(icon, size: 21, color: _CourseUi.primary)),
+    const SizedBox(width: 10),
+    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(color: _CourseUi.navy, fontSize: 16, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 3),
+      Text(subtitle, style: const TextStyle(color: Color(0xFF58786F), fontSize: 12)),
+    ])),
+  ]);
+}
+
+class _CourseNotice extends StatelessWidget {
+  const _CourseNotice({required this.icon, required this.message});
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(color: _CourseUi.mint, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFBDE6DF))),
+    child: Row(children: [
+      Icon(icon, color: _CourseUi.deep, size: 20),
+      const SizedBox(width: 10),
+      Expanded(child: Text(message, style: const TextStyle(color: _CourseUi.deep, fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w600))),
+    ]),
+  );
+}
+

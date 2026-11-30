@@ -53,265 +53,263 @@ class _BannersListScreenState extends ConsumerState<BannersListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
-      color: const Color(0xFFF8FAFC),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Header matching screenshot ("Banners" + refresh + "+ Add banner" + subtitle)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Banners',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: jakarta(
-                          textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
-                            letterSpacing: -0.4,
-                          ),
+      color: _BannerTheme.background,
+      child: FutureBuilder<HomeBannerPage>(
+        future: result,
+        builder: (context, snapshot) {
+          final state = adminFutureState(
+            snapshot,
+            noun: 'banners',
+            onRetry: refresh,
+          );
+          final data = state == null ? snapshot.data : null;
+          final rows = data?.results ?? const <HomeBanner>[];
+          final active = rows.where((b) => b.isActive).length;
+          final linked = rows.where((b) => b.courseName != null && b.courseName!.trim().isNotEmpty).length;
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            children: [
+              _BannerHero(onRefresh: refresh, onCreate: _openCreate),
+              const SizedBox(height: 18),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final columns = constraints.maxWidth >= 900 ? 4 : constraints.maxWidth < 340 ? 1 : 2;
+                  const gap = 12.0;
+                  final cardWidth = (constraints.maxWidth - (columns - 1) * gap) / columns;
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      SizedBox(
+                        width: cardWidth,
+                        child: _BannerStatCard(
+                          label: 'Total Banners',
+                          value: data == null ? '…' : '${data.count}',
+                          caption: 'Registered banners',
+                          icon: Icons.view_carousel_outlined,
+                          iconColor: _BannerTheme.primary,
+                          iconBg: _BannerTheme.mint,
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      tooltip: 'Refresh',
-                      onPressed: refresh,
-                      icon: const Icon(
-                        Icons.refresh_rounded,
-                        size: 20,
-                        color: Color(0xFF64748B),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    const SizedBox(width: 6),
-                    FilledButton.icon(
-                      onPressed: _openCreate,
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Add banner'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF3730A3),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 11,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        textStyle: textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      SizedBox(
+                        width: cardWidth,
+                        child: _BannerStatCard(
+                          label: 'Live Now',
+                          value: data == null ? '…' : '$active',
+                          caption: 'Active on this page',
+                          icon: Icons.wifi_rounded,
+                          iconColor: const Color(0xFF059669),
+                          iconBg: const Color(0xFFDCFCE7),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Promotional banners shown on the student Explore page.',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF64748B),
+                      SizedBox(
+                        width: cardWidth,
+                        child: _BannerStatCard(
+                          label: 'Inactive',
+                          value: data == null ? '…' : '${rows.length - active}',
+                          caption: 'On this page',
+                          icon: Icons.visibility_off_outlined,
+                          iconColor: _BannerTheme.darkTeal,
+                          iconBg: _BannerTheme.mint,
+                        ),
+                      ),
+                      SizedBox(
+                        width: cardWidth,
+                        child: _BannerStatCard(
+                          label: 'Linked to Course',
+                          value: data == null ? '…' : '$linked',
+                          caption: 'On this page',
+                          icon: Icons.link_rounded,
+                          iconColor: _BannerTheme.primary,
+                          iconBg: _BannerTheme.mint,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.image_outlined, color: _BannerTheme.primary, size: 20),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Banner Library',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _BannerTheme.navy),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(color: _BannerTheme.mint, borderRadius: BorderRadius.circular(20)),
+                        child: Text(data == null ? '…' : '${data.count}',
+                            style: const TextStyle(color: _BannerTheme.darkTeal, fontSize: 12, fontWeight: FontWeight.w700)),
+                      ),
+                    ],
                   ),
+                  const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.swap_vert_rounded, size: 16, color: _BannerTheme.muted),
+                      SizedBox(width: 4),
+                      Text('Display order', style: TextStyle(color: _BannerTheme.muted, fontSize: 12)),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (state != null)
+                state
+              else if (rows.isEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+                  decoration: _BannerTheme.card(),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.add_photo_alternate_outlined, color: _BannerTheme.primary, size: 48),
+                      const SizedBox(height: 14),
+                      const Text('No banners yet', style: TextStyle(color: _BannerTheme.navy, fontSize: 17, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 8),
+                      const Text('Create a banner to promote a course on the student Explore page.',
+                          textAlign: TextAlign.center, style: TextStyle(color: _BannerTheme.muted, height: 1.4)),
+                      const SizedBox(height: 18),
+                      FilledButton.icon(
+                        onPressed: _openCreate,
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Add Banner'),
+                        style: FilledButton.styleFrom(backgroundColor: _BannerTheme.primary, foregroundColor: Colors.white),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 950 ? 3 : constraints.maxWidth >= 600 ? 2 : 1;
+                    const gap = 16.0;
+                    final cardWidth = (constraints.maxWidth - (columns - 1) * gap) / columns;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (final banner in rows)
+                          SizedBox(
+                            width: cardWidth,
+                            child: _BannerCard(
+                              banner: banner,
+                              schedule: [_date(banner.startsAt), _date(banner.endsAt)]
+                                  .where((d) => d.isNotEmpty)
+                                  .join(' → '),
+                              onTap: () async {
+                                await context.push('/banners/${banner.uuid}');
+                                if (mounted) refresh();
+                              },
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              if (state == null && data != null && (data.count > 20 || page > 1)) ...[
+                const SizedBox(height: 18),
+                AdminPager(
+                  page: page,
+                  pageSize: 20,
+                  total: data.count,
+                  noun: 'banners',
+                  onPage: (next) => setState(() { page = next; reload(); }),
                 ),
               ],
-            ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BannerTheme {
+  static const primary = Color(0xFF009E87);
+  static const aqua = Color(0xFF25C4A4);
+  static const darkTeal = Color(0xFF007D69);
+  static const navy = Color(0xFF173D36);
+  static const mint = Color(0xFFDDF8EB);
+  static const background = Color(0xFFF5FCF8);
+  static const muted = Color(0xFF58786F);
+  static const border = Color(0xFFE0EFE8);
+
+  static BoxDecoration card() => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: border),
+    boxShadow: [
+      BoxShadow(color: darkTeal.withOpacity(0.045), blurRadius: 18, offset: const Offset(0, 6)),
+    ],
+  );
+}
+
+class _BannerHero extends StatelessWidget {
+  const _BannerHero({required this.onRefresh, required this.onCreate});
+  final VoidCallback onRefresh;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF008C78), _BannerTheme.primary, Color(0xFF38C6A7)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: _BannerTheme.primary.withOpacity(0.18), blurRadius: 24, offset: const Offset(0, 9))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.16), borderRadius: BorderRadius.circular(30)),
+                child: const Text('STUDENT EXPLORE',
+                    style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w800)),
+              ),
+              const Spacer(),
+              IconButton.filledTonal(
+                onPressed: onRefresh,
+                tooltip: 'Refresh banners',
+                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                style: IconButton.styleFrom(backgroundColor: Colors.white.withOpacity(0.18)),
+              ),
+            ],
           ),
-
-          const SizedBox(height: 16),
-
-          Expanded(
-            child: FutureBuilder<HomeBannerPage>(
-              future: result,
-              builder: (context, snapshot) {
-                final state = adminFutureState(
-                  snapshot,
-                  noun: 'banners',
-                  onRetry: refresh,
-                );
-                final data = state == null ? snapshot.data : null;
-                final rows = data?.results ?? const <HomeBanner>[];
-                final active = rows.where((b) => b.isActive).length;
-                final linked = rows.where((b) => b.courseName != null).length;
-
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                  children: [
-                    // 2x2 / Responsive KPI grid matching screenshot
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final w = constraints.maxWidth;
-                        final columns = w >= 1100
-                            ? 4
-                            : w >= 640
-                            ? 2
-                            : 2;
-                        const gap = 12.0;
-                        final cardWidth = (w - gap * (columns - 1)) / columns;
-
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            SizedBox(
-                              width: cardWidth,
-                              child: _BannerStatCard(
-                                label: 'Total banners',
-                                value: data == null ? '…' : '${data.count}',
-                                icon: Icons.table_chart_outlined,
-                                iconColor: const Color(0xFF4F46E5),
-                                iconBg: const Color(0xFFEEF2FF),
-                              ),
-                            ),
-                            SizedBox(
-                              width: cardWidth,
-                              child: _BannerStatCard(
-                                label: 'Live now',
-                                value: data == null ? '…' : '$active',
-                                icon: Icons.wifi_rounded,
-                                iconColor: const Color(0xFF059669),
-                                iconBg: const Color(0xFFECFDF5),
-                              ),
-                            ),
-                            SizedBox(
-                              width: cardWidth,
-                              child: _BannerStatCard(
-                                label: 'Inactive',
-                                value: data == null
-                                    ? '…'
-                                    : '${rows.length - active}',
-                                icon: Icons.visibility_off_outlined,
-                                iconColor: const Color(0xFF64748B),
-                                iconBg: const Color(0xFFF1F5F9),
-                              ),
-                            ),
-                            SizedBox(
-                              width: cardWidth,
-                              child: _BannerStatCard(
-                                label: 'Linked to course',
-                                value: data == null ? '…' : '$linked',
-                                icon: Icons.link_rounded,
-                                iconColor: const Color(0xFF9333EA),
-                                iconBg: const Color(0xFFFAF5FF),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: 22),
-
-                    // Section title row ("ACTIVE BANNERS [count]" + "Order priority")
-                    Row(
-                      children: [
-                        Text(
-                          'ACTIVE BANNERS',
-                          style: jakarta(
-                            textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF334155),
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            data == null ? '…' : '$active',
-                            style: textTheme.labelSmall?.copyWith(
-                              color: const Color(0xFF3730A3),
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-                        const Icon(
-                          Icons.swap_vert_rounded,
-                          size: 16,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Order priority',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF64748B),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    if (state != null)
-                      state
-                    else if (rows.isEmpty)
-                      AdminStateMessage(
-                        icon: Icons.add_photo_alternate_outlined,
-                        title: 'No banners yet',
-                        message: 'Create a banner to promote a course on the '
-                            'student app.',
-                        actionLabel: 'Add banner',
-                        onAction: _openCreate,
-                      )
-                    else
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final w = constraints.maxWidth;
-                          final columns = w >= 1100
-                              ? 3
-                              : w >= 640
-                              ? 2
-                              : 1;
-                          const gap = 16.0;
-                          final cardWidth =
-                              (w - gap * (columns - 1)) / columns;
-
-                          return Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
-                            children: [
-                              for (final banner in rows)
-                                SizedBox(
-                                  width: cardWidth,
-                                  child: _BannerCard(
-                                    banner: banner,
-                                    schedule: [
-                                      _date(banner.startsAt),
-                                      _date(banner.endsAt),
-                                    ].where((d) => d.isNotEmpty).join(' → '),
-                                    onTap: () async {
-                                      await context.push(
-                                        '/banners/${banner.uuid}',
-                                      );
-                                      if (mounted) refresh();
-                                    },
-                                  ),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
-                  ],
-                );
-              },
+          const SizedBox(height: 19),
+          const Text('Banners', style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 7),
+          Text('Manage promotional banners displayed on the student Explore page.',
+              style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13, height: 1.45)),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: onCreate,
+            icon: const Icon(Icons.add_rounded, size: 19),
+            label: const Text('Add Banner'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: _BannerTheme.darkTeal,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+              textStyle: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -322,75 +320,90 @@ class _BannersListScreenState extends ConsumerState<BannersListScreen> {
 
 class _BannerStatCard extends StatelessWidget {
   const _BannerStatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
+    required this.label, required this.value, required this.caption,
+    required this.icon, required this.iconColor, required this.iconBg,
   });
 
-  final String label;
-  final String value;
+  final String label, value, caption;
   final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
+  final Color iconColor, iconBg;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    // Keep number, title and status aligned across every statistics card.
+    final key = label.toLowerCase();
+    Color accent = const Color(0xFF009E87);
+    Color tint = const Color(0xFFDDF8EB);
+    if (key.startsWith('live')) {
+      accent = const Color(0xFF059669);
+      tint = const Color(0xFFDCFCE7);
+    }
+    if (key.startsWith('inactive')) {
+      accent = const Color(0xFFE11D48);
+      tint = const Color(0xFFFFE4EC);
+    }
+    if (key.startsWith('linked')) {
+      accent = const Color(0xFF9333EA);
+      tint = const Color(0xFFF3E8FF);
+    }
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF475569),
-                    fontWeight: FontWeight.w500,
+    return LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxWidth < 165;
+      final inset = compact ? 10.0 : 14.0;
+
+      return Container(
+        height: 172, width: double.infinity, clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFE0EFE8)),
+          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: 0.045),
+              blurRadius: 15, offset: const Offset(0, 4))],
+        ),
+        child: Column(children: [
+          Expanded(child: Padding(
+            padding: EdgeInsets.fromLTRB(inset, 10, inset, 7),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(height: 40, child: Row(children: [
+                Expanded(child: Align(alignment: Alignment.centerLeft,
+                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+                    child: Text(value, maxLines: 1, style: TextStyle(
+                      fontSize: compact ? 29 : 34, fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6, height: 1, color: accent,
+                    )),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  value,
-                  style: jakarta(
-                    textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0F172A),
-                      fontSize: 28,
-                      letterSpacing: -0.6,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 19, color: iconColor),
-          ),
-        ],
-      ),
-    );
+                )),
+                const SizedBox(width: 5),
+                Container(width: compact ? 36 : 40, height: compact ? 36 : 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
+                    child: Icon(icon, size: compact ? 20 : 23, color: accent)),
+              ])),
+              const SizedBox(height: 6),
+              SizedBox(height: 35, child: Align(alignment: Alignment.topLeft,
+                child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: compact ? 12 : 14, height: 1.18,
+                        fontWeight: FontWeight.w800, color: const Color(0xFF173D36))),
+              )),
+              const SizedBox(height: 5),
+              Expanded(child: Container(
+                width: double.infinity, alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(10)),
+                child: Row(children: [
+                  Container(width: 6, height: 6,
+                      decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: compact ? 10 : 11, height: 1.15,
+                          fontWeight: FontWeight.w600, color: const Color(0xFF173D36)))),
+                ]),
+              )),
+            ]),
+          )),
+          Container(height: 5, color: accent),
+        ]),
+      );
+    });
   }
 }
 
@@ -409,20 +422,21 @@ class _BannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
+
     final hasCourse = banner.courseName != null && banner.courseName!.isNotEmpty;
     final captionText = hasCourse
         ? '1200 × 600 • ${banner.courseName!.toUpperCase()}'
         : '1200 × 600 • GENERAL ANNOUNCEMENT';
 
     final placeholder = Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF312E81),
-            Color(0xFF4F46E5),
-            Color(0xFF1E1B4B),
+            _BannerTheme.darkTeal,
+            _BannerTheme.primary,
+            _BannerTheme.aqua,
           ],
         ),
       ),
@@ -471,7 +485,8 @@ class _BannerCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: _BannerTheme.border),
+            boxShadow: [BoxShadow(color: _BannerTheme.darkTeal.withOpacity(0.05), blurRadius: 14, offset: const Offset(0, 5))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -507,7 +522,7 @@ class _BannerCard extends StatelessWidget {
                           child: Text(
                             'Order ${banner.displayOrder}',
                             style: textTheme.labelSmall?.copyWith(
-                              color: const Color(0xFF0F172A),
+                              color: _BannerTheme.navy,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -523,8 +538,8 @@ class _BannerCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: banner.isActive
-                                ? const Color(0xFF15803D)
-                                : const Color(0xFF475569),
+                                ? const Color(0xFF059669)
+                                : _BannerTheme.muted,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
@@ -564,21 +579,21 @@ class _BannerCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             banner.title,
-                            maxLines: 1,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: jakarta(
                               textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
+                                color: _BannerTheme.navy,
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(
+                        Icon(
                           Icons.edit_outlined,
                           size: 17,
-                          color: Color(0xFF64748B),
+                          color: _BannerTheme.muted,
                         ),
                         const SizedBox(width: 10),
                         Icon(
@@ -586,13 +601,13 @@ class _BannerCard extends StatelessWidget {
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
                           size: 17,
-                          color: const Color(0xFF64748B),
+                          color: _BannerTheme.muted,
                         ),
                         const SizedBox(width: 6),
-                        const Icon(
+                        Icon(
                           Icons.more_vert_rounded,
                           size: 18,
-                          color: Color(0xFF64748B),
+                          color: _BannerTheme.muted,
                         ),
                       ],
                     ),
@@ -603,7 +618,7 @@ class _BannerCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF475569),
+                          color: _BannerTheme.muted,
                         ),
                       ),
                     ],
@@ -615,16 +630,16 @@ class _BannerCard extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.school_outlined,
                               size: 15,
-                              color: Color(0xFF64748B),
+                              color: _BannerTheme.muted,
                             ),
                             const SizedBox(width: 5),
                             Text(
                               banner.courseName ?? 'No linked course',
                               style: textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF475569),
+                                color: _BannerTheme.muted,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -634,16 +649,16 @@ class _BannerCard extends StatelessWidget {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.event_outlined,
                                 size: 15,
-                                color: Color(0xFF64748B),
+                                color: _BannerTheme.muted,
                               ),
                               const SizedBox(width: 5),
                               Text(
                                 schedule,
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: const Color(0xFF475569),
+                                  color: _BannerTheme.muted,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -657,7 +672,7 @@ class _BannerCard extends StatelessWidget {
                                   ? Icons.link_rounded
                                   : Icons.open_in_new_rounded,
                               size: 15,
-                              color: const Color(0xFF64748B),
+                              color: _BannerTheme.muted,
                             ),
                             const SizedBox(width: 5),
                             Text(
@@ -665,7 +680,7 @@ class _BannerCard extends StatelessWidget {
                                   ? banner.actionLabel
                                   : 'Informational only',
                               style: textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF475569),
+                                color: _BannerTheme.muted,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),

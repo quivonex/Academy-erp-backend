@@ -110,9 +110,6 @@ class ApiUrls {
 
   static const String myCourses = '/student/courses/';
   static String myCourse(String uuid) => '/student/courses/$uuid/';
-  static String studentCourseEnrollment(String courseUuid) =>
-      '/student/courses/$courseUuid/enrollment/';
-  static const String studentEnrollmentRequests = '/student/enrollments/';
   static String myCourseMaterials(String uuid) =>
       '/student/courses/$uuid/materials/';
   static String myCourseClasses(String uuid) =>
@@ -128,12 +125,6 @@ class ApiUrls {
 
   static String materialProgress(String uuid) =>
       '/student/materials/$uuid/progress/';
-  static String videoWatchSessionStart(String materialUuid) =>
-      '/student/materials/$materialUuid/watch-sessions/';
-  static String videoWatchSessionHeartbeat(String sessionUuid) =>
-      '/student/watch-sessions/$sessionUuid/heartbeat/';
-  static String videoWatchSessionEnd(String sessionUuid) =>
-      '/student/watch-sessions/$sessionUuid/end/';
 
   static String courseProgress(String uuid) =>
       '/student/courses/$uuid/progress/';

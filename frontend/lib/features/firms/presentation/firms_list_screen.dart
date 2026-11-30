@@ -114,8 +114,8 @@ class _FirmsListScreenState
                     ? '1 academy registered'
                     : '${all.length} academies registered',
                 dot: true,
-                background: const Color(0xFFF1F5F9),
-                foreground: const Color(0xFF334155),
+                background: const Color(0xFFEAF8F1),
+                foreground: const Color(0xFF315C51),
               ),
           ],
           actions: [
@@ -126,7 +126,7 @@ class _FirmsListScreenState
             ),
           ],
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 12),
         AdminSearchField(
           controller: _searchController,
           hint: 'Search by firm name, code, email or phone…',
@@ -197,45 +197,42 @@ class _FirmsListScreenState
 
               return RefreshIndicator(
                 onRefresh: _refresh,
-                child: ListView.separated(
-                  physics:
-                  const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 24),
-                  itemCount: filtered.isEmpty
-                      ? 1
-                      : filtered.length,
-                  separatorBuilder: (_, __) =>
-                  const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    if (filtered.isEmpty) {
-                      return AdminStateMessage(
-                        icon: firms.isEmpty
-                            ? Icons.apartment_rounded
-                            : Icons.search_off_rounded,
-                        title: firms.isEmpty
-                            ? 'No firms registered yet'
-                            : 'No matching firms',
-                        message: firms.isEmpty
-                            ? 'Register your first academy '
-                            'to get started.'
-                            : 'No firms match your search '
-                            'or filter.',
-                      );
-                    }
-
-                    final firm = filtered[index];
-
-                    return _FirmCard(
-                      firm: firm,
-                      onTap: () async {
-                        await context.push(
-                          '/firms/${firm.uuid}',
-                        );
-
-                        if (mounted) {
-                          await _refresh();
-                        }
-                      },
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 1000 ? 4 : 2;
+                    final gap = constraints.maxWidth < 520 ? 8.0 : 12.0;
+                    final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                    return ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 18),
+                      children: [
+                        if (filtered.isEmpty)
+                          AdminStateMessage(
+                            icon: firms.isEmpty ? Icons.apartment_rounded : Icons.search_off_rounded,
+                            title: firms.isEmpty ? 'No firms registered yet' : 'No matching firms',
+                            message: firms.isEmpty
+                                ? 'Register your first academy to get started.'
+                                : 'No firms match your search or filter.',
+                          )
+                        else
+                          Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              for (final firm in filtered)
+                                SizedBox(
+                                  width: width,
+                                  child: _FirmCard(
+                                    firm: firm,
+                                    onTap: () async {
+                                      await context.push('/firms/${firm.uuid}');
+                                      if (mounted) await _refresh();
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ),
+                      ],
                     );
                   },
                 ),
@@ -263,7 +260,7 @@ class _FirmCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final metaStyle = textTheme.bodySmall?.copyWith(
-      color: const Color(0xFF475569),
+      color: const Color(0xFF58786F),
     );
 
     Widget meta(IconData icon, String text) {
@@ -289,92 +286,41 @@ class _FirmCard extends StatelessWidget {
     }
 
     return AdminCard(
-      padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
+      padding: const EdgeInsets.all(11),
       onTap: onTap,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          GradientAvatar(
-            label: adminInitials(firm.name),
-            seed: firm.code,
-            size: 48,
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment:
-                  WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      firm.name,
-                      style: jakarta(
-                        textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                    ),
-                    StatusPill(
-                      label: firm.status.toUpperCase(),
-                      tone: toneForStatus(firm.status),
-                    ),
-                    if (firm.isActive)
-                      Icon(
-                        Icons.verified_rounded,
-                        size: 18,
-                        color: colors.primary,
-                      ),
-                    SoftBadge(
-                      label: 'Code: ${firm.code}',
-                      monospace: true,
-                      background: const Color(0xFFF1F5F9),
-                      foreground: const Color(0xFF334155),
-                    ),
-                    Text(
-                      firm.isActive
-                          ? '•  Enabled'
-                          : '•  Disabled',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: firm.isActive
-                            ? const Color(0xFF475569)
-                            : colors.danger,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 18,
-                  runSpacing: 6,
-                  children: [
-                    if (firm.email?.isNotEmpty == true)
-                      meta(
-                        Icons.mail_outline_rounded,
-                        firm.email!,
-                      ),
-                    if (firm.phone?.isNotEmpty == true)
-                      meta(
-                        Icons.call_outlined,
-                        firm.phone!,
-                      ),
-                    meta(
-                      Icons.calendar_today_outlined,
-                      'Created: ${formatDate(firm.createdAt)}',
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 4),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: colors.textSubtle,
-          ),
+          Row(children: [
+            GradientAvatar(label: adminInitials(firm.name), seed: firm.code, size: 36),
+            const SizedBox(width: 8),
+            Expanded(child: Text(firm.name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, height: 1.2,
+                    fontWeight: FontWeight.w800, color: Color(0xFF173D36)))),
+          ]),
+          const SizedBox(height: 8),
+          FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+              child: StatusPill(label: firm.status.toUpperCase(),
+                  tone: toneForStatus(firm.status), compact: true)),
+          const SizedBox(height: 7),
+          Text('Code: ${firm.code}', maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5, color: Color(0xFF315C51),
+                  fontWeight: FontWeight.w700)),
+          if (firm.email?.isNotEmpty == true) ...[
+            const SizedBox(height: 5),
+            Text(firm.email!, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: Color(0xFF58786F))),
+          ],
+          if (firm.phone?.isNotEmpty == true) ...[
+            const SizedBox(height: 5),
+            Text(firm.phone!, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: Color(0xFF58786F))),
+          ],
+          const SizedBox(height: 5),
+          Text('Created ${formatDate(firm.createdAt)}', maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 10.5, color: Color(0xFF58786F))),
         ],
       ),
     );
@@ -618,7 +564,7 @@ class _RegisterFirmDialogState
                 ? null
                 : () => Navigator.of(context).pop(),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF334155),
+              foregroundColor: const Color(0xFF315C51),
               minimumSize: const Size(0, 44),
             ),
             child: const Text('Cancel'),
@@ -656,10 +602,10 @@ class FirmStatusPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xFFF6FCF8),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: const Color(0xFFDDEFE7),
         ),
       ),
       child: Column(
@@ -670,12 +616,12 @@ class FirmStatusPanel extends StatelessWidget {
                 child: Text(
                   'Firm status',
                   style: textTheme.labelLarge?.copyWith(
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF173D36),
                   ),
                 ),
               ),
               SizedBox(
-                width: 190,
+                width: MediaQuery.sizeOf(context).width < 430 ? 125 : 190,
                 child: DropdownButtonFormField<String>(
                   initialValue: status,
                   isDense: true,
@@ -711,7 +657,7 @@ class FirmStatusPanel extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Divider(
               height: 1,
-              color: Color(0xFFE2E8F0),
+              color: Color(0xFFDDEFE7),
             ),
           ),
           Row(
@@ -724,7 +670,7 @@ class FirmStatusPanel extends StatelessWidget {
                     Text(
                       'Portal access enabled',
                       style: textTheme.labelLarge?.copyWith(
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF173D36),
                       ),
                     ),
                     Text(

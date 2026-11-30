@@ -96,7 +96,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      color: const Color(0xFFF8FAFC),
+      color: const Color(0xFFF0FAF5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -109,7 +109,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                   'Staff',
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF173D36),
                     letterSpacing: -0.4,
                   ),
                 ),
@@ -119,7 +119,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                   icon: const Icon(
                     Icons.refresh_rounded,
                     size: 20,
-                    color: Color(0xFF334155),
+                    color: Color(0xFF315C51),
                   ),
                   tooltip: 'Refresh',
                   visualDensity: VisualDensity.compact,
@@ -133,7 +133,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                   ),
                   label: const Text('Add staff'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF3730A3),
+                    backgroundColor: const Color(0xFF009E87),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -151,7 +151,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           Expanded(
             child: FutureBuilder<StaffPage>(
@@ -224,8 +224,8 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                                     ? 'All members'
                                     : 'Current search',
                                 icon: Icons.groups_rounded,
-                                iconColor: const Color(0xFF4F46E5),
-                                iconBg: const Color(0xFFEEF2FF),
+                                iconColor: const Color(0xFF009E87),
+                                iconBg: const Color(0xFFDDF8EB),
                               ),
                             ),
                             SizedBox(
@@ -261,8 +261,8 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                                 value: '$page',
                                 caption: '20 per page',
                                 icon: Icons.layers_outlined,
-                                iconColor: const Color(0xFF0284C7),
-                                iconBg: const Color(0xFFF0F9FF),
+                                iconColor: const Color(0xFF007D69),
+                                iconBg: const Color(0xFFE8F8EF),
                               ),
                             ),
                           ],
@@ -270,7 +270,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                       },
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
 
                     // Search bar with blue "Search" button
                     _StaffSearchBar(
@@ -284,7 +284,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                       },
                     ),
 
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
 
                     // Filter chips row ("All", "Active", "Inactive", departments)
                     SingleChildScrollView(
@@ -333,7 +333,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
 
                     if (state != null)
                       state
@@ -353,16 +353,32 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                         onReset: _resetFilters,
                       )
                     else ...[
-                        for (final staff in visibleStaff) ...[
-                          _StaffDirectoryCard(
-                            staff: staff,
-                            onTap: () async {
-                              await context.push('/staff/${staff.uuid}');
-                              if (mounted) setState(reload);
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                        ],
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns = constraints.maxWidth >= 960 ? 4 : 2;
+                            const gap = 10.0;
+                            final tileWidth =
+                                (constraints.maxWidth - gap * (columns - 1)) / columns;
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              children: [
+                                for (final staff in visibleStaff)
+                                  SizedBox(
+                                    width: tileWidth,
+                                    child: _StaffDirectoryCard(
+                                      staff: staff,
+                                      onTap: () async {
+                                        await context.push('/staff/${staff.uuid}');
+                                        if (mounted) setState(reload);
+                                      },
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
                         AdminPager(
                           page: page,
                           pageSize: 20,
@@ -372,12 +388,12 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                         ),
                       ],
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
 
                     // Role-Based Governance card
                     const _RoleGovernanceCard(),
 
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
 
                     // Bottom assistance banner
                     _StaffAssistanceCard(
@@ -407,7 +423,7 @@ class _StaffStatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.caption,
-    this.captionColor = const Color(0xFF64748B),
+    this.captionColor = const Color(0xFF58786F),
     this.showGreenDot = false,
     required this.icon,
     required this.iconColor,
@@ -428,11 +444,11 @@ class _StaffStatCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFCFEADF)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,7 +461,7 @@ class _StaffStatCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF334155),
+                    color: const Color(0xFF315C51),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -462,14 +478,14 @@ class _StaffStatCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Text(
             value,
             style: jakarta(
               textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF0F172A),
-                fontSize: 28,
+                color: const Color(0xFF173D36),
+                fontSize: 25,
                 letterSpacing: -0.6,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -526,14 +542,14 @@ class _StaffSearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFCFEADF)),
       ),
       child: Row(
         children: [
           const Icon(
             Icons.search_rounded,
             size: 20,
-            color: Color(0xFF94A3B8),
+            color: Color(0xFF7A9B90),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -543,7 +559,7 @@ class _StaffSearchBar extends StatelessWidget {
               onSubmitted: (_) => onSearch(),
               decoration: const InputDecoration(
                 hintText: 'Search name, ID, or department...',
-                hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+                hintStyle: TextStyle(color: Color(0xFF7A9B90), fontSize: 13),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: 10),
@@ -556,7 +572,7 @@ class _StaffSearchBar extends StatelessWidget {
               icon: const Icon(
                 Icons.close_rounded,
                 size: 18,
-                color: Color(0xFF94A3B8),
+                color: Color(0xFF7A9B90),
               ),
               visualDensity: VisualDensity.compact,
             ),
@@ -564,7 +580,7 @@ class _StaffSearchBar extends StatelessWidget {
           FilledButton(
             onPressed: onSearch,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF1D4ED8),
+              backgroundColor: const Color(0xFF009E87),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -596,7 +612,7 @@ class _StaffFilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? const Color(0xFF3730A3) : Colors.white,
+      color: selected ? const Color(0xFF009E87) : Colors.white,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -607,13 +623,13 @@ class _StaffFilterPill extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color:
-              selected ? const Color(0xFF3730A3) : const Color(0xFFE2E8F0),
+              selected ? const Color(0xFF009E87) : const Color(0xFFCFEADF),
             ),
           ),
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: selected ? Colors.white : const Color(0xFF475569),
+              color: selected ? Colors.white : const Color(0xFF58786F),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -645,7 +661,7 @@ class _EmptyStaffCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFCFEADF)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -657,13 +673,13 @@ class _EmptyStaffCard extends StatelessWidget {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2FF),
+                  color: const Color(0xFFDDF8EB),
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Icon(
                   Icons.manage_accounts_outlined,
                   size: 36,
-                  color: Color(0xFF4338CA),
+                  color: Color(0xFF007D69),
                 ),
               ),
               Positioned(
@@ -673,7 +689,7 @@ class _EmptyStaffCard extends StatelessWidget {
                   width: 26,
                   height: 26,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3730A3),
+                    color: const Color(0xFF009E87),
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2),
                   ),
@@ -686,13 +702,13 @@ class _EmptyStaffCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
             'No staff found',
             textAlign: TextAlign.center,
             style: textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF173D36),
             ),
           ),
           const SizedBox(height: 8),
@@ -702,12 +718,12 @@ class _EmptyStaffCard extends StatelessWidget {
               'Your institution directory is clean. Add faculty admins, registrars, or clerical staff to assign roles.',
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF64748B),
+                color: const Color(0xFF58786F),
                 height: 1.45,
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -715,7 +731,7 @@ class _EmptyStaffCard extends StatelessWidget {
               icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
               label: const Text('Add New Staff'),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF3730A3),
+                backgroundColor: const Color(0xFF009E87),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -735,8 +751,8 @@ class _EmptyStaffCard extends StatelessWidget {
               icon: const Icon(Icons.upload_rounded, size: 18),
               label: const Text('Import CSV'),
               style: OutlinedButton.styleFrom(
-                backgroundColor: const Color(0xFFEEF2FF),
-                foregroundColor: const Color(0xFF3730A3),
+                backgroundColor: const Color(0xFFDDF8EB),
+                foregroundColor: const Color(0xFF009E87),
                 side: BorderSide.none,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(
@@ -771,7 +787,7 @@ class _RoleGovernanceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFCFEADF)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -782,13 +798,13 @@ class _RoleGovernanceCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2FF),
+                  color: const Color(0xFFDDF8EB),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.shield_outlined,
                   size: 19,
-                  color: Color(0xFF3730A3),
+                  color: Color(0xFF009E87),
                 ),
               ),
               const SizedBox(width: 12),
@@ -800,14 +816,14 @@ class _RoleGovernanceCard extends StatelessWidget {
                       'Role-Based Governance',
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF173D36),
                       ),
                     ),
                     const SizedBox(height: 1),
                     Text(
                       'Academy Security Standard',
                       style: textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF64748B),
+                        color: const Color(0xFF58786F),
                       ),
                     ),
                   ],
@@ -819,17 +835,17 @@ class _RoleGovernanceCard extends StatelessWidget {
           Text(
             'Staff accounts maintain granular access across the ERP. Role assignments instantly sync capabilities for live sessions, grading books, batch announcements, and fee registers.',
             style: textTheme.bodySmall?.copyWith(
-              color: const Color(0xFF64748B),
+              color: const Color(0xFF58786F),
               height: 1.45,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Row(
             children: const [
               Expanded(
                 child: _RoleMiniTile(
                   icon: Icons.admin_panel_settings_outlined,
-                  iconColor: Color(0xFF3730A3),
+                  iconColor: Color(0xFF009E87),
                   title: 'Admin Access',
                   subtitle: 'Full System',
                 ),
@@ -847,7 +863,7 @@ class _RoleGovernanceCard extends StatelessWidget {
               Expanded(
                 child: _RoleMiniTile(
                   icon: Icons.account_balance_wallet_outlined,
-                  iconColor: Color(0xFF4F46E5),
+                  iconColor: Color(0xFF009E87),
                   title: 'Finance',
                   subtitle: 'Fee Desk',
                 ),
@@ -880,9 +896,9 @@ class _RoleMiniTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xFFF0FAF5),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        border: Border.all(color: const Color(0xFFF2FBF6)),
       ),
       child: Column(
         children: [
@@ -895,7 +911,7 @@ class _RoleMiniTile extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF173D36),
             ),
           ),
           const SizedBox(height: 2),
@@ -906,7 +922,7 @@ class _RoleMiniTile extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.labelSmall?.copyWith(
               fontSize: 10,
-              color: const Color(0xFF64748B),
+              color: const Color(0xFF58786F),
             ),
           ),
         ],
@@ -934,7 +950,7 @@ class _StaffAssistanceCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: const Color(0xFFCFEADF)),
           ),
           child: Row(
             children: [
@@ -942,13 +958,13 @@ class _StaffAssistanceCard extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFEEF2FF),
+                  color: Color(0xFFDDF8EB),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.help_outline_rounded,
                   size: 20,
-                  color: Color(0xFF3730A3),
+                  color: Color(0xFF009E87),
                 ),
               ),
               const SizedBox(width: 12),
@@ -960,14 +976,14 @@ class _StaffAssistanceCard extends StatelessWidget {
                       'Need staff setup assistance?',
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF173D36),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Explore role mapping templates',
                       style: textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF64748B),
+                        color: const Color(0xFF58786F),
                       ),
                     ),
                   ],
@@ -975,7 +991,7 @@ class _StaffAssistanceCard extends StatelessWidget {
               ),
               const Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xFF94A3B8),
+                color: Color(0xFF7A9B90),
               ),
             ],
           ),
@@ -986,215 +1002,141 @@ class _StaffAssistanceCard extends StatelessWidget {
 }
 
 class _StaffDirectoryCard extends StatelessWidget {
-  const _StaffDirectoryCard({
-    required this.staff,
-    required this.onTap,
-  });
+  const _StaffDirectoryCard({required this.staff, required this.onTap});
 
   final Staff staff;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final displayName =
-    staff.fullName.trim().isEmpty ? staff.employeeId : staff.fullName;
-    final initials = adminInitials(displayName);
-
+    final displayName = staff.fullName.trim().isEmpty
+        ? staff.employeeId
+        : staff.fullName.trim();
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(15),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(15),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          constraints: const BoxConstraints(minHeight: 178),
+          padding: const EdgeInsets.all(11),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: const Color(0xFFCFEADF)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF007D69).withValues(alpha: 0.045),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 32,
+                    height: 32,
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF3730A3),
                       shape: BoxShape.circle,
+                      color: Color(0xFF009E87),
                     ),
                     child: Text(
-                      initials,
+                      adminInitials(displayName),
                       style: const TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              displayName,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEEF2FF),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                staff.employeeId,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF3730A3),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          staff.designation.isEmpty
-                              ? 'Staff'
-                              : staff.designation,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF475569),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                  const Spacer(),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: staff.isActive
+                          ? const Color(0xFF059669)
+                          : const Color(0xFFE11D48),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: staff.isActive
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFFEE2E2),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: staff.isActive
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFFDC2626),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          staff.isActive ? 'Active' : 'Inactive',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: staff.isActive
-                                ? const Color(0xFF15803D)
-                                : const Color(0xFFB91C1C),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      staff.isActive ? 'Active' : 'Inactive',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF58786F),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 9),
+              Text(
+                displayName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                  height: 1.2,
+                  color: Color(0xFF173D36),
                 ),
-                child: Row(
-                  children: [
-                    if (staff.department.isNotEmpty) ...[
-                      const Icon(
-                        Icons.business_outlined,
-                        size: 14,
-                        color: Color(0xFF3730A3),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        staff.department,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: const Color(0xFF1E293B),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    if (staff.department.isNotEmpty && staff.phone.isNotEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          '•',
-                          style: TextStyle(color: Color(0xFF94A3B8)),
-                        ),
-                      ),
-                    if (staff.phone.isNotEmpty) ...[
-                      const Icon(
-                        Icons.call_outlined,
-                        size: 14,
-                        color: Color(0xFF1D4ED8),
-                      ),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          staff.phone,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF475569),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                    const Spacer(),
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEEF2FF),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color: Color(0xFF3730A3),
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                staff.employeeId,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF009E87),
                 ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                staff.designation.isEmpty ? 'Staff' : staff.designation,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF58786F)),
+              ),
+              if (staff.department.trim().isNotEmpty) ...[
+                const SizedBox(height: 7),
+                Text(
+                  staff.department,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF173D36),
+                  ),
+                ),
+              ],
+              if (staff.phone.trim().isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  staff.phone,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF58786F)),
+                ),
+              ],
+              const SizedBox(height: 6),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: Icon(Icons.arrow_forward_ios_rounded,
+                    size: 12, color: Color(0xFF009E87)),
               ),
             ],
           ),
@@ -1341,7 +1283,7 @@ class _CreateStaffDialogState extends State<_CreateStaffDialog> {
               mandatory: true,
               maxLength: 50,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             FormRow(
               left: field(
                 label: 'First name',
@@ -1355,7 +1297,7 @@ class _CreateStaffDialogState extends State<_CreateStaffDialog> {
                 maxLength: 100,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Email',
               controller: email,
@@ -1370,26 +1312,26 @@ class _CreateStaffDialogState extends State<_CreateStaffDialog> {
                     : 'Enter a valid email';
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Phone',
               controller: phone,
               maxLength: 20,
               keyboardType: TextInputType.phone,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Designation',
               controller: designation,
               maxLength: 150,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Department',
               controller: department,
               maxLength: 150,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             field(
               label: 'Address',
               controller: address,
@@ -1397,7 +1339,7 @@ class _CreateStaffDialogState extends State<_CreateStaffDialog> {
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             FieldLabel(
               label: 'Joined date',
               child: ListTile(
@@ -1421,7 +1363,7 @@ class _CreateStaffDialogState extends State<_CreateStaffDialog> {
               ),
             ),
             if (error != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               AdminErrorBanner(message: error!),
             ],
           ],

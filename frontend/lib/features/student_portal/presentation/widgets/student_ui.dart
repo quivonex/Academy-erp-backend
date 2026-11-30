@@ -517,7 +517,7 @@ class StudentBarTitle extends StatelessWidget {
 }
 
 /// Pill-indicator bottom navigation shared by the student shell and Explore.
-class StudentBottomNav extends StatelessWidget {
+/*class StudentBottomNav extends StatelessWidget {
   const StudentBottomNav({super.key, required this.selectedIndex});
 
   final int selectedIndex;
@@ -533,43 +533,223 @@ class StudentBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(top: BorderSide(color: colors.borderSubtle)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x080F172A),
-            blurRadius: 16,
-            offset: Offset(0, -4),
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+
+
+
+    child : Container(
+    decoration: BoxDecoration(
+    color: colors.surface,
+    borderRadius: BorderRadius.circular(22),
+    border: Border.all(
+    color: colors.borderSubtle,
+    ),
+    boxShadow: const [
+    BoxShadow(
+    color: Color(0x080F172A),
+    blurRadius: 16,
+    offset: Offset(0, -4),
+    ),
+    ],
+    ),
+   //
+    child: ClipRRect(
+    borderRadius: BorderRadius.circular(22),
+    child: NavigationBar(
+    selectedIndex: selectedIndex,
+    onDestinationSelected: (index) => context.go(_routes[index]),
+    destinations: const [
+    NavigationDestination(
+    icon: Icon(Icons.explore_outlined),
+    selectedIcon: Icon(Icons.explore_rounded),
+    label: 'Explore',
+    ),
+    NavigationDestination(
+    icon: Icon(Icons.school_outlined),
+    selectedIcon: Icon(Icons.school_rounded),
+    label: 'My Courses',
+    ),
+    NavigationDestination(
+    icon: Icon(Icons.live_tv_outlined),
+    selectedIcon: Icon(Icons.live_tv_rounded),
+    label: 'Live Classes',
+    ),
+    NavigationDestination(
+    icon: Icon(Icons.account_circle_outlined),
+    selectedIcon: Icon(Icons.account_circle_rounded),
+    label: 'Profile',
+    ),
+    ],
+    ),
+    ),
+    ),
+    );
+  }
+}*/
+/// Pill-indicator bottom navigation shared by the student shell and Explore.
+class StudentBottomNav extends StatelessWidget {
+  const StudentBottomNav({
+    super.key,
+    required this.selectedIndex,
+  });
+
+  final int selectedIndex;
+
+  static const _routes = [
+    '/explore',
+    '/student/courses',
+    '/student/live-classes',
+    '/student/profile',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        10,
+        0,
+        10,
+        10,
       ),
-      child: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) => context.go(_routes[index]),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Explore',
+      child: Container(
+        decoration: BoxDecoration(
+          // 🤍 Entire navigation container stays WHITE
+          color: Colors.white,
+
+          // Rounded all four corners
+          borderRadius: BorderRadius.circular(22),
+
+          // Subtle border
+          border: Border.all(
+            color: colors.borderSubtle,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.school_outlined),
-            selectedIcon: Icon(Icons.school_rounded),
-            label: 'My Courses',
+
+          // Soft shadow
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x080F172A),
+              blurRadius: 16,
+              offset: Offset(0, -2),
+            ),
+          ],
+        ),
+
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              // 🤍 NavigationBar background = WHITE
+              backgroundColor: Colors.white,
+
+              // Prevent theme from adding another surface tint
+              surfaceTintColor: Colors.transparent,
+
+              // Selected item background
+              // 🟢 Soft teal pill
+              indicatorColor: colors.primaryTonal,
+
+              // Icons
+              iconTheme:
+              WidgetStateProperty.resolveWith<IconThemeData?>(
+                    (states) {
+                  if (states.contains(WidgetState.selected)) {
+                    // 🟢 Selected icon = teal
+                    return IconThemeData(
+                      color: colors.primary,
+                      size: 23,
+                    );
+                  }
+
+                  // ⚫ Unselected icon = dark
+                  return const IconThemeData(
+                    color: Color(0xFF263238),
+                    size: 23,
+                  );
+                },
+              ),
+
+              // Text
+              labelTextStyle:
+              WidgetStateProperty.resolveWith<TextStyle?>(
+                    (states) {
+                  if (states.contains(WidgetState.selected)) {
+                    // 🟢 Selected text = teal
+                    return TextStyle(
+                      color: colors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    );
+                  }
+
+                  // ⚫ Unselected text = dark
+                  return const TextStyle(
+                    color: Color(0xFF263238),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  );
+                },
+              ),
+            ),
+
+            child: NavigationBar(
+              selectedIndex: selectedIndex,
+
+              // Navigation
+              onDestinationSelected: (index) {
+                context.go(_routes[index]);
+              },
+
+              // Keep labels visible
+              labelBehavior:
+              NavigationDestinationLabelBehavior.alwaysShow,
+
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(
+                    Icons.explore_outlined,
+                  ),
+                  selectedIcon: Icon(
+                    Icons.explore_rounded,
+                  ),
+                  label: 'Explore',
+                ),
+
+                NavigationDestination(
+                  icon: Icon(
+                    Icons.school_outlined,
+                  ),
+                  selectedIcon: Icon(
+                    Icons.school_rounded,
+                  ),
+                  label: 'My Courses',
+                ),
+
+                NavigationDestination(
+                  icon: Icon(
+                    Icons.live_tv_outlined,
+                  ),
+                  selectedIcon: Icon(
+                    Icons.live_tv_rounded,
+                  ),
+                  label: 'Live Classes',
+                ),
+
+                NavigationDestination(
+                  icon: Icon(
+                    Icons.account_circle_outlined,
+                  ),
+                  selectedIcon: Icon(
+                    Icons.account_circle_rounded,
+                  ),
+                  label: 'Profile',
+                ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.live_tv_outlined),
-            selectedIcon: Icon(Icons.live_tv_rounded),
-            label: 'Live Classes',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.account_circle_outlined),
-            selectedIcon: Icon(Icons.account_circle_rounded),
-            label: 'Profile',
-          ),
-        ],
+        ),
       ),
     );
   }

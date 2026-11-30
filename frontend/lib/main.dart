@@ -28,17 +28,22 @@ class RolexAcademyApp extends ConsumerWidget {
     ref.watch(firebaseInitializationProvider);
     final router = ref.watch(appRouterProvider);
 
+
     return MaterialApp.router(
       title: 'THE ROLEX ACADEMY',
       debugShowCheckedModeBanner: false,
+
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.light,
+
       routerConfig: router,
       builder: (context, child) => _ExitConfirmation(
         router: router,
         child: child ?? const SizedBox.shrink(),
       ),
     );
+
   }
 }
 

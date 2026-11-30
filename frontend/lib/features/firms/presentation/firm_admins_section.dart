@@ -48,7 +48,7 @@ class FirmAdminsSection extends ConsumerWidget {
                   style: jakarta(
                     textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF173D36),
                     ),
                   ),
                 ),
@@ -138,14 +138,14 @@ class _AdminsTable extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
     final headStyle = textTheme.labelMedium?.copyWith(
-      color: const Color(0xFF475569),
+      color: const Color(0xFF58786F),
       fontWeight: FontWeight.w700,
       letterSpacing: 0.5,
     );
     const mono = TextStyle(
       fontFamily: 'monospace',
       fontSize: 13,
-      color: Color(0xFF334155),
+      color: Color(0xFF315C51),
     );
 
     String nameOf(FirmAdmin a) =>
@@ -155,175 +155,73 @@ class _AdminsTable extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFDDEFE7)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Narrow screens: stacked cards instead of a table.
-            if (constraints.maxWidth < 1000) {
-              return Column(
-                children: [
-                  for (var i = 0; i < admins.length; i++)
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        border: i == 0
-                            ? null
-                            : const Border(
-                          top: BorderSide(color: Color(0xFFEEF0F5)),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          InitialsBadge(label: adminInitials(nameOf(admins[i]))),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(nameOf(admins[i]),
-                                    style: textTheme.titleSmall),
-                                Text(admins[i].email,
-                                    style: textTheme.bodySmall),
-                                Text(
-                                  '${admins[i].phone ?? '—'}  •  Joined '
-                                      '${formatDate(admins[i].dateJoined)}',
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colors.textSubtle,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                StatusPill(
-                                  label: admins[i].isActive
-                                      ? 'ACTIVE'
-                                      : 'INACTIVE',
-                                  tone: admins[i].isActive
-                                      ? PillTone.success
-                                      : PillTone.neutral,
-                                  compact: true,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              );
-            }
-
-            Widget row(List<Widget> cells, {bool header = false, int i = 0}) {
-              return Container(
-                height: header ? 46 : 64,
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                decoration: BoxDecoration(
-                  color: header ? const Color(0xFFF8FAFC) : Colors.white,
-                  border: header
-                      ? const Border(
-                    bottom: BorderSide(color: Color(0xFFE2E8F0)),
-                  )
-                      : i == 0
-                      ? null
-                      : const Border(
-                    top: BorderSide(color: Color(0xFFEEF0F5)),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(flex: 4, child: cells[0]),
-                    Expanded(flex: 4, child: cells[1]),
-                    Expanded(flex: 2, child: cells[2]),
-                    Expanded(flex: 2, child: cells[3]),
-                    Expanded(
-                      flex: 2,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: cells[4],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-
-            return Column(
+            // Keep firm admin information in a responsive two/four-column grid.
+            final columns = constraints.maxWidth >= 1000 ? 4 : 2;
+            final gap = constraints.maxWidth < 520 ? 8.0 : 12.0;
+            final itemWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
               children: [
-                row(
-                  [
-                    Text('NAME', style: headStyle),
-                    Text('EMAIL', style: headStyle),
-                    Text('PHONE', style: headStyle),
-                    Text('JOINED', style: headStyle),
-                    Text('STATUS', style: headStyle),
-                  ],
-                  header: true,
-                ),
-                for (var i = 0; i < admins.length; i++)
-                  row(
-                    [
-                      Row(
+                for (final admin in admins)
+                  SizedBox(
+                    width: itemWidth,
+                    child: Container(
+                      padding: EdgeInsets.all(columns == 4 ? 12 : 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFDDEFE7)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          InitialsBadge(
-                            label: adminInitials(nameOf(admins[i])),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  nameOf(admins[i]),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.titleSmall?.copyWith(
-                                    color: const Color(0xFF0F172A),
-                                  ),
-                                ),
-                                Text(
-                                  prettyUserType(admins[i].userType),
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colors.textSubtle,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          Row(children: [
+                            InitialsBadge(label: adminInitials(nameOf(admin))),
+                            const SizedBox(width: 7),
+                            Expanded(child: Text(nameOf(admin), maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13,
+                                    fontWeight: FontWeight.w700, color: Color(0xFF173D36)))),
+                          ]),
+                          const SizedBox(height: 7),
+                          Text(prettyUserType(admin.userType), maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF58786F))),
+                          const SizedBox(height: 5),
+                          Text(admin.email, maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11, color: Color(0xFF315C51))),
+                          const SizedBox(height: 6),
+                          Text(admin.phone?.isNotEmpty == true ? admin.phone! : '—',
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11)),
+                          const SizedBox(height: 6),
+                          Text('Joined ${formatDate(admin.dateJoined)}',
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 10.5, color: Color(0xFF58786F))),
+                          const SizedBox(height: 8),
+                          FittedBox(alignment: Alignment.centerLeft,
+                              fit: BoxFit.scaleDown,
+                              child: StatusPill(
+                                label: admin.isActive ? 'ACTIVE' : 'INACTIVE',
+                                tone: admin.isActive ? PillTone.success : PillTone.neutral,
+                                compact: true,
+                              )),
                         ],
                       ),
-                      SelectableText(
-                        admins[i].email,
-                        maxLines: 1,
-                        style: mono,
-                      ),
-                      Text(
-                        admins[i].phone?.isNotEmpty == true
-                            ? admins[i].phone!
-                            : '—',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: mono,
-                      ),
-                      Text(
-                        formatDate(admins[i].dateJoined),
-                        style: textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF334155),
-                        ),
-                      ),
-                      StatusPill(
-                        label: admins[i].isActive ? 'ACTIVE' : 'INACTIVE',
-                        tone: admins[i].isActive
-                            ? PillTone.success
-                            : PillTone.neutral,
-                        compact: true,
-                      ),
-                    ],
-                    i: i,
+                    ),
                   ),
               ],
             );
+
           },
         ),
       ),
@@ -413,7 +311,7 @@ class _CreateFirmAdminDialogState
                   },
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               FormRow(
                 left: FieldLabel(
                   label: 'First name',
@@ -443,7 +341,7 @@ class _CreateFirmAdminDialogState
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               FieldLabel(
                 label: 'Phone',
                 child: TextFormField(
@@ -459,7 +357,7 @@ class _CreateFirmAdminDialogState
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               FormRow(
                 left: FieldLabel(
                   label: 'Password',
@@ -551,7 +449,7 @@ class _CreateFirmAdminDialogState
                 ? null
                 : () => Navigator.of(context).pop(),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF334155),
+              foregroundColor: const Color(0xFF315C51),
               minimumSize: const Size(0, 44),
             ),
             child: const Text('Cancel'),

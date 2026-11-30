@@ -34,8 +34,8 @@ class _SuperAdminProfileScreenState
   Future<Map<String, dynamic>> _loadProfile() async {
     try {
       final response = await ref.read(dioProvider).get(
-            ApiUrls.me,
-          );
+        ApiUrls.me,
+      );
 
       final body = response.data;
       final data = body is Map ? body['data'] : null;
@@ -169,14 +169,14 @@ class _SuperAdminProfileScreenState
           TextStyle? missing(TextStyle? base, String value) =>
               value == 'Not provided'
                   ? base?.copyWith(
-                      color: colors.textSubtle,
-                      fontStyle: FontStyle.italic,
-                      fontWeight: FontWeight.w500,
-                    )
+                color: colors.textSubtle,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w500,
+              )
                   : base;
 
           final valueStyle = textTheme.titleMedium?.copyWith(
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF173D36),
             fontWeight: FontWeight.w600,
           );
 
@@ -206,7 +206,7 @@ class _SuperAdminProfileScreenState
                       Text(
                         'Identity & credentials',
                         style: textTheme.labelLarge?.copyWith(
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFF173D36),
                         ),
                       ),
                     ],
@@ -216,7 +216,7 @@ class _SuperAdminProfileScreenState
                   // Identity card
                   AdminCard(
                     gradientWash: true,
-                    padding: const EdgeInsets.all(28),
+                    padding: const EdgeInsets.all(16),
                     child: Wrap(
                       spacing: 20,
                       runSpacing: 20,
@@ -228,10 +228,10 @@ class _SuperAdminProfileScreenState
                           children: [
                             GradientAvatar(
                               label: adminInitials(displayName),
-                              size: 76,
+                              size: 55,
                               statusDot: const Color(0xFF10B981),
                             ),
-                            const SizedBox(width: 20),
+                            const SizedBox(width: 10),
                             Flexible(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,9 +239,9 @@ class _SuperAdminProfileScreenState
                                   Text(
                                     displayName,
                                     style: jakarta(
-                                      textTheme.headlineSmall?.copyWith(
+                                      textTheme.titleLarge?.copyWith(
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF0F172A),
+                                        color: const Color(0xFF173D36),
                                       ),
                                     ),
                                   ),
@@ -250,7 +250,7 @@ class _SuperAdminProfileScreenState
                                     spacing: 10,
                                     runSpacing: 8,
                                     crossAxisAlignment:
-                                        WrapCrossAlignment.center,
+                                    WrapCrossAlignment.center,
                                     children: [
                                       SoftBadge(
                                         label: role,
@@ -263,14 +263,14 @@ class _SuperAdminProfileScreenState
                                               size: 16,
                                               color: colors.textMuted),
                                           const SizedBox(width: 6),
-                                          Text(
+                                          Flexible(child: Text(
                                             email,
-                                            style: textTheme.bodyMedium
-                                                ?.copyWith(
-                                              color:
-                                                  const Color(0xFF334155),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: textTheme.bodyMedium?.copyWith(
+                                              color: const Color(0xFF315C51),
                                             ),
-                                          ),
+                                          )),
                                         ],
                                       ),
                                     ],
@@ -361,7 +361,7 @@ class _SuperAdminProfileScreenState
                                         fontFamily: 'monospace',
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF334155),
+                                        color: Color(0xFF315C51),
                                       ),
                                     ),
                                   ),
@@ -411,7 +411,7 @@ class _SuperAdminProfileScreenState
                                   joined == null
                                       ? joinedRaw
                                       : DateFormat('MMM d, yyyy  ·  h:mm a')
-                                          .format(joined),
+                                      .format(joined),
                                   style: missing(valueStyle, joinedRaw),
                                 ),
                               ],
@@ -434,7 +434,7 @@ class _SuperAdminProfileScreenState
                                 style: const TextStyle(
                                   fontFamily: 'monospace',
                                   fontSize: 13,
-                                  color: Color(0xFF475569),
+                                  color: Color(0xFF58786F),
                                 ),
                               ),
                             ],
@@ -451,9 +451,9 @@ class _SuperAdminProfileScreenState
                       Expanded(
                         child: Text(
                           'Signed in with platform-wide super admin access '
-                          'across all THE ROLEX ACADEMY branches.',
+                              'across all THE ROLEX ACADEMY branches.',
                           style: textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF475569),
+                            color: const Color(0xFF58786F),
                           ),
                         ),
                       ),
@@ -491,7 +491,7 @@ class _DetailTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AdminCard(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(11),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -503,23 +503,23 @@ class _DetailTile extends StatelessWidget {
                 background: iconBg,
                 foreground: iconFg,
               ),
-              const Spacer(),
-              Text(
-                caption,
+              const SizedBox(width: 6),
+              Expanded(child: Text(
+                caption, maxLines: 2, overflow: TextOverflow.ellipsis,
                 style: textTheme.labelMedium?.copyWith(
-                  color: const Color(0xFF64748B),
-                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF58786F),
+                  fontWeight: FontWeight.w600, fontSize: 10.5,
                 ),
-              ),
+              )),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 7),
           Text(label, style: textTheme.bodySmall),
           const SizedBox(height: 4),
-          SizedBox(height: 30, child: Align(
-            alignment: Alignment.centerLeft,
-            child: child,
-          )),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 35),
+            child: Align(alignment: Alignment.centerLeft, child: child),
+          ),
         ],
       ),
     );

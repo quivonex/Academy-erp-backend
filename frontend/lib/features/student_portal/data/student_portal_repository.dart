@@ -31,7 +31,6 @@ class PublicCourse {
     this.categoryName,
     this.firmName,
     this.durationMonths,
-    this.thumbnailUrl,
   });
 
   final String uuid;
@@ -44,7 +43,6 @@ class PublicCourse {
   final String? firmName;
   final int? durationMonths;
   final bool isFeatured;
-  final String? thumbnailUrl;
 
   factory PublicCourse.fromJson(Map<String, dynamic> json) => PublicCourse(
     uuid: json['uuid'].toString(),
@@ -59,7 +57,6 @@ class PublicCourse {
     durationMonths: json['duration_months'] is int
         ? json['duration_months'] as int
         : null,
-    thumbnailUrl: json['thumbnail_url']?.toString(),
   );
 }
 
@@ -160,7 +157,6 @@ class StudentPortalRepository {
   }
 
   Future<List<CourseCategory>> categories() => _request(() async {
-
     final response = await _dio.get(ApiUrls.publicCategories);
 
     return _items(response.data)
@@ -283,18 +279,6 @@ class StudentPortalRepository {
       Map<String, dynamic>.from(response.data['data'] as Map),
     );
   });
-
-  Future<Map<String, dynamic>> courseEnrollmentStatus(
-    String courseUuid,
-  ) =>
-      _request(() async {
-        final response = await _dio.get(
-          ApiUrls.studentCourseEnrollment(courseUuid),
-        );
-        return Map<String, dynamic>.from(
-          response.data['data'] as Map,
-        );
-      });
 
   Future<CourseResourcePage> _resourcePage(String path, int page) =>
       _request(() async {
@@ -563,29 +547,6 @@ class StudentPortalRepository {
             )
             .toList();
       });
-
-  Future<Map<String, dynamic>> startVideoWatchSession(String materialUuid) =>
-      _request(() async {
-        final response = await _dio.post(
-          ApiUrls.videoWatchSessionStart(materialUuid),
-        );
-        return Map<String, dynamic>.from(response.data['data'] as Map);
-      });
-
-  Future<Map<String, dynamic>> sendVideoWatchHeartbeat({
-    required String sessionUuid,
-    required int playerPositionSeconds,
-  }) => _request(() async {
-    final response = await _dio.post(
-      ApiUrls.videoWatchSessionHeartbeat(sessionUuid),
-      data: {'player_position_seconds': playerPositionSeconds},
-    );
-    return Map<String, dynamic>.from(response.data['data'] as Map);
-  });
-
-  Future<void> endVideoWatchSession(String sessionUuid) => _request(() async {
-    await _dio.post(ApiUrls.videoWatchSessionEnd(sessionUuid));
-  });
 }
 
 final studentPortalRepositoryProvider =

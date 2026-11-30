@@ -207,7 +207,6 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
 
       if (!mounted) return;
 
-      // Return to the first page when the unread list shrinks.
       if (_unreadOnly) {
         setState(() => _page = 1);
       }
@@ -248,9 +247,9 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
       var resolved = false;
 
       void closeDialog(
-        BuildContext dialogContext,
-        bool result,
-      ) {
+          BuildContext dialogContext,
+          bool result,
+          ) {
         if (resolved) return;
         resolved = true;
         Navigator.of(dialogContext).pop(result);
@@ -263,7 +262,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
           title: const Text('Mark all notifications as read?'),
           content: const Text(
             'This marks your entire inbox as read, '
-            'including other pages and notification types.',
+                'including other pages and notification types.',
           ),
           actions: [
             TextButton(
@@ -293,7 +292,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '$count notifications marked as read.',
+            "$count notifications marked as read.",
           ),
         ),
       );
@@ -373,8 +372,8 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
   }
 
   Future<void> _viewNotification(
-    InboxNotification item,
-  ) async {
+      InboxNotification item,
+      ) async {
     if (_busy) return;
 
     setState(() {
@@ -484,7 +483,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      CrossAxisAlignment.start,
                       children: [
                         Text(
                           item.title,
@@ -506,8 +505,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                   const SizedBox(width: 8),
                   Text(
                     item.isRead ? 'Read' : 'Unread',
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(
+                    style: theme.textTheme.labelSmall?.copyWith(
                       color: item.isRead
                           ? colors.onSurfaceVariant
                           : colors.primary,
@@ -536,9 +534,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                     onPressed: _busy
                         ? null
                         : () => _viewNotification(item),
-                    icon: const Icon(
-                      Icons.visibility_outlined,
-                    ),
+                    icon: const Icon(Icons.visibility_outlined),
                     label: const Text('View'),
                   ),
                   if (!item.isRead)
@@ -546,9 +542,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                       onPressed: _busy
                           ? null
                           : () => _markRead(item),
-                      icon: const Icon(
-                        Icons.done_rounded,
-                      ),
+                      icon: const Icon(Icons.done_rounded),
                       label: const Text('Mark read'),
                     ),
                 ],
@@ -560,77 +554,103 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // HERO CARD — extracted so it can be placed OUTSIDE the scrollable list
-  // ═══════════════════════════════════════════════════════════════════════
+  // =========================================================
+  // HERO BOX - WAVE REMOVED
+  // =========================================================
+
   Widget _buildHeroCard() {
+    const teal = Color(0xFF009E9A);
+    const darkTeal = Color(0xFF087C8C);
+    const navy = Color(0xFF123B4A);
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF3525CD), Color(0xFF4F46E5)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        color: const Color(0xFFEAF8F8),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+          color: const Color(0xFFBCE9EE),
+          width: 1.2,
         ),
-        borderRadius: BorderRadius.circular(18),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x263525CD),
-            blurRadius: 14,
-            offset: Offset(0, 6),
+            color: Color(0x18008F98),
+            blurRadius: 18,
+            offset: Offset(0, 8),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Unread count
           Text(
             'Unread in your inbox: ${_unreadCount ?? '…'}',
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              color: navy,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
               letterSpacing: 0.1,
             ),
           ),
+
           if (_countError != null) ...[
             const SizedBox(height: 12),
             _errorCard(_countError!),
           ],
-          const SizedBox(height: 18),
+
+          const SizedBox(height: 22),
+
+          // Notification type
           const Text(
             'NOTIFICATION TYPE',
             style: TextStyle(
-              color: Color(0xFFB7B3FF),
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
+              color: Color(0xFF246477),
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.1,
             ),
           ),
-          const SizedBox(height: 8),
+
+          const SizedBox(height: 10),
+
+          // Dropdown
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 2,
+            ),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: const Color(0xFFB8E2E9),
+                width: 1.2,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x10008F98),
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: _type,
                 isExpanded: true,
-                isDense: true,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
                 dropdownColor: Colors.white,
                 icon: const Icon(
-                  Icons.expand_more_rounded,
-                  color: Color(0xFF64748B),
-                  size: 20,
+                  Icons.keyboard_arrow_down_rounded,
+                  color: darkTeal,
+                  size: 25,
                 ),
                 style: const TextStyle(
-                  color: Color(0xFF0F172A),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                  color: navy,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                 ),
                 items: [
                   const DropdownMenuItem(
@@ -646,119 +666,161 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                 onChanged: _busy
                     ? null
                     : (value) {
-                  if (value != null) _changeFilter(type: value);
+                  if (value != null) {
+                    _changeFilter(type: value);
+                  }
                 },
               ),
             ),
           ),
-          const SizedBox(height: 16),
+
+          const SizedBox(height: 18),
+
+          // Unread only switch
           Row(
             children: [
               const Expanded(
                 child: Text(
                   'Unread only',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.1,
+                    color: navy,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              Transform.scale(
-                scale: 0.9,
-                child: Switch(
-                  value: _unreadOnly,
-                  onChanged: _busy
-                      ? null
-                      : (value) => _changeFilter(unreadOnly: value),
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: Colors.white.withValues(alpha: 0.45),
-                  inactiveThumbColor: Colors.white,
-                  inactiveTrackColor: Colors.white.withValues(alpha: 0.28),
+              Switch(
+                value: _unreadOnly,
+                onChanged: _busy
+                    ? null
+                    : (value) => _changeFilter(
+                  unreadOnly: value,
                 ),
+                activeThumbColor: Colors.white,
+                activeTrackColor: teal,
+                inactiveThumbColor: Colors.white,
+                inactiveTrackColor: const Color(0xFFB8D5DC),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+
+          const SizedBox(height: 16),
+
+          // Refresh and Mark all read
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: SizedBox(
-                  height: 46,
+                  height: 52,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.35),
+                      foregroundColor: darkTeal,
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(
+                        color: teal,
+                        width: 1.3,
                       ),
-                      backgroundColor: Colors.white.withValues(alpha: 0.12),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(17),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                      ),
                     ),
                     onPressed: _busy ? null : _refresh,
-                    child: const Text(
-                      'Filter list',
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.refresh_rounded,
+                          size: 21,
+                          color: darkTeal,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Refresh',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: darkTeal,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
+
               const SizedBox(width: 12),
+
               Expanded(
                 child: SizedBox(
-                  height: 46,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF3525CD),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  height: 52,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          darkTeal,
+                          teal,
+                          Color(0xFF18B8B0),
+                        ],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                    ),
-                    onPressed: _busy ||
-                        _unreadCount == null ||
-                        _unreadCount == 0
-                        ? null
-                        : _markAllRead,
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.check_rounded,
-                          size: 16,
-                          color: Color(0xFF3525CD),
-                        ),
-                        SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Mark all\nread',
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.15,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF3525CD),
-                            ),
-                          ),
+                      borderRadius: BorderRadius.circular(17),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x26008F98),
+                          blurRadius: 8,
+                          offset: Offset(0, 4),
                         ),
                       ],
+                    ),
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        shadowColor: Colors.transparent,
+                        disabledBackgroundColor: Colors.transparent,
+                        disabledForegroundColor: Colors.white70,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(17),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                        ),
+                      ),
+                      onPressed: _busy ||
+                          _unreadCount == null ||
+                          _unreadCount == 0
+                          ? null
+                          : _markAllRead,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.check_rounded,
+                            size: 21,
+                            color: Colors.white,
+                          ),
+                          SizedBox(width: 7),
+                          Flexible(
+                            child: Text(
+                              'Mark all read',
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -774,7 +836,9 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final result = _result;
-    final totalPages = result == null || result.count == 0
+
+    final totalPages =
+    result == null || result.count == 0
         ? 1
         : (result.count / 20).ceil();
 
@@ -792,103 +856,31 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                 fontWeight: FontWeight.w700,
               ),
             ),
+
             const SizedBox(height: 6),
+
             const Text(
               'Course updates, assignments, results '
-              'and academy announcements.',
+                  'and academy announcements.',
             ),
+
             const SizedBox(height: 16),
+
+            // Hero Box
             _buildHeroCard(),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Unread in your inbox: '
-                      '${_unreadCount ?? '…'}',
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    if (_countError != null) ...[
-                      const SizedBox(height: 12),
-                      _errorCard(_countError!),
-                    ],
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      value: _type,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Notification type',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: [
-                        const DropdownMenuItem(
-                          value: 'ALL',
-                          child: Text('All types'),
-                        ),
-                        for (final entry in _types.entries)
-                          DropdownMenuItem(
-                            value: entry.key,
-                            child: Text(entry.value),
-                          ),
-                      ],
-                      onChanged: _busy
-                          ? null
-                          : (value) {
-                              if (value != null) {
-                                _changeFilter(type: value);
-                              }
-                            },
-                    ),
-                    const SizedBox(height: 8),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Unread only'),
-                      value: _unreadOnly,
-                      onChanged: _busy
-                          ? null
-                          : (value) {
-                              _changeFilter(
-                                unreadOnly: value,
-                              );
-                            },
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: _busy ? null : _refresh,
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('Refresh'),
-                        ),
-                        FilledButton.icon(
-                          onPressed: _busy ||
-                                  _unreadCount == null ||
-                                  _unreadCount == 0
-                              ? null
-                              : _markAllRead,
-                          icon: const Icon(Icons.done_all),
-                          label: const Text('Mark all read'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+
             const SizedBox(height: 16),
+
             if (_working) ...[
               const LinearProgressIndicator(),
               const SizedBox(height: 12),
             ],
+
             if (_actionError != null) ...[
               _errorCard(_actionError!),
               const SizedBox(height: 12),
             ],
+
             if (_loading)
               const Padding(
                 padding: EdgeInsets.all(32),
@@ -896,6 +888,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                   child: CircularProgressIndicator(),
                 ),
               ),
+
             if (_listError != null) ...[
               _errorCard(_listError!),
               Align(
@@ -906,13 +899,15 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                   label: const Text('Retry'),
                 ),
               ),
+
               if (_page > 1)
                 TextButton(
                   onPressed:
-                      _busy ? null : () => _changePage(1),
+                  _busy ? null : () => _changePage(1),
                   child: const Text('Return to first page'),
                 ),
             ],
+
             if (result != null) ...[
               if (result.items.isEmpty)
                 const Card(
@@ -933,15 +928,21 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                     ),
                   ),
                 ),
+
               for (final item in result.items)
                 _notificationCard(item),
+
               const SizedBox(height: 8),
+
               Text(
                 '${result.count} notifications',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
+
               const SizedBox(height: 8),
+
+              // Pagination
               Row(
                 children: [
                   IconButton(
@@ -951,12 +952,14 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                         : () => _changePage(_page - 1),
                     icon: const Icon(Icons.chevron_left),
                   ),
+
                   Expanded(
                     child: Text(
                       'Page $_page of $totalPages',
                       textAlign: TextAlign.center,
                     ),
                   ),
+
                   IconButton(
                     tooltip: 'Next page',
                     onPressed: _busy || _page >= totalPages
@@ -967,6 +970,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
                 ],
               ),
             ],
+
             const SizedBox(height: 24),
           ],
         ),

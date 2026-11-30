@@ -85,436 +85,529 @@ class _StudentsDirectoryScreenState
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    const background = _StudentsStyle.background;
+    return ColoredBox(
+      color: background,
+      child: FutureBuilder<StudentPage>(
+        future: result,
+        builder: (context, snapshot) {
+          final state = adminFutureState(
+            snapshot,
+            noun: 'Students',
+            onRetry: () => setState(reload),
+          );
+          final data = snapshot.connectionState == ConnectionState.done &&
+              !snapshot.hasError
+              ? snapshot.data
+              : null;
+          final onPage = data?.results ?? const <Student>[];
+          final activeHere = onPage.where((s) => s.isActive).length;
+          final inactiveHere = onPage.length - activeHere;
+          final totalPages = data == null || data.count == 0
+              ? 1
+              : ((data.count - 1) ~/ 20) + 1;
+          final visibleStudents = switch (statusFilter) {
+            'ACTIVE' => onPage.where((s) => s.isActive).toList(),
+            'INACTIVE' => onPage.where((s) => !s.isActive).toList(),
+            _ => onPage,
+          };
+          final pct = data == null || onPage.isEmpty
+              ? null
+              : '${(activeHere * 100 / onPage.length).round()}%';
 
+          return RefreshIndicator(
+            color: _StudentsStyle.teal,
+            onRefresh: () async {
+              setState(reload);
+              try {
+                await result;
+              } catch (_) {
+// The FutureBuilder displays request errors.
+              }
+            },
+            child: LayoutBuilder(
+              builder: (context, outer) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                    MediaQuery.sizeOf(context).width < 600 ? 8 : 16, 16,
+                    MediaQuery.sizeOf(context).width < 600 ? 8 : 16, 32),
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1180),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _StudentsHero(
+                            onRefresh: () => setState(reload),
+                            onAdd: creating ? null : _openCreate,
+                            creating: creating,
+                          ),
+                          const SizedBox(height: 22),
+                          const _StudentsSectionHeading(
+                            title: 'Student Overview',
+                            subtitle: 'Enrollment snapshot',
+                          ),
+                          const SizedBox(height: 12),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final width = constraints.maxWidth;
+                              final columns = width < 650 ? 2 : width < 960 ? 2 : 4;
+                              const gap = 12.0;
+                              final cardWidth = (width - (columns - 1) * gap) / columns;
+                              final cards = <Widget>[
+                                _StudentStatCard(
+                                  label: search.isEmpty ? 'Total Students' : 'Matching Students',
+                                  value: data == null ? '—' : '${data.count}',
+                                  caption: search.isEmpty ? 'All registered' : 'Search results',
+                                  icon: Icons.groups_rounded,
+                                  accent: _StudentsStyle.teal,
+                                  tint: _StudentsStyle.mint,
+                                ),
+                                _StudentStatCard(
+                                  label: 'Active on Page',
+                                  value: data == null ? '—' : '$activeHere',
+                                  caption: pct == null ? 'Currently active' : '$pct of this page',
+                                  icon: Icons.verified_user_rounded,
+                                  accent: _StudentsStyle.green,
+                                  tint: _StudentsStyle.greenTint,
+                                ),
+                                _StudentStatCard(
+                                  label: 'Inactive on Page',
+                                  value: data == null ? '—' : '$inactiveHere',
+                                  caption: 'Needs attention',
+                                  icon: Icons.person_off_rounded,
+                                  accent: _StudentsStyle.coral,
+                                  tint: _StudentsStyle.coralTint,
+                                ),
+                                _StudentStatCard(
+                                  label: 'Current Page',
+                                  value: '$page',
+                                  caption: 'Of $totalPages pages',
+                                  icon: Icons.layers_outlined,
+                                  accent: _StudentsStyle.aqua,
+                                  tint: _StudentsStyle.mint,
+                                ),
+                              ];
+                              return Wrap(
+                                spacing: gap,
+                                runSpacing: gap,
+                                children: [
+                                  for (final card in cards)
+                                    SizedBox(width: cardWidth, child: card),
+                                ],
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 24),
+                          const _StudentsSectionHeading(
+                            title: 'Student Directory',
+                            subtitle: 'Search and manage student records',
+                          ),
+                          const SizedBox(height: 12),
+                          _SearchBarCard(
+                            controller: searchController,
+                            onSearch: applySearch,
+                            onClear: () {
+                              searchController.clear();
+                              applySearch();
+                            },
+                          ),
+                          const SizedBox(height: 14),
+                          if (data != null) ...[
+                            _StudentFilterBar(
+                              selected: statusFilter,
+                              all: onPage.length,
+                              active: activeHere,
+                              inactive: inactiveHere,
+                              onSelect: (filter) => setState(() => statusFilter = filter),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          if (state != null)
+                            state
+                          else if (visibleStudents.isEmpty)
+                            AdminStateMessage(
+                              icon: Icons.person_search_rounded,
+                              title: 'No students found',
+                              message: search.isEmpty
+                                  ? 'Add your first student to get started.'
+                                  : 'Try a different search or filter.',
+                            )
+                          else ...[
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final twoColumns = constraints.maxWidth >= 850;
+                                  if (!twoColumns) {
+                                    return Column(
+                                      children: [
+                                        for (final student in visibleStudents)
+                                          Padding(
+                                            padding: const EdgeInsets.only(bottom: 12),
+                                            child: _StudentDirectoryCard(
+                                              student: student,
+                                              onTap: () async {
+                                                await context.push('/students/${student.uuid}');
+                                                if (mounted) setState(reload);
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  }
+                                  return Wrap(
+                                    spacing: 14,
+                                    runSpacing: 14,
+                                    children: [
+                                      for (final student in visibleStudents)
+                                        SizedBox(
+                                          width: (constraints.maxWidth - 14) / 2,
+                                          child: _StudentDirectoryCard(
+                                            student: student,
+                                            onTap: () async {
+                                              await context.push('/students/${student.uuid}');
+                                              if (mounted) setState(reload);
+                                            },
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              AdminPager(
+                                page: page,
+                                pageSize: 20,
+                                total: data!.count,
+                                noun: 'students',
+                                onPage: goToPage,
+                              ),
+                            ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StudentsStyle {
+  static const navy = Color(0xFF173D36);
+  static const teal = Color(0xFF009E87);
+  static const darkTeal = Color(0xFF007D69);
+  static const aqua = Color(0xFF25C4A4);
+  static const mint = Color(0xFFDDF8EB);
+  static const background = Color(0xFFF0FAF5);
+  static const white = Colors.white;
+  static const muted = Color(0xFF58786F);
+  static const border = Color(0xFFCFEADF);
+  static const green = Color(0xFF0A8C6B);
+  static const greenTint = Color(0xFFE7F9EE);
+  static const coral = Color(0xFFE15B5B);
+  static const coralTint = Color(0xFFFFE8E8);
+}
+
+class _StudentsHero extends StatelessWidget {
+  const _StudentsHero({required this.onRefresh, required this.onAdd, required this.creating});
+  final VoidCallback onRefresh;
+  final VoidCallback? onAdd;
+  final bool creating;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 430;
     return Container(
-      color: const Color(0xFFF8FAFC),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_StudentsStyle.darkTeal, _StudentsStyle.teal, _StudentsStyle.aqua],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(color: _StudentsStyle.teal.withValues(alpha: .16), blurRadius: 22, offset: const Offset(0, 8)),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          // Top header matching screenshot ("Students" + refresh + "Add Student")
+          Positioned(right: -40, top: -50, child: Container(width: 156, height: 156, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .07)))),
+          Positioned(right: -25, bottom: -60, child: Icon(Icons.school_rounded, size: 150, color: Colors.white.withValues(alpha: .10))),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Row(
+            padding: EdgeInsets.all(compact ? 17 : 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Students',
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0F172A),
-                    letterSpacing: -0.4,
-                  ),
+                Row(
+                  children: [
+                    const Icon(Icons.people_alt_rounded, color: Colors.white, size: 19),
+                    const SizedBox(width: 8),
+                    const Expanded(child: Text('STUDENT MANAGEMENT', style: TextStyle(fontSize: 12, letterSpacing: .7, fontWeight: FontWeight.w800, color: Colors.white))),
+                    IconButton(
+                      onPressed: onRefresh,
+                      tooltip: 'Refresh students',
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 21),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                IconButton(
-                  onPressed: () => setState(reload),
-                  icon: const Icon(
-                    Icons.refresh_rounded,
-                    size: 20,
-                    color: Color(0xFF334155),
-                  ),
-                  tooltip: 'Refresh',
-                  visualDensity: VisualDensity.compact,
-                ),
-                const Spacer(),
+                const SizedBox(height: 14),
+                Text('Students', style: TextStyle(color: Colors.white, fontSize: compact ? 22 : 27, fontWeight: FontWeight.w800, letterSpacing: -.6)),
+                const SizedBox(height: 5),
+                Text('View, organize and manage your academy students.', style: TextStyle(color: Colors.white.withValues(alpha: .86), fontSize: 14, height: 1.4)),
+                const SizedBox(height: 19),
                 FilledButton.icon(
-                  onPressed: creating ? null : _openCreate,
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: const Text('Add Student'),
+                  onPressed: onAdd,
+                  icon: creating
+                      ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: _StudentsStyle.teal))
+                      : const Icon(Icons.person_add_alt_1_rounded, size: 17),
+                  label: Text(creating ? 'Opening...' : 'Add Student'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF3730A3),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    textStyle: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    backgroundColor: Colors.white,
+                    foregroundColor: _StudentsStyle.darkTeal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
                   ),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: FutureBuilder<StudentPage>(
-              future: result,
-              builder: (context, snapshot) {
-                final state = adminFutureState(
-                  snapshot,
-                  noun: 'students',
-                  onRetry: () => setState(reload),
-                );
-                final data = snapshot.connectionState == ConnectionState.done &&
-                    !snapshot.hasError
-                    ? snapshot.data
-                    : null;
-                final onPage = data?.results ?? const <Student>[];
-                final activeHere = onPage.where((s) => s.isActive).length;
-                final inactiveHere = onPage.length - activeHere;
-                final totalPages = data == null || data.count == 0
-                    ? 1
-                    : ((data.count - 1) ~/ 20) + 1;
-
-                final visibleStudents = switch (statusFilter) {
-                  'ACTIVE' => onPage.where((s) => s.isActive).toList(),
-                  'INACTIVE' => onPage.where((s) => !s.isActive).toList(),
-                  _ => onPage,
-                };
-
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                  children: [
-                    // 2x2 / Responsive KPI grid matching screenshot
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = constraints.maxWidth;
-                        final columns = width < 600
-                            ? 2
-                            : width < 1000
-                            ? 2
-                            : 4;
-                        const gap = 12.0;
-                        final cardWidth =
-                            (width - gap * (columns - 1)) / columns;
-
-                        final pct = data == null || onPage.isEmpty
-                            ? null
-                            : '${(activeHere * 100 / onPage.length).round()}%';
-
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
-                          children: [
-                            SizedBox(
-                              width: cardWidth,
-                              child: _StudentStatCard(
-                                label: search.isEmpty
-                                    ? 'Total students'
-                                    : 'Matching',
-                                value: data == null ? '…' : '${data.count}',
-                                caption: search.isEmpty
-                                    ? 'All registered'
-                                    : 'Current search',
-                                icon: Icons.groups_rounded,
-                                iconColor: const Color(0xFF4F46E5),
-                                iconBg: const Color(0xFFEEF2FF),
-                              ),
-                            ),
-                            SizedBox(
-                              width: cardWidth,
-                              child: _StudentStatCard(
-                                label: 'Active on page',
-                                value: data == null ? '…' : '$activeHere',
-                                badgeText: pct,
-                                caption: 'Fully enrolled',
-                                captionColor: const Color(0xFF059669),
-                                icon: Icons.verified_rounded,
-                                iconColor: const Color(0xFF059669),
-                                iconBg: const Color(0xFFECFDF5),
-                              ),
-                            ),
-                            SizedBox(
-                              width: cardWidth,
-                              child: _StudentStatCard(
-                                label: 'Inactive',
-                                value: data == null ? '…' : '$inactiveHere',
-                                caption: 'Needs review',
-                                icon: Icons.person_off_outlined,
-                                iconColor: const Color(0xFFE11D48),
-                                iconBg: const Color(0xFFFFF1F2),
-                              ),
-                            ),
-                            SizedBox(
-                              width: cardWidth,
-                              child: _StudentStatCard(
-                                label: 'Current page',
-                                value: '$page',
-                                valueSuffix: '/ $totalPages',
-                                caption: '20 per page',
-                                icon: Icons.layers_outlined,
-                                iconColor: const Color(0xFF0284C7),
-                                iconBg: const Color(0xFFF0F9FF),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Search bar with prominent blue "Search" button
-                    _SearchBarCard(
-                      controller: searchController,
-                      onSearch: applySearch,
-                      onClear: search.isEmpty && searchController.text.isEmpty
-                          ? null
-                          : () {
-                        searchController.clear();
-                        applySearch();
-                      },
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Filter pill strip ("All", "Active", "Inactive")
-                    if (data != null) ...[
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _FilterPill(
-                              label: 'All (${onPage.length})',
-                              selected: statusFilter == 'ALL',
-                              onTap: () => setState(() => statusFilter = 'ALL'),
-                            ),
-                            const SizedBox(width: 8),
-                            _FilterPill(
-                              label: 'Active ($activeHere)',
-                              selected: statusFilter == 'ACTIVE',
-                              onTap: () =>
-                                  setState(() => statusFilter = 'ACTIVE'),
-                            ),
-                            const SizedBox(width: 8),
-                            _FilterPill(
-                              label: 'Inactive ($inactiveHere)',
-                              selected: statusFilter == 'INACTIVE',
-                              onTap: () =>
-                                  setState(() => statusFilter = 'INACTIVE'),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-
-                    if (state != null)
-                      state
-                    else if (visibleStudents.isEmpty)
-                      AdminStateMessage(
-                        icon: Icons.person_search_rounded,
-                        title: 'No students found',
-                        message: search.isEmpty
-                            ? 'Add your first student to get started.'
-                            : 'Try a different search or filter.',
-                      )
-                    else ...[
-                        for (final student in visibleStudents) ...[
-                          _StudentDirectoryCard(
-                            student: student,
-                            onTap: () async {
-                              await context.push('/students/${student.uuid}');
-                              if (mounted) setState(reload);
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        AdminPager(
-                          page: page,
-                          pageSize: 20,
-                          total: data!.count,
-                          noun: 'students',
-                          onPage: goToPage,
-                        ),
-                      ],
-                  ],
-                );
-              },
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _StudentsSectionHeading extends StatelessWidget {
+  const _StudentsSectionHeading({required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _StudentsStyle.navy, letterSpacing: -.3)),
+      const SizedBox(height: 3),
+      Text(subtitle, style: const TextStyle(fontSize: 13, color: _StudentsStyle.muted, height: 1.35)),
+    ],
+  );
 }
 
 class _StudentStatCard extends StatelessWidget {
   const _StudentStatCard({
     required this.label,
     required this.value,
-    this.valueSuffix,
-    this.badgeText,
     required this.caption,
-    this.captionColor = const Color(0xFF64748B),
     required this.icon,
-    required this.iconColor,
-    required this.iconBg,
+    required this.accent,
+    required this.tint,
   });
 
-  final String label;
-  final String value;
-  final String? valueSuffix;
-  final String? badgeText;
-  final String caption;
-  final Color captionColor;
+  final String label, value, caption;
   final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
+  final Color accent, tint;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 170;
+        final padding = compact ? 10.0 : 14.0;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF334155),
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 18, color: iconColor),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value,
-                style: jakarta(
-                  textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0F172A),
-                    fontSize: 28,
-                    letterSpacing: -0.6,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              if (valueSuffix != null) ...[
-                const SizedBox(width: 4),
-                Text(
-                  valueSuffix!,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF64748B),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              if (badgeText != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  badgeText!,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: const Color(0xFF059669),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: captionColor,
-              fontWeight: FontWeight.w500,
+        return Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Colors.white, Color.lerp(Colors.white, tint, 0.28)!],
             ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _StudentsStyle.border),
+            boxShadow: [
+              BoxShadow(
+                color: _StudentsStyle.darkTeal.withValues(alpha: 0.07),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(padding, 11, padding, 9),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 26 : 30,
+                                height: 1,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.9,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Container(
+                            width: compact ? 36 : 40,
+                            height: compact ? 36 : 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: tint,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(icon, size: compact ? 20 : 23, color: accent),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    SizedBox(
+                      height: 42,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _StudentsStyle.navy,
+                            fontSize: compact ? 13 : 15,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      height: 44,
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                      alignment: Alignment.centerLeft,
+                      decoration: BoxDecoration(
+                        color: tint,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              caption,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 11 : 12,
+                                height: 1.2,
+                                color: _StudentsStyle.navy,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                height: 5,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [accent.withValues(alpha: 0.72), accent],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
 class _SearchBarCard extends StatelessWidget {
-  const _SearchBarCard({
-    required this.controller,
-    required this.onSearch,
-    this.onClear,
-  });
-
+  const _SearchBarCard({required this.controller, required this.onSearch, required this.onClear});
   final TextEditingController controller;
-  final VoidCallback onSearch;
-  final VoidCallback? onClear;
+  final VoidCallback onSearch, onClear;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+      padding: const EdgeInsets.fromLTRB(10, 5, 5, 5),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: _StudentsStyle.border),
+        boxShadow: [BoxShadow(color: _StudentsStyle.teal.withValues(alpha: .04), blurRadius: 12, offset: const Offset(0, 3))],
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: Color(0xFF94A3B8),
-          ),
-          const SizedBox(width: 10),
+          const Icon(Icons.search_rounded, color: _StudentsStyle.teal, size: 21),
+          const SizedBox(width: 8),
           Expanded(
             child: TextField(
               controller: controller,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => onSearch(),
+              style: const TextStyle(fontSize: 14, color: _StudentsStyle.navy),
               decoration: const InputDecoration(
-                hintText: 'Search name, adm, email...',
-                hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+                hintText: 'Search student, admission, email...',
+                hintStyle: TextStyle(color: Color(0xFF789A90), fontSize: 12),
                 border: InputBorder.none,
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                contentPadding: EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
-          if (onClear != null)
-            IconButton(
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) => value.text.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
               onPressed: onClear,
-              icon: const Icon(
-                Icons.close_rounded,
-                size: 18,
-                color: Color(0xFF94A3B8),
-              ),
-              visualDensity: VisualDensity.compact,
+              tooltip: 'Clear search',
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.close_rounded, color: _StudentsStyle.muted, size: 17),
             ),
+          ),
           const SizedBox(width: 4),
           FilledButton(
             onPressed: onSearch,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF1D4ED8),
+              backgroundColor: _StudentsStyle.teal,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              minimumSize: const Size(0, 38),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
-            child: const Text(
-              'Search',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
+            child: const Text('Search'),
           ),
         ],
       ),
@@ -522,63 +615,58 @@ class _SearchBarCard extends StatelessWidget {
   }
 }
 
-class _FilterPill extends StatelessWidget {
-  const _FilterPill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+class _StudentFilterBar extends StatelessWidget {
+  const _StudentFilterBar({required this.selected, required this.all, required this.active, required this.inactive, required this.onSelect});
+  final String selected;
+  final int all, active, inactive;
+  final ValueChanged<String> onSelect;
 
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      _FilterPill(label: 'All ($all)', selected: selected == 'ALL', onTap: () => onSelect('ALL')),
+      _FilterPill(label: 'Active ($active)', selected: selected == 'ACTIVE', onTap: () => onSelect('ACTIVE')),
+      _FilterPill(label: 'Inactive ($inactive)', selected: selected == 'INACTIVE', onTap: () => onSelect('INACTIVE')),
+    ],
+  );
+}
+
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({required this.label, required this.selected, required this.onTap});
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? const Color(0xFF3730A3) : Colors.white,
+  Widget build(BuildContext context) => Material(
+    color: selected ? _StudentsStyle.teal : Colors.white,
+    borderRadius: BorderRadius.circular(999),
+    child: InkWell(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color:
-              selected ? const Color(0xFF3730A3) : const Color(0xFFE2E8F0),
-            ),
-          ),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: selected ? Colors.white : const Color(0xFF475569),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: selected ? _StudentsStyle.teal : _StudentsStyle.border),
         ),
+        child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: selected ? Colors.white : _StudentsStyle.muted)),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _StudentDirectoryCard extends StatelessWidget {
-  const _StudentDirectoryCard({
-    required this.student,
-    required this.onTap,
-  });
-
+  const _StudentDirectoryCard({required this.student, required this.onTap});
   final Student student;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final displayName =
-    student.fullName.isEmpty ? student.admissionNumber : student.fullName;
-    final initials = adminInitials(displayName);
-
+    final name = student.fullName.isEmpty ? student.admissionNumber : student.fullName;
+    final initials = adminInitials(name);
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
@@ -586,210 +674,95 @@ class _StudentDirectoryCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Colors.white, Color(0xFFF5FCF8)]),
+            border: Border.all(color: _StudentsStyle.border),
+            boxShadow: [BoxShadow(color: _StudentsStyle.teal.withValues(alpha: .05), blurRadius: 15, offset: const Offset(0, 5))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Top section: Avatar + Name & Admission badge + Status pill
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 42, height: 42,
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF1D4ED8),
-                      shape: BoxShape.circle,
+                      gradient: LinearGradient(colors: [_StudentsStyle.darkTeal, _StudentsStyle.teal]),
+                      borderRadius: BorderRadius.all(Radius.circular(13)),
                     ),
-                    child: Text(
-                      initials,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                      ),
-                    ),
+                    child: Text(initials, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              displayName,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEEF2FF),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                student.admissionNumber,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF3730A3),
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: _StudentsStyle.navy, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(color: _StudentsStyle.mint, borderRadius: BorderRadius.circular(7)),
+                          child: Text(student.admissionNumber, maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _StudentsStyle.darkTeal)),
                         ),
-                        if (student.email.isNotEmpty) ...[
-                          const SizedBox(height: 5),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.mail_outline_rounded,
-                                size: 14,
-                                color: Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  student.email,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: const Color(0xFF475569),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                     decoration: BoxDecoration(
-                      color: student.isActive
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFFEE2E2),
+                      color: student.isActive ? _StudentsStyle.greenTint : _StudentsStyle.coralTint,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: student.isActive
-                                ? const Color(0xFF16A34A)
-                                : const Color(0xFFDC2626),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          student.isActive ? 'Active' : 'Inactive',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: student.isActive
-                                ? const Color(0xFF15803D)
-                                : const Color(0xFFB91C1C),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: student.isActive ? _StudentsStyle.green : _StudentsStyle.coral)),
+                      const SizedBox(width: 5),
+                      Text(student.isActive ? 'Active' : 'Inactive', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: student.isActive ? _StudentsStyle.green : _StudentsStyle.coral)),
+                    ]),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-
-              // Bottom soft strip with phone / joined date & action circles
+              if (student.email.isNotEmpty) ...[
+                const SizedBox(height: 13),
+                Row(children: [
+                  const Icon(Icons.mail_outline_rounded, size: 15, color: _StudentsStyle.muted),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(student.email, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, color: _StudentsStyle.muted))),
+                ]),
+              ],
+              const SizedBox(height: 14),
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    if (student.phone.isNotEmpty) ...[
-                      const Icon(
-                        Icons.call_outlined,
-                        size: 14,
-                        color: Color(0xFF1D4ED8),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        student.phone,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: const Color(0xFF1E293B),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    if (student.phone.isNotEmpty &&
-                        (student.joinedDate ?? '').isNotEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          '•',
-                          style: TextStyle(color: Color(0xFF94A3B8)),
-                        ),
-                      ),
-                    if ((student.joinedDate ?? '').isNotEmpty) ...[
-                      const Icon(
-                        Icons.calendar_today_outlined,
-                        size: 13,
-                        color: Color(0xFF64748B),
-                      ),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          student.joinedDate!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF475569),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                    const Spacer(),
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEEF2FF),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color: Color(0xFF3730A3),
-                      ),
-                    ),
-                  ],
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+                decoration: BoxDecoration(color: _StudentsStyle.background, borderRadius: BorderRadius.circular(12)),
+                child: Row(children: [
+                  Expanded(child: Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    if (student.phone.isNotEmpty)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.call_outlined, size: 15, color: _StudentsStyle.teal),
+                        const SizedBox(width: 5),
+                        Flexible(child: Text(student.phone, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: _StudentsStyle.navy, fontSize: 12, fontWeight: FontWeight.w700))),
+                      ]),
+                    if ((student.joinedDate ?? '').isNotEmpty)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.calendar_today_outlined, size: 14, color: _StudentsStyle.muted),
+                        const SizedBox(width: 5),
+                        Flexible(child: Text(student.joinedDate!, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: _StudentsStyle.muted, fontSize: 12))),
+                      ]),
+                  ])),
+                  const SizedBox(width: 8),
+                  Container(width: 29, height: 29,
+                      decoration: BoxDecoration(color: _StudentsStyle.mint, borderRadius: BorderRadius.circular(9)),
+                      child: const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: _StudentsStyle.darkTeal)),
+                ]),
               ),
             ],
           ),
@@ -862,7 +835,7 @@ class _CreateStudentDialogState extends State<_CreateStudentDialog> {
     canPop: !saving,
     child: AdminFormDialog(
       icon: Icons.person_add_alt_1_rounded,
-      title: 'Add student',
+      title: 'Add Student',
       subtitle: 'Create a student record for your academy.',
       onClose: saving ? null : () => Navigator.of(context).pop(),
       body: Form(
@@ -873,7 +846,7 @@ class _CreateStudentDialogState extends State<_CreateStudentDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FieldLabel(
-              label: 'Admission number',
+              label: 'Admission Number',
               required: true,
               child: TextFormField(
                 controller: admission,
@@ -882,7 +855,7 @@ class _CreateStudentDialogState extends State<_CreateStudentDialog> {
                 textInputAction: TextInputAction.next,
                 decoration: adminFieldDecoration(
                   context,
-                  hint: 'Enter admission number',
+                  hint: 'Enter Admission Number',
                   icon: Icons.badge_outlined,
                 ),
                 validator: requiredField,
@@ -891,7 +864,7 @@ class _CreateStudentDialogState extends State<_CreateStudentDialog> {
             const SizedBox(height: 16),
             FormRow(
               left: FieldLabel(
-                label: 'First name',
+                label: 'First Name',
                 required: true,
                 child: TextFormField(
                   controller: first,
@@ -901,14 +874,14 @@ class _CreateStudentDialogState extends State<_CreateStudentDialog> {
                   textInputAction: TextInputAction.next,
                   decoration: adminFieldDecoration(
                     context,
-                    hint: 'First name',
+                    hint: 'First Name',
                     icon: Icons.person_outline_rounded,
                   ),
                   validator: requiredField,
                 ),
               ),
               right: FieldLabel(
-                label: 'Last name',
+                label: 'Last Name',
                 child: TextFormField(
                   controller: last,
                   enabled: !saving,
@@ -977,7 +950,7 @@ class _CreateStudentDialogState extends State<_CreateStudentDialog> {
           child: const Text('Cancel'),
         ),
         GradientButton(
-          label: 'Save student',
+          label: 'Save Student',
           icon: Icons.check_rounded,
           loading: saving,
           onPressed: saving ? null : save,

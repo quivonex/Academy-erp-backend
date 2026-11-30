@@ -102,7 +102,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.only(bottom: 24),
+    padding: const EdgeInsets.only(bottom: 14),
     children: [
       Align(
         alignment: Alignment.centerLeft,
@@ -147,24 +147,33 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              AdminCard(
-                child: Column(
-                  children: [
-                    _InfoRow(label: 'Course', value: subject.courseName),
-                    _InfoRow(label: 'Subject name', value: subject.name),
-                    _InfoRow(label: 'Subject code', value: subject.code.isEmpty ? '—' : subject.code),
-                    _InfoRow(
-                      label: 'Teacher',
-                      value: (subject.teacherName ?? '').trim().isEmpty
-                          ? 'Not assigned'
-                          : subject.teacherName!,
-                    ),
-                    _InfoRow(label: 'Description', value: subject.description.isEmpty ? '—' : subject.description),
-                  ],
-                ),
+              const SizedBox(height: 10),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  const gap = 10.0;
+                  const columnsMobile = 2;
+                  final columns = constraints.maxWidth >= 1050 ? 4 : columnsMobile;
+                  final tileWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      SizedBox(width: tileWidth, child: _InfoRow(label: 'Course', value: subject.courseName)),
+                      SizedBox(width: tileWidth, child: _InfoRow(label: 'Subject name', value: subject.name)),
+                      SizedBox(width: tileWidth, child: _InfoRow(label: 'Subject code', value: subject.code.isEmpty ? '—' : subject.code)),
+                      SizedBox(width: tileWidth, child: _InfoRow(
+                        label: 'Teacher',
+                        value: (subject.teacherName ?? '').trim().isEmpty
+                            ? 'Not assigned'
+                            : subject.teacherName!,
+                      )),
+                      SizedBox(width: tileWidth, child: _InfoRow(label: 'Description', value: subject.description.isEmpty ? '—' : subject.description)),
+
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 14),
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -183,7 +192,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           );
         },
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 9),
       FutureBuilder<ChapterPage>(
         future: chaptersFuture,
         builder: (context, snapshot) {
@@ -203,22 +212,32 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   title: 'No chapters on this page',
                   message: 'Add a chapter or select another page.',
                 ),
-              for (final chapter in data.results)
-                AdminListRow(
-                  title: chapter.title,
-                  initials: chapter.sequence.toString(),
-                  subtitle: chapter.description.isEmpty ? 'No description' : chapter.description,
-                  trailing: [ActiveBadge(active: chapter.isActive)],
-                  onTap: busy
-                      ? null
-                      : () async {
-                    final requestRevision = revision;
-                    await context.push('/subjects/${widget.subjectUuid}/chapters/${chapter.uuid}');
-                    if (mounted && requestRevision == revision) {
-                      setState(reloadChapters);
-                    }
-                  },
-                ),
+              LayoutBuilder(builder: (context, constraints) {
+                const gap = 10.0;
+                final columns = constraints.maxWidth >= 1050 ? 4 : 2;
+                final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                return Wrap(spacing: gap, runSpacing: gap, children: [
+                  for (final chapter in data.results)
+                    SizedBox(width: width, child: AdminCard(
+                      onTap: busy ? null : () async { final requestRevision = revision; await context.push('/subjects/${widget.subjectUuid}/chapters/${chapter.uuid}'); if (mounted && requestRevision == revision) setState(reloadChapters); },
+                      padding: const EdgeInsets.all(11),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          CircleAvatar(radius: 15, backgroundColor: const Color(0xFFDDF8EB),
+                              child: Text(chapter.sequence.toString(), style: const TextStyle(color: Color(0xFF007D69), fontSize: 11))),
+                          const SizedBox(width: 7),
+                          Expanded(child: Text(chapter.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF173D36)))),
+                        ]),
+                        const SizedBox(height: 7),
+                        Text(chapter.description.isEmpty ? 'No description' : chapter.description, maxLines: 2, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Color(0xFF58786F), fontSize: 11)),
+                        const SizedBox(height: 8),
+                        ActiveBadge(active: chapter.isActive),
+                      ]),
+                    )),
+                ]);
+              }),
               AdminPager(
                 page: page,
                 pageSize: 20,
@@ -357,7 +376,7 @@ class _SubjectEditDialogState extends ConsumerState<_SubjectEditDialog> {
                 validator: (value) => (value ?? '').trim().isEmpty ? 'Subject name is required.' : null,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 9),
             FieldLabel(
               label: 'Subject code',
               child: TextFormField(
@@ -367,18 +386,18 @@ class _SubjectEditDialogState extends ConsumerState<_SubjectEditDialog> {
                 decoration: adminFieldDecoration(context, hint: 'Optional code'),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 9),
             FieldLabel(
               label: 'Description',
               child: TextFormField(
                 controller: description,
                 enabled: !saving,
-                minLines: 3,
+                minLines: 2,
                 maxLines: 6,
                 decoration: adminFieldDecoration(context, hint: 'Optional description'),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Text(
               updateTeacher
                   ? selectedTeacherUuid == null ? 'Teacher assignment will be removed.' : 'Teacher assignment will be changed.'
@@ -513,18 +532,18 @@ class _ChapterDialogState extends ConsumerState<_ChapterDialog> {
                 validator: (value) => (value ?? '').trim().isEmpty ? 'Chapter title is required.' : null,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 9),
             FieldLabel(
               label: 'Description',
               child: TextFormField(
                 controller: description,
                 enabled: !saving,
-                minLines: 3,
+                minLines: 2,
                 maxLines: 6,
                 decoration: adminFieldDecoration(context, hint: 'Optional description'),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 9),
             FieldLabel(
               label: 'Sequence',
               required: true,
@@ -544,7 +563,7 @@ class _ChapterDialogState extends ConsumerState<_ChapterDialog> {
               ),
             ),
             if (error != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 9),
               Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
           ],
@@ -560,27 +579,33 @@ class _ChapterDialogState extends ConsumerState<_ChapterDialog> {
 
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.label, required this.value});
-
   final String label;
   final String value;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final heading = Text(label, style: const TextStyle(fontWeight: FontWeight.w600));
-        if (constraints.maxWidth < 480) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [heading, const SizedBox(height: 4), SelectableText(value)],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [SizedBox(width: 150, child: heading), Expanded(child: SelectableText(value))],
-        );
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 94),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: const Color(0xFFCFEADF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFF58786F), fontSize: 11,
+                  fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          SelectableText(value.trim().isEmpty ? '—' : value,
+              style: const TextStyle(color: Color(0xFF173D36), fontSize: 13,
+                  height: 1.3, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
 }

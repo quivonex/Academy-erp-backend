@@ -43,6 +43,8 @@ class _MaterialDetailScreenState
   late Future<Map<String, dynamic>> _material;
   late Future<Map<String, dynamic>> _progress;
 
+  bool _saving = false;
+
   @override
   void initState() {
     super.initState();
@@ -75,6 +77,47 @@ class _MaterialDetailScreenState
           .read(studentPortalRepositoryProvider)
           .materialProgress(widget.materialUuid);
     });
+  }
+
+  Future<void> _markCompleted() async {
+    setState(() => _saving = true);
+
+    try {
+      final api = ref.read(
+        studentPortalRepositoryProvider,
+      );
+
+      await api.saveMaterialProgress(
+        materialUuid: widget.materialUuid,
+        markCompleted: true,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _progress = api.materialProgress(
+          widget.materialUuid,
+        );
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Progress saved'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
   }
 
   Future<void> _copyLink(String url) async {
@@ -260,7 +303,7 @@ class _MaterialDetailScreenState
                       ? rawDuration.toInt()
                       : int.tryParse(rawDuration?.toString() ?? '') ?? 0;
 
-                  final isVideoMaterial =
+                  final requiresWatchedTime =
                       materialType == 'VIDEO' && durationSeconds > 0;
 
                   final percentage =
@@ -298,9 +341,9 @@ class _MaterialDetailScreenState
                                   Text(
                                     completed
                                         ? 'Completed'
-                                        : isVideoMaterial
+                                        : requiresWatchedTime
                                             ? 'Updates as you watch'
-                                            : 'Open the material to study',
+                                            : 'Mark it done when finished',
                                     style: textTheme.bodySmall,
                                   ),
                                 ],
@@ -330,8 +373,8 @@ class _MaterialDetailScreenState
                                 completed ? colors.success : colors.primary,
                           ),
                         ),
-                        if (isVideoMaterial && !completed) ...[
-                          const SizedBox(height: 14),
+                        const SizedBox(height: 14),
+                        if (requiresWatchedTime && !completed)
                           Row(
                             children: [
                               Icon(
@@ -342,27 +385,44 @@ class _MaterialDetailScreenState
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Watch the video to track your progress. '
-                                  'Completion is recorded automatically.',
+                                  'Play the video above to update your '
+                                  'progress.',
                                   style: textTheme.bodySmall,
                                 ),
                               ),
                             ],
-                          ),
-                        ],
-                        if (completed) ...[
-                          const SizedBox(height: 14),
+                          )
+                        else
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: colors.successBg,
-                              foregroundColor: colors.success,
-                              side: BorderSide(color: colors.successBg),
+                              backgroundColor: completed
+                                  ? colors.successBg
+                                  : colors.primaryTonal,
+                              foregroundColor: completed
+                                  ? colors.success
+                                  : colors.primaryDeep,
+                              side: BorderSide(
+                                color: completed
+                                    ? colors.successBg
+                                    : colors.primaryTonalBorder,
+                              ),
                             ),
-                            onPressed: null,
-                            icon: const Icon(Icons.check_circle),
-                            label: const Text('Completed'),
+                            onPressed: completed || _saving || !hasContent
+                                ? null
+                                : _markCompleted,
+                            icon: Icon(
+                              completed
+                                  ? Icons.check_circle
+                                  : Icons.task_alt,
+                            ),
+                            label: Text(
+                              completed
+                                  ? 'Completed'
+                                  : _saving
+                                      ? 'Saving...'
+                                      : 'Mark as completed',
+                            ),
                           ),
-                        ],
                       ],
                     ),
                   );

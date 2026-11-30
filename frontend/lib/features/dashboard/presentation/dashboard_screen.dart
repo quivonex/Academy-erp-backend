@@ -9,6 +9,59 @@ import '../../../core/utils/brand_utils.dart';
 import '../../../core/widgets/admin_ui.dart';
 import '../data/dashboard_repository.dart';
 
+// Rolex Academy Teal + Aqua + Mint palette. Scoped to this screen only.
+class _DashboardPalette {
+  static const navy = Color(0xFF173D36);
+  static const teal = Color(0xFF009E87);
+  static const background = Color(0xFFF0FAF5);
+  static const white = Color(0xFFFFFFFF);
+  static const aqua = Color(0xFF25C4A4);
+  static const darkTeal = Color(0xFF007D69);
+  static const lightMint = Color(0xFFDDF8EB);
+
+  static ThemeData apply(BuildContext context) {
+    final base = Theme.of(context);
+    final c = context.colors;
+    return base.copyWith(
+      scaffoldBackgroundColor: background,
+      textTheme: base.textTheme.copyWith(
+        headlineSmall: base.textTheme.headlineSmall?.copyWith(fontSize: 22, fontWeight: FontWeight.w800, color: navy),
+        titleLarge: base.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: navy),
+        titleMedium: base.textTheme.titleMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: navy),
+        titleSmall: base.textTheme.titleSmall?.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: navy),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 14, height: 1.35, color: navy),
+        bodySmall: base.textTheme.bodySmall?.copyWith(fontSize: 12, height: 1.35, color: const Color(0xFF58786F)),
+        labelMedium: base.textTheme.labelMedium?.copyWith(fontSize: 13, color: navy),
+      ),
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: teal,
+        primary: teal,
+        secondary: aqua,
+        surface: white,
+      ),
+      extensions: <ThemeExtension<dynamic>>[
+        c.copyWith(
+          canvas: background,
+          surface: white,
+          borderSubtle: const Color(0xFFCBEBDD),
+          textPrimary: navy,
+          textMuted: const Color(0xFF58786F),
+          textSubtle: const Color(0xFF78988C),
+          primary: teal,
+          primaryHover: const Color(0xFF008874),
+          primaryDeep: darkTeal,
+          primaryTonal: lightMint,
+          primaryTonalBorder: const Color(0xFFB6E8D7),
+          secondary: aqua,
+          accentPurple: teal,
+          info: teal,
+          infoBg: const Color(0xFFE6F9EE),
+        ),
+      ],
+    );
+  }
+}
+
 final superAdminDashboardSummaryProvider =
 FutureProvider.autoDispose<SuperAdminDashboardSummary>((ref) {
   return ref.watch(dashboardRepositoryProvider).superAdminSummary();
@@ -26,7 +79,10 @@ class DashboardScreen extends ConsumerWidget {
     }
 
     if (session.role == UserRole.superAdmin) {
-      return const _SuperAdminDashboard();
+      return Theme(
+        data: _DashboardPalette.apply(context),
+        child: const _SuperAdminDashboard(),
+      );
     }
 
     if ((session.role != UserRole.academyAdmin &&
@@ -39,9 +95,12 @@ class DashboardScreen extends ConsumerWidget {
       );
     }
 
-    return _AcademyDashboard(
-      key: ValueKey('${session.userUuid}_${session.firmUuid}'),
-      academyName: cleanFirmName(session.firmName),
+    return Theme(
+      data: _DashboardPalette.apply(context),
+      child: _AcademyDashboard(
+        key: ValueKey('${session.userUuid}_${session.firmUuid}'),
+        academyName: cleanFirmName(session.firmName),
+      ),
     );
   }
 }
@@ -79,7 +138,7 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
     try {
       await _summaryFuture;
     } catch (_) {
-      // Error is shown inside FutureBuilder.
+// Error is shown inside FutureBuilder.
     } finally {
       if (mounted) {
         setState(() => _refreshing = false);
@@ -153,76 +212,83 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
                 onRefresh: _refresh,
                 refreshing: _refreshing,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
-              // Quick Actions horizontal row matching reference screenshot[cite: 3]
-              const _SectionHeaderRow(
-                title: 'Quick Actions',
-                trailing: 'Shortcuts',
-                trailingColor: Color(0xFF64748B),
-              ),
-              const SizedBox(height: 10),
-              // Keep all quick actions inside the phone width instead of
-              // using a horizontally clipped action row.
+// Quick Actions redesigned to match the selected Rolex Academy reference.
+              const _QuickActionsHeader(),
+              const SizedBox(height: 8),
               _ResponsiveGrid(
                 phoneColumns: 2,
-                tabletColumns: 3,
+                tabletColumns: 2,
                 desktopColumns: 3,
                 gap: 10,
                 children: [
                   _QuickActionChip(
                     label: 'Add Student',
+                    subtitle: 'Enroll a new student',
                     icon: Icons.person_add_alt_1_outlined,
-                    iconColor: const Color(0xFF4F46E5),
-                    iconBg: const Color(0xFFEEF2FF),
+                    iconColor: const Color(0xFF009E87),
+                    iconBg: const Color(0xFFDDF8EB),
+                    waveColor: const Color(0xFF25C4A4),
                     onTap: () => _open('/students'),
                   ),
                   _QuickActionChip(
                     label: 'Register Faculty',
+                    subtitle: 'Add faculty member',
                     icon: Icons.badge_outlined,
-                    iconColor: const Color(0xFF4F46E5),
-                    iconBg: const Color(0xFFEEF2FF),
+                    iconColor: const Color(0xFF5360B9),
+                    iconBg: const Color(0xFFEEEEFF),
+                    waveColor: const Color(0xFF25C4A4),
                     onTap: () => _open('/teachers'),
                   ),
                   _QuickActionChip(
                     label: 'Collect Fee',
-                    icon: Icons.account_balance_wallet_outlined,
-                    iconColor: const Color(0xFF059669),
-                    iconBg: const Color(0xFFECFDF5),
+                    subtitle: 'Receive & manage fees',
+                    icon: Icons.currency_rupee_rounded,
+                    iconColor: const Color(0xFFD98914),
+                    iconBg: const Color(0xFFFFF0D9),
+                    waveColor: const Color(0xFFFFB547),
                     onTap: () => _open('/fees'),
                   ),
                   _QuickActionChip(
                     label: 'Create Course',
-                    icon: Icons.add_circle_outline_rounded,
-                    iconColor: const Color(0xFF0284C7),
-                    iconBg: const Color(0xFFF0F9FF),
+                    subtitle: 'Add new course',
+                    icon: Icons.menu_book_outlined,
+                    iconColor: const Color(0xFF009E87),
+                    iconBg: const Color(0xFFDDF8EB),
+                    waveColor: const Color(0xFF3ACE9F),
                     onTap: () => _open('/courses'),
                   ),
                   _QuickActionChip(
                     label: 'Schedule Class',
-                    icon: Icons.add_to_queue_outlined,
-                    iconColor: const Color(0xFF7C3AED),
-                    iconBg: const Color(0xFFF5F3FF),
+                    subtitle: 'Plan your classes',
+                    icon: Icons.calendar_month_outlined,
+                    iconColor: const Color(0xFF7058B2),
+                    iconBg: const Color(0xFFF0EAFE),
+                    waveColor: const Color(0xFFAD9AF1),
                     onTap: () => _open('/live-classes'),
                   ),
                   _QuickActionChip(
                     label: 'Upload Material',
+                    subtitle: 'Share study material',
                     icon: Icons.upload_file_outlined,
-                    iconColor: const Color(0xFF4F46E5),
-                    iconBg: const Color(0xFFEEF2FF),
+                    iconColor: const Color(0xFF1474B7),
+                    iconBg: const Color(0xFFDFEFFD),
+                    waveColor: const Color(0xFF2D9FDE),
                     onTap: () => _open('/materials'),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 26),
 
-              // Academy overview 2x2 / responsive grid[cite: 3]
-              const _SectionHeaderRow(
-                title: 'Academy overview',
-                trailing: 'Active Session',
-                trailingColor: Color(0xFF3730A3),
-                trailingBold: true,
+// Academy overview 2x2 / responsive grid
+              const _PremiumSectionHeading(
+                title: 'Academy Overview',
+                subtitle: 'Your academy at a glance',
+                icon: Icons.grid_view_rounded,
+                accent: Color(0xFF009E87),
+                iconBackground: Color(0xFFDDF8EB),
               ),
               const SizedBox(height: 12),
               _ResponsiveGrid(
@@ -236,7 +302,7 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
                     value: students.text,
                     caption: students.caption ?? 'Registered students',
                     icon: Icons.school_outlined,
-                    color: const Color(0xFF4F46E5),
+                    color: colors.primary,
                     onTap: () => _open('/students'),
                   ),
                   _MetricCard(
@@ -244,7 +310,7 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
                     value: teachers.text,
                     caption: teachers.caption ?? 'Active teaching staff',
                     icon: Icons.badge_outlined,
-                    color: const Color(0xFF4F46E5),
+                    color: colors.secondary,
                     onTap: () => _open('/teachers'),
                   ),
                   _MetricCard(
@@ -252,7 +318,7 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
                     value: courses.text,
                     caption: courses.caption ?? 'Active courses',
                     icon: Icons.menu_book_outlined,
-                    color: const Color(0xFF2563EB),
+                    color: colors.info,
                     onTap: () => _open('/courses'),
                   ),
                   _MetricCard(
@@ -260,55 +326,56 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
                     value: enrollments.text,
                     caption: 'Course allocations',
                     icon: Icons.how_to_reg_outlined,
-                    color: const Color(0xFF10B981),
+                    color: colors.success,
                     onTap: () => _open('/enrollments'),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
 
-              // Needs attention stacked list cards[cite: 3]
-              const _SectionHeaderRow(
-                title: 'Needs attention',
-                trailing: '3 Pending',
-                trailingColor: Color(0xFFDC2626),
-                trailingBold: true,
-                showDot: true,
+// Needs attention stacked list cards
+              const _PremiumSectionHeading(
+                title: 'Needs Attention',
+                subtitle: 'Important updates & pending tasks',
+                icon: Icons.warning_amber_rounded,
+                accent: Color(0xFFD97706),
+                iconBackground: Color(0xFFFFF0D9),
+                trailing: 'Review',
               ),
               const SizedBox(height: 12),
               Column(
                 children: [
                   _AttentionCard(
-                    title: 'Pending grading',
+                    title: 'Pending Grading',
                     value: pendingGrading.text,
                     message: 'Student submissions need review.',
                     icon: Icons.warning_amber_rounded,
-                    background: Colors.white,
-                    foreground: const Color(0xFFEA580C),
-                    iconBg: const Color(0xFFFFF7ED),
+                    background: colors.surface,
+                    foreground: colors.warning,
+                    iconBg: colors.warningBg,
                     onTap: () => _open('/assignments'),
                   ),
                   const SizedBox(height: 10),
                   _AttentionCard(
-                    title: 'Pending fee balance',
+                    title: 'Pending Fee Balance',
                     value: pendingBalance.text,
                     message: 'Fees still awaiting collection.',
                     icon: Icons.account_balance_wallet_outlined,
-                    background: Colors.white,
-                    foreground: const Color(0xFFDC2626),
-                    iconBg: const Color(0xFFFEF2F2),
+                    background: colors.surface,
+                    foreground: colors.danger,
+                    iconBg: colors.dangerBg,
                     onTap: () => _open('/fees'),
                   ),
                   const SizedBox(height: 10),
                   _AttentionCard(
-                    title: 'Upcoming classes',
+                    title: 'Upcoming Classes',
                     value: upcomingClasses.text,
                     message: '${liveNow.text} currently live class(es).',
                     icon: Icons.videocam_outlined,
-                    background: Colors.white,
-                    foreground: const Color(0xFF2563EB),
-                    iconBg: const Color(0xFFEFF6FF),
+                    background: colors.surface,
+                    foreground: colors.info,
+                    iconBg: colors.infoBg,
                     onTap: () => _open('/live-classes'),
                   ),
                 ],
@@ -316,14 +383,17 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
 
               const SizedBox(height: 24),
 
-              // Financial overview[cite: 2]
-              _SectionTitle(
-                title: 'Financial overview',
-                subtitle: 'Fee collection snapshot',
+// Financial overview
+              const _PremiumSectionHeading(
+                title: 'Financial Overview',
+                subtitle: 'Track payments & fee collection',
+                icon: Icons.account_balance_wallet_outlined,
+                accent: Color(0xFF237FCC),
+                iconBackground: Color(0xFFE2F2FF),
               ),
               const SizedBox(height: 12),
               AdminCard(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(20),
                 child: _ResponsiveGrid(
                   phoneColumns: 1,
                   tabletColumns: 3,
@@ -337,13 +407,13 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
                       color: colors.success,
                     ),
                     _FinanceValue(
-                      label: 'Total paid',
+                      label: 'Total Paid',
                       value: totalPaid.text,
                       icon: Icons.payments_outlined,
                       color: colors.primary,
                     ),
                     _FinanceValue(
-                      label: 'Pending balance',
+                      label: 'Pending Balance',
                       value: pendingBalance.text,
                       icon: Icons.warning_amber_rounded,
                       color: colors.warning,
@@ -354,7 +424,7 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
 
               const SizedBox(height: 24),
 
-              // Recent activity card matching screenshot[cite: 3]
+// Recent activity card matching screenshot
               _RecentActivitySection(
                 academyName: widget.academyName,
                 onViewAll: () => _open('/notifications'),
@@ -362,7 +432,7 @@ class _AcademyDashboardState extends ConsumerState<_AcademyDashboard> {
 
               const SizedBox(height: 16),
 
-              // Weekly Attendance Trend chart card matching screenshot[cite: 3]
+// Weekly Attendance Trend chart card matching screenshot
               const _WeeklyAttendanceCard(),
             ],
           );
@@ -395,7 +465,7 @@ class _SuperAdminDashboard extends ConsumerWidget {
       },
       child: summaryState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => ListView(
+        error: (error, stackTrace) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             const SizedBox(height: 100),
@@ -412,15 +482,15 @@ class _SuperAdminDashboard extends ConsumerWidget {
           maxWidth: 1400,
           children: [
             _HeroSection(
-              academyName: 'Platform administration',
-              students: '${summary.totalFirms} academies',
+              academyName: 'Platform Administration',
+              students: '${summary.totalFirms} Academies',
               onRefresh: refresh,
               refreshing: summaryState.isLoading,
               superAdmin: true,
             ),
             const SizedBox(height: 24),
             _OverviewLabel(
-              title: 'System overview',
+              title: 'System Overview',
               onRefresh: refresh,
             ),
             const SizedBox(height: 12),
@@ -432,7 +502,7 @@ class _SuperAdminDashboard extends ConsumerWidget {
                 _MetricCard(
                   label: 'Academies',
                   value: summary.totalFirms.toString(),
-                  caption: '${summary.activeFirms} currently active',
+                  caption: '${summary.activeFirms} Currently Active',
                   icon: Icons.apartment_outlined,
                   color: colors.primary,
                   onTap: () => context.go('/firms'),
@@ -440,32 +510,32 @@ class _SuperAdminDashboard extends ConsumerWidget {
                 _MetricCard(
                   label: 'Students',
                   value: summary.totalStudents.toString(),
-                  caption: '${summary.activeStudents} active students',
+                  caption: '${summary.activeStudents} Active Students',
                   icon: Icons.school_outlined,
-                  color: const Color(0xFF0D9488),
+                  color: colors.secondary,
                   onTap: () => context.go('/firms'),
                 ),
                 _MetricCard(
                   label: 'Courses',
                   value: summary.totalCourses.toString(),
-                  caption: '${summary.activeCourses} active courses',
+                  caption: '${summary.activeCourses} Active Courses',
                   icon: Icons.menu_book_outlined,
-                  color: const Color(0xFF7C3AED),
+                  color: colors.primary,
                   onTap: () => context.go('/firms'),
                 ),
                 _MetricCard(
                   label: 'Enrollments',
                   value: summary.totalEnrollments.toString(),
-                  caption: '${summary.activeEnrollments} active enrollments',
+                  caption: '${summary.activeEnrollments} Active Enrollments',
                   icon: Icons.how_to_reg_outlined,
-                  color: const Color(0xFF0284C7),
+                  color: colors.info,
                   onTap: () => context.go('/firms'),
                 ),
               ],
             ),
             const SizedBox(height: 28),
             const _SectionTitle(
-              title: 'Platform actions',
+              title: 'Platform Actions',
               subtitle: 'Tenant and administrator controls',
             ),
             const SizedBox(height: 12),
@@ -476,13 +546,13 @@ class _SuperAdminDashboard extends ConsumerWidget {
               gap: 12,
               children: [
                 _PlatformActionTile(
-                  title: 'Manage academies',
+                  title: 'Manage Academies',
                   subtitle: 'View, configure & monitor active tenant firms',
                   icon: Icons.business_outlined,
                   onTap: () => context.go('/firms'),
                 ),
                 _PlatformActionTile(
-                  title: 'Manage firm admins',
+                  title: 'Manage Firm Admins',
                   subtitle: 'Assign roles, credentials & permissions',
                   icon: Icons.manage_accounts_outlined,
                   onTap: () => context.go('/firm-admins'),
@@ -499,14 +569,129 @@ class _SuperAdminDashboard extends ConsumerWidget {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// HERO & SECTION COMPONENTS (Matching Screen Design)[cite: 3]
+// HERO & SECTION COMPONENTS (Matching Screen Design)
 // ═══════════════════════════════════════════════════════════════════════════════
+
+// Section titles sit directly on the mint dashboard background, without cards.
+class _CleanSectionHeading extends StatelessWidget {
+  const _CleanSectionHeading({required this.title, required this.subtitle,
+    this.trailing, this.onTrailingTap});
+
+  final String title, subtitle;
+  final String? trailing;
+  final VoidCallback? onTrailingTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min, children: [
+            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 18, height: 1.2,
+                    color: Color(0xFF173D36), fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, height: 1.3,
+                    color: Color(0xFF58786F))),
+          ])),
+      if (trailing != null) ...[
+        const SizedBox(width: 8),
+        onTrailingTap != null
+            ? TextButton(onPressed: onTrailingTap,
+            child: Text(trailing!, style: const TextStyle(fontSize: 13,
+                color: Color(0xFF009E87), fontWeight: FontWeight.w700)))
+            : Text(trailing!, style: const TextStyle(fontSize: 12,
+            color: Color(0xFFB87922), fontWeight: FontWeight.w700)),
+      ],
+    ]);
+  }
+}
+
+class _PremiumSectionHeading extends StatelessWidget {
+  const _PremiumSectionHeading({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.accent,
+    required this.iconBackground,
+    this.trailing,
+    this.onTrailingTap,
+  });
+
+  final String title, subtitle;
+  final IconData icon;
+  final Color accent, iconBackground;
+  final String? trailing;
+  final VoidCallback? onTrailingTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final compact = MediaQuery.sizeOf(context).width < 390;
+
+    final action = trailing == null ? null : Material(
+      color: accent.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(30),
+      child: InkWell(
+        onTap: onTrailingTap,
+        borderRadius: BorderRadius.circular(30),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(trailing!, style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w700)),
+            if (onTrailingTap != null) ...[
+              const SizedBox(width: 3),
+              Icon(Icons.chevron_right_rounded, size: 16, color: accent),
+            ],
+          ]),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Container(
+            width: compact ? 43 : 50,
+            height: compact ? 43 : 50,
+            decoration: BoxDecoration(
+              color: iconBackground,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: accent, size: compact ? 23 : 26),
+          ),
+          const SizedBox(width: 9),
+          Container(height: 35, width: 2.5,
+              decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(8))),
+          const SizedBox(width: 9),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: textTheme.titleMedium?.copyWith(color: const Color(0xFF173D36),
+                    fontWeight: FontWeight.w800, fontSize: compact ? 16 : 18, height: 1.15)),
+            const SizedBox(height: 4),
+            Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(color: const Color(0xFF58786F),
+                    fontSize: 12, height: 1.3)),
+          ])),
+          if (action != null) ...[const SizedBox(width: 6), action],
+        ]),
+        const SizedBox(height: 12),
+        Container(height: 3, width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              gradient: LinearGradient(colors: [accent, accent.withValues(alpha: 0.24), accent.withValues(alpha: 0.0)]),
+            )),
+      ]),
+    );
+  }
+}
 
 class _SectionHeaderRow extends StatelessWidget {
   const _SectionHeaderRow({
     required this.title,
     this.trailing,
-    this.trailingColor = const Color(0xFF64748B),
+    this.trailingColor,
     this.trailingBold = false,
     this.showDot = false,
     this.onTrailingTap,
@@ -514,15 +699,16 @@ class _SectionHeaderRow extends StatelessWidget {
 
   final String title;
   final String? trailing;
-  final Color trailingColor;
+  final Color? trailingColor;
   final bool trailingBold;
   final bool showDot;
   final VoidCallback? onTrailingTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final colors = context.colors;
+    final effectiveTrailingColor = trailingColor ?? colors.textMuted;
+    final textTheme = Theme.of(context).textTheme;
 
     Widget trailingWidget = const SizedBox.shrink();
     if (trailing != null) {
@@ -534,7 +720,7 @@ class _SectionHeaderRow extends StatelessWidget {
               width: 7,
               height: 7,
               decoration: BoxDecoration(
-                color: trailingColor,
+                color: effectiveTrailingColor,
                 shape: BoxShape.circle,
               ),
             ),
@@ -543,7 +729,7 @@ class _SectionHeaderRow extends StatelessWidget {
           Text(
             trailing!,
             style: textTheme.labelMedium?.copyWith(
-              color: trailingColor,
+              color: effectiveTrailingColor,
               fontWeight: trailingBold ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
@@ -570,7 +756,7 @@ class _SectionHeaderRow extends StatelessWidget {
             style: textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
               color: colors.textPrimary,
-              fontSize: 17,
+              fontSize: 20,
               letterSpacing: -0.3,
             ),
           ),
@@ -581,8 +767,12 @@ class _SectionHeaderRow extends StatelessWidget {
   }
 }
 
+
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, this.subtitle});
+  const _SectionTitle({
+    required this.title,
+    this.subtitle,
+  });
 
   final String title;
   final String? subtitle;
@@ -601,8 +791,9 @@ class _SectionTitle extends StatelessWidget {
           style: textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
             color: colors.textPrimary,
-            fontSize: 17,
+            fontSize: 20,
             letterSpacing: -0.3,
+            height: 1.3,
           ),
         ),
         if (subtitle != null) ...[
@@ -624,6 +815,9 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+
+
+
 class _HeroSection extends StatelessWidget {
   const _HeroSection({
     required this.academyName,
@@ -639,167 +833,231 @@ class _HeroSection extends StatelessWidget {
   final bool refreshing;
   final bool superAdmin;
 
+  static const Color navy = Color(0xFF173D36);
+  static const Color teal = Color(0xFF009E87);
+
   @override
   Widget build(BuildContext context) {
+    final isPhone = MediaQuery.sizeOf(context).width < 600;
     final textTheme = Theme.of(context).textTheme;
-    final phone = _isPhoneWidth(MediaQuery.sizeOf(context).width);
-
-    final spinner = const SizedBox(
-      width: 15,
-      height: 15,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: Colors.white,
-      ),
-    );
 
     return Container(
+      width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF3730A3),
-            Color(0xFF4F46E5),
-            Color(0xFF2563EB),
+            Color(0xFF007D69),
+            Color(0xFF009E87),
+            Color(0xFF25C4A4),
           ],
+          stops: [0.0, 0.55, 1.0],
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
           BoxShadow(
-            color: Color(0x2E4F46E5),
-            blurRadius: 20,
-            offset: Offset(0, 8),
+            color: teal.withValues(alpha: 0.18),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: Stack(
         children: [
           Positioned(
-            right: -40,
-            bottom: -50,
+            top: -80,
+            right: -65,
+            child: Container(
+              width: 210,
+              height: 210,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -25,
+            bottom: -85,
             child: Container(
               width: 170,
               height: 170,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.10),
+                  width: 25,
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -12,
+            bottom: 10,
+            child: IgnorePointer(
+              child: Icon(
+                Icons.school_rounded,
+                size: isPhone ? 115 : 170,
+                color: Colors.white.withValues(alpha: 0.11),
               ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(phone ? 18 : 26),
+            padding: EdgeInsets.all(isPhone ? 18 : 26),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        superAdmin
-                            ? '👋  Welcome back'
-                            : '👋  Good to see you',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    InkWell(
-                      onTap: refreshing ? null : onRefresh,
-                      borderRadius: BorderRadius.circular(999),
+                    Flexible(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
+                          horizontal: 11,
+                          vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(999),
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(30),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.24),
+                            color: Colors.white.withValues(alpha: 0.14),
                           ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (refreshing)
-                              spinner
-                            else
-                              const Icon(
-                                Icons.refresh_rounded,
-                                size: 15,
-                                color: Colors.white,
-                              ),
-                            const SizedBox(width: 6),
-                            Text(
-                              refreshing ? 'Refreshing...' : 'Refresh',
-                              style: textTheme.labelMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
+                            const Icon(
+                              Icons.waving_hand_rounded,
+                              color: Color(0xFFFFD166),
+                              size: 16,
+                            ),
+                            const SizedBox(width: 7),
+                            Flexible(
+                              child: Text(
+                                'Welcome Back',
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.labelMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  academyName,
-                  style: jakarta(
-                    (phone
-                        ? textTheme.headlineSmall
-                        : textTheme.headlineMedium)
-                        ?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  superAdmin
-                      ? 'Manage your Academy ERP platform, institutes, '
-                      'courses, and system admins from one place.'
-                      : '$students students are currently active in your academy.',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    height: 1.4,
-                  ),
-                ),
-                if (superAdmin) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      students,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: 8),
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(30),
+                      child: InkWell(
+                        onTap: refreshing ? null : onRefresh,
+                        borderRadius: BorderRadius.circular(30),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (refreshing)
+                                const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              else
+                                const Icon(
+                                  Icons.refresh_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              const SizedBox(width: 6),
+                              Text(
+                                refreshing ? 'Refreshing' : 'Refresh',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 26),
+                Text(
+                  academyName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: isPhone ? 24 : 30,
+                    letterSpacing: -0.5,
+                    height: 1.2,
                   ),
-                ],
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  superAdmin
+                      ? 'Manage academies, students, courses and administrators from one place.'
+                      : '$students students are currently active in your academy.',
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.86),
+                    height: 1.5,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFB8FFDB),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          superAdmin
+                              ? '$students registered'
+                              : 'Academy Dashboard',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -809,155 +1067,292 @@ class _HeroSection extends StatelessWidget {
   }
 }
 
+
+
+// Quick Actions header with the bundled education illustration.
+class _QuickActionsHeader extends StatelessWidget {
+  const _QuickActionsHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxWidth < 400;
+      return Container(
+        height: compact ? 144 : 185,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFFF0FAF5), Color(0xFFE4F9EF), Color(0xFFC4F2DC)],
+          ),
+        ),
+        child: Stack(children: [
+          Positioned(top: -80, right: -44,
+              child: Container(width: compact ? 170 : 280, height: compact ? 130 : 220,
+                  decoration: BoxDecoration(color: const Color(0xFF25C4A4).withValues(alpha: .14),
+                      borderRadius: BorderRadius.circular(120)))),
+          Positioned(top: 12, left: 13, child: Wrap(spacing: 6, runSpacing: 6,
+              children: List.generate(12, (_) => Container(width: 4, height: 4,
+                  decoration: const BoxDecoration(color: Color(0xFF8CD9BF), shape: BoxShape.circle))))),
+          Positioned(right: compact ? -3 : 10, top: compact ? 15 : 12,
+              width: compact ? 118 : 190, height: compact ? 118 : 170,
+              child: IgnorePointer(child: Image.asset(
+                'assets/images/quick_actions_books.png',
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  debugPrint('Quick Actions image failed to load: $error');
+                  return const Center(
+                    child: Icon(Icons.broken_image_outlined,
+                        size: 38, color: Color(0xFF009E87)),
+                  );
+                },
+              ))),
+          Padding(padding: EdgeInsets.fromLTRB(compact ? 12 : 22, compact ? 39 : 52,
+              compact ? 108 : 200, 8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Container(width: compact ? 30 : 40, height: compact ? 30 : 40,
+                      decoration: const BoxDecoration(shape: BoxShape.circle,
+                          gradient: LinearGradient(colors: [Color(0xFF009E87), Color(0xFF25C4A4)])),
+                      child: Icon(Icons.bolt_rounded, color: Colors.white, size: compact ? 19 : 26)),
+                  const SizedBox(width: 7),
+                  Flexible(child: Text('Quick Actions', maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: compact ? 20 : 29, fontWeight: FontWeight.w800,
+                          color: const Color(0xFF173D36), letterSpacing: -.5))),
+                ]),
+                const SizedBox(height: 9),
+                Text('Manage your academy tasks in one place', maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: const Color(0xFF58786F),
+                        fontSize: compact ? 11.5 : 13, height: 1.25)),
+                const SizedBox(height: 9),
+                Container(width: 50, height: 4, decoration: BoxDecoration(
+                    color: const Color(0xFF25C4A4), borderRadius: BorderRadius.circular(4))),
+              ])),
+        ]),
+      );
+    });
+  }
+}
+
 class _QuickActionChip extends StatelessWidget {
   const _QuickActionChip({
-    required this.label,
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.onTap,
+    required this.label, required this.subtitle, required this.icon,
+    required this.iconColor, required this.iconBg,
+    required this.waveColor, required this.onTap,
   });
 
   final String label;
+  final String subtitle;
   final IconData icon;
   final Color iconColor;
   final Color iconBg;
+  final Color waveColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(8),
+    return LayoutBuilder(builder: (context, constraints) {
+      final horizontal = constraints.maxWidth >= 255;
+      final waveHeight = horizontal ? 38.0 : 34.0;
+      final radius = BorderRadius.circular(21);
+      return Container(
+        height: horizontal ? 148 : 176,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: .11),
+              blurRadius: 17, offset: const Offset(0, 7))],
+        ),
+        child: Material(
+          color: Colors.white,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Stack(children: [
+              Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+                  colors: [Colors.white, Color(0xFFF5FCF7)],
                 ),
-                child: Icon(icon, size: 17, color: iconColor),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
-                  ),
+                border: Border.all(color: const Color(0xFFB6E8D7)),
+              ))),
+              Positioned(left: 0, right: 0, bottom: 0, height: waveHeight,
+                  child: CustomPaint(painter: _QuickActionWavePainter(waveColor))),
+              if (horizontal)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(15, 18, 15, 39),
+                  child: Row(children: [
+                    _actionIcon(56),
+                    Container(width: 1, height: 57, margin: const EdgeInsets.symmetric(horizontal: 12),
+                        color: waveColor.withValues(alpha: .37)),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800,
+                                  height: 1.14, color: Color(0xFF173D36))),
+                          const SizedBox(height: 5),
+                          Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, height: 1.25,
+                                  color: Color(0xFF58786F))),
+                        ])),
+                    const SizedBox(width: 4),
+                    _arrowButton(31),
+                  ]),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(11, 13, 11, 37),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      _actionIcon(41),
+                      _arrowButton(27),
+                    ]),
+                    const SizedBox(height: 9),
+                    Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
+                            height: 1.15, color: Color(0xFF173D36))),
+                    const SizedBox(height: 3),
+                    Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, height: 1.2,
+                            color: Color(0xFF58786F))),
+                  ]),
                 ),
-              ),
-            ],
+              Positioned(right: 10, bottom: 5, child: Row(
+                mainAxisSize: MainAxisSize.min, children: const [
+                Text('Go', style: TextStyle(color: Colors.white, fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+                SizedBox(width: 3),
+                Icon(Icons.arrow_forward_rounded, size: 17, color: Colors.white),
+              ],
+              )),
+            ]),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
+
+  Widget _actionIcon(double size) => Container(
+    width: size, height: size,
+    decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(15)),
+    child: Icon(icon, color: iconColor, size: size * .54),
+  );
+
+  Widget _arrowButton(double size) => Container(
+    width: size, height: size,
+    decoration: const BoxDecoration(shape: BoxShape.circle,
+        gradient: LinearGradient(colors: [Color(0xFF25C4A4), Color(0xFF009E87)])),
+    child: Icon(Icons.arrow_forward_rounded, color: Colors.white, size: size * .6),
+  );
+}
+
+class _QuickActionWavePainter extends CustomPainter {
+  const _QuickActionWavePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..moveTo(0, size.height)
+      ..cubicTo(size.width * .3, size.height, size.width * .49, size.height * .40,
+          size.width * .69, size.height * .38)
+      ..cubicTo(size.width * .88, size.height * .37, size.width * .96,
+          size.height * .4, size.width, size.height * .05)
+      ..lineTo(size.width, size.height)..close();
+    final paint = Paint()..shader = LinearGradient(
+      colors: [color.withValues(alpha: .65), color],
+      begin: Alignment.centerLeft, end: Alignment.centerRight,
+    ).createShader(Offset.zero & size);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _QuickActionWavePainter oldDelegate) => oldDelegate.color != color;
 }
 
 class _MetricCard extends StatelessWidget {
-  const _MetricCard({
-    required this.label,
-    required this.value,
-    required this.caption,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
+  const _MetricCard({required this.label, required this.value, required this.caption,
+    required this.icon, required this.color, required this.onTap});
 
-  final String label;
-  final String value;
-  final String caption;
+  final String label, value, caption;
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final phone = _isPhoneWidth(MediaQuery.sizeOf(context).width);
-
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: EdgeInsets.all(phone ? 15 : 18),
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final Color accent;
+    final Color tint;
+    switch (label) {
+      case 'Students':
+        accent = const Color(0xFF009E87); tint = const Color(0xFFDDF8EB); break;
+      case 'Teachers':
+        accent = const Color(0xFF2680CE); tint = const Color(0xFFE7F3FF); break;
+      case 'Courses':
+        accent = const Color(0xFF8462C7); tint = const Color(0xFFF2ECFC); break;
+      case 'Enrollments':
+        accent = const Color(0xFF0E9669); tint = const Color(0xFFE0F8EA); break;
+      default:
+        accent = color; tint = color.withValues(alpha: 0.10);
+    }
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: .08),
+            blurRadius: 15, offset: const Offset(0, 5))],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Colors.white, tint.withValues(alpha: .72)]),
+            border: Border.all(color: const Color(0xFFB6E8D7)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top row: soft rounded icon box on left, label on right[cite: 3]
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.11),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(icon, size: 19, color: color),
-                  ),
-                  const Spacer(),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF475569),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: jakarta(
-                  textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0F172A),
-                    fontSize: 28,
-                    letterSpacing: -0.6,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  color: const Color(0xFF64748B),
-                ),
-              ),
-            ],
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(phone ? 12 : 18, phone ? 13 : 18,
+                  phone ? 12 : 18, phone ? 15 : 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: FittedBox(fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(value, maxLines: 1,
+                              style: TextStyle(color: accent, fontSize: phone ? 28 : 36,
+                                  height: 1.1, fontWeight: FontWeight.w800,
+                                  fontFeatures: const [FontFeature.tabularFigures()])))),
+                      const SizedBox(width: 6),
+                      Container(width: phone ? 39 : 48, height: phone ? 39 : 48,
+                          decoration: BoxDecoration(color: tint,
+                              borderRadius: BorderRadius.circular(13)),
+                          child: Icon(icon, color: accent, size: phone ? 22 : 27)),
+                    ]),
+                    const SizedBox(height: 9),
+                    Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: const Color(0xFF173D36),
+                            fontWeight: FontWeight.w800, fontSize: phone ? 15 : 17, height: 1.2)),
+                    const SizedBox(height: 7),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(width: 6, height: 6, margin: const EdgeInsets.only(top: 5),
+                          decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(caption, softWrap: true, maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: const Color(0xFF58786F),
+                              fontSize: phone ? 12 : 13, height: 1.3))),
+                    ]),
+                  ]),
+            ),
           ),
         ),
       ),
@@ -989,85 +1384,118 @@ class _AttentionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
 
     return Material(
-      color: background,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white, Color.lerp(Colors.white, foreground, 0.035)!],
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBg ?? foreground.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, size: 22, color: foreground),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: colors.borderSubtle,
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          value,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: jakarta(
-                            textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                              fontSize: 16,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+// Left Icon
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: iconBg ??
+                        foreground.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 25,
+                    color: foreground,
+                  ),
+                ),
+
+                const SizedBox(width: 14),
+
+// Title, Number and Subtitle
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+// Title
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colors.textPrimary,
+                          fontSize: 14,
                         ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      message,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF64748B),
                       ),
-                    ),
-                  ],
+
+                      const SizedBox(height: 3),
+
+// Number
+                      Text(
+                        value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: jakarta(
+                          textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                            fontSize: 18,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 3),
+
+// Subtitle
+                      Text(
+                        message,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Color(0xFF94A3B8),
-                size: 22,
-              ),
-            ],
+
+                const SizedBox(width: 6),
+
+// Right Arrow
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.textSubtle,
+                  size: 23,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1091,20 +1519,25 @@ class _FinanceValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.04),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Color.lerp(Colors.white, color, 0.045)!],
+        ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.14)),
+        border: Border.all(color: color.withValues(alpha: 0.12)),
       ),
       child: Row(
         children: [
           AdminIconTile(
             icon: icon,
             size: 42,
-            background: color.withValues(alpha: 0.12),
+            background: color.withValues(alpha: 0.075),
             foreground: color,
           ),
           const SizedBox(width: 12),
@@ -1119,7 +1552,7 @@ class _FinanceValue extends StatelessWidget {
                   style: jakarta(
                     textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0F172A),
+                      color: colors.textPrimary,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -1143,6 +1576,7 @@ class _FinanceValue extends StatelessWidget {
   }
 }
 
+
 class _RecentActivitySection extends StatelessWidget {
   const _RecentActivitySection({
     required this.academyName,
@@ -1155,65 +1589,105 @@ class _RecentActivitySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeaderRow(
-          title: 'Recent activity',
+        _PremiumSectionHeading(
+          title: 'Recent Activity',
+          subtitle: 'Latest academy updates',
+          icon: Icons.monitor_heart_outlined,
+          accent: const Color(0xFF237FCC),
+          iconBackground: const Color(0xFFE2F2FF),
           trailing: 'View all',
-          trailingColor: const Color(0xFF3730A3),
-          trailingBold: true,
           onTrailingTap: onViewAll,
         ),
+
         const SizedBox(height: 10),
+
         Container(
+          width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Colors.white, Color(0xFFF2FBF5)]),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: colors.borderSubtle,
+            ),
           ),
+
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+// Sample Data Information
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  14, 12, 14, 8,
+                ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, size: 14, color: const Color(0xFF64748B)),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Sample data — connect to notifications API',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFF64748B),
-                        fontStyle: FontStyle.italic,
+                    Icon(
+                      Icons.info_outline,
+                      size: 15,
+                      color: colors.textMuted,
+                    ),
+
+                    const SizedBox(width: 7),
+
+                    Expanded(
+                      child: Text(
+                        'Sample data — connect to notifications API',
+                        softWrap: true,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colors.textMuted,
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const _ActivityItem(
+
+// First Activity
+              _ActivityItem(
                 icon: Icons.school_outlined,
-                iconColor: Color(0xFF4F46E5),
-                iconBg: Color(0xFFEEF2FF),
+                iconColor: colors.primary,
+                iconBg: colors.primaryTonal,
                 title: 'New student enrolled',
                 subtitle: 'Student batch allocation updated',
-                time: '12m ago',
+                time: 'Demo',
               ),
-              const Divider(height: 1, color: Color(0xFFF1F5F9)),
-              const _ActivityItem(
+
+              Divider(
+                height: 1,
+                color: colors.borderSubtle,
+              ),
+
+// Second Activity
+              _ActivityItem(
                 icon: Icons.menu_book_outlined,
-                iconColor: Color(0xFF10B981),
-                iconBg: Color(0xFFECFDF5),
+                iconColor: colors.success,
+                iconBg: colors.successBg,
                 title: 'Course updated',
                 subtitle: 'Curriculum & syllabus records synced',
-                time: '1h ago',
+                time: 'Demo',
               ),
-              const Divider(height: 1, color: Color(0xFFF1F5F9)),
+
+              Divider(
+                height: 1,
+                color: colors.borderSubtle,
+              ),
+
+// Third Activity
               _ActivityItem(
                 icon: Icons.verified_user_outlined,
-                iconColor: Color(0xFF2563EB),
-                iconBg: Color(0xFFEFF6FF),
+                iconColor: colors.info,
+                iconBg: colors.infoBg,
                 title: 'Admin session authenticated',
                 subtitle: 'Active session for $academyName',
-                time: 'Today',
+                time: 'Demo',
               ),
             ],
           ),
@@ -1222,6 +1696,8 @@ class _RecentActivitySection extends StatelessWidget {
     );
   }
 }
+
+
 
 class _ActivityItem extends StatelessWidget {
   const _ActivityItem({
@@ -1243,52 +1719,75 @@ class _ActivityItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 14,
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+// Left Icon
           Container(
-            width: 36,
-            height: 36,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
               color: iconBg,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 18, color: iconColor),
+            child: Icon(
+              icon,
+              size: 22,
+              color: iconColor,
+            ),
           ),
+
           const SizedBox(width: 12),
+
+// Activity Details
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+// Title
                 Text(
                   title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
+                    color: colors.textPrimary,
+                    fontSize: 14,
                   ),
                 ),
-                const SizedBox(height: 2),
+
+                const SizedBox(height: 4),
+
+// Subtitle
                 Text(
                   subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                   style: textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF64748B),
+                    color: colors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+
+                const SizedBox(height: 5),
+
+// Time at bottom
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    time,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.textSubtle,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            time,
-            style: textTheme.labelMedium?.copyWith(
-              color: const Color(0xFF64748B),
-              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -1303,34 +1802,35 @@ class _WeeklyAttendanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    // TODO: replace with real attendance data once backend attendance module exists.
+    final colors = context.colors;
+// TODO: replace with real attendance data once backend attendance module exists.
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const points = [0.22, 0.42, 0.54, 0.72, 0.76, 0.84];
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.show_chart_rounded,
                 size: 18,
-                color: Color(0xFF3730A3),
+                color: colors.primary,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Weekly Attendance Trend',
+                  'Attendance Trend · Demo',
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
+                    color: colors.textPrimary,
                   ),
                 ),
               ),
@@ -1340,13 +1840,13 @@ class _WeeklyAttendanceCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDCFCE7),
+                  color: colors.successBg,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  '+98.2%',
+                  'Sample',
                   style: textTheme.labelSmall?.copyWith(
-                    color: const Color(0xFF15803D),
+                    color: colors.success,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1358,7 +1858,10 @@ class _WeeklyAttendanceCard extends StatelessWidget {
             height: 78,
             width: double.infinity,
             child: CustomPaint(
-              painter: _AttendanceSparklinePainter(points: points),
+              painter: _AttendanceSparklinePainter(
+                points: points,
+                color: colors.primary,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -1369,7 +1872,7 @@ class _WeeklyAttendanceCard extends StatelessWidget {
                 Text(
                   d,
                   style: textTheme.labelSmall?.copyWith(
-                    color: const Color(0xFF475569),
+                    color: colors.textMuted,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -1382,9 +1885,13 @@ class _WeeklyAttendanceCard extends StatelessWidget {
 }
 
 class _AttendanceSparklinePainter extends CustomPainter {
-  const _AttendanceSparklinePainter({required this.points});
+  const _AttendanceSparklinePainter({
+    required this.points,
+    required this.color,
+  });
 
   final List<double> points;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1420,13 +1927,13 @@ class _AttendanceSparklinePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF4F46E5).withValues(alpha: 0.22),
-          const Color(0xFF4F46E5).withValues(alpha: 0.02),
+          color.withValues(alpha: 0.22),
+          color.withValues(alpha: 0.02),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
     final linePaint = Paint()
-      ..color = const Color(0xFF3730A3)
+      ..color = color
       ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -1437,7 +1944,8 @@ class _AttendanceSparklinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AttendanceSparklinePainter oldDelegate) {
-    return oldDelegate.points != points;
+    return oldDelegate.points != points ||
+        oldDelegate.color != color;
   }
 }
 
@@ -1510,11 +2018,17 @@ class _CenteredList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
-      color: const Color(0xFFF8FAFC),
+      color: _DashboardPalette.background,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: EdgeInsets.fromLTRB(
+          MediaQuery.sizeOf(context).width < 600 ? 12 : 16,
+          12,
+          MediaQuery.sizeOf(context).width < 600 ? 12 : 16,
+          32,
+        ),
         children: [
           Center(
             child: ConstrainedBox(
@@ -1585,7 +2099,7 @@ class _OverviewLabel extends StatelessWidget {
           child: Text(
             title.toUpperCase(),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: const Color(0xFF94A3B8),
+              color: context.colors.textSubtle,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
             ),
@@ -1617,6 +2131,7 @@ class _PlatformActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
 
     return AdminCard(
       onTap: onTap,
@@ -1626,8 +2141,8 @@ class _PlatformActionTile extends StatelessWidget {
           AdminIconTile(
             icon: icon,
             size: 44,
-            background: const Color(0xFFF1F5F9),
-            foreground: const Color(0xFF475569),
+            background: colors.primaryTonal,
+            foreground: colors.primary,
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -1638,7 +2153,7 @@ class _PlatformActionTile extends StatelessWidget {
                   title,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
+                    color: colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -1647,13 +2162,13 @@ class _PlatformActionTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF94A3B8),
+                    color: colors.textSubtle,
                   ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
+          Icon(Icons.chevron_right_rounded, color: colors.textSubtle),
         ],
       ),
     );
@@ -1667,12 +2182,13 @@ class _SignedInPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: colors.primaryTonal,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: colors.borderSubtle),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1680,8 +2196,8 @@ class _SignedInPill extends StatelessWidget {
           Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
-              color: Color(0xFF10B981),
+            decoration: BoxDecoration(
+              color: colors.success,
               shape: BoxShape.circle,
             ),
           ),
@@ -1689,7 +2205,7 @@ class _SignedInPill extends StatelessWidget {
           Text(
             'Signed in as $label',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: const Color(0xFF475569),
+              color: colors.textMuted,
               fontWeight: FontWeight.w600,
             ),
           ),
