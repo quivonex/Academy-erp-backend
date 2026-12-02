@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/open_external_link.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../student_portal/presentation/widgets/student_ui.dart';
 import '../data/certificate_repository.dart';
 
@@ -84,9 +85,7 @@ if (!mounted || url.isEmpty) return;
 openExternalLink(context, url);
 } catch (e) {
 if (!mounted) return;
-ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-content: Text(e is ApiException ? e.message : 'Could not download certificate.'),
-));
+AppToast.error(e is ApiException ? e.message : 'Could not download certificate.');
 }
 }
 

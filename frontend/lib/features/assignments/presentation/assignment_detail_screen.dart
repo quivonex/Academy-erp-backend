@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/assignment.dart';
 import '../data/assignment_question.dart';
 import '../data/assignment_repository.dart';
@@ -91,9 +92,7 @@ class _AssignmentDetailScreenState
   }
 
   void notify(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppToast.info(message);
   }
 
   Future<void> editAssignment(_Detail data) async {

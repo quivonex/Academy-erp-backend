@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/lesson.dart';
 import '../data/lesson_repository.dart';
 
@@ -72,9 +73,7 @@ class _LessonDetailScreenState extends ConsumerState<LessonDetailScreen> {
       );
       if (!mounted || requestRevision != revision || updated == null) return;
       setState(() => lessonFuture = Future.value(updated));
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lesson updated successfully.')),
-      );
+      AppToast.success('Lesson updated successfully.');
     } finally {
       if (mounted) setState(() => editing = false);
     }

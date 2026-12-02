@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../widgets/app_toast.dart';
+
 Future<void> openExternalLink(
     BuildContext context,
     String rawUrl,
@@ -11,11 +13,7 @@ Future<void> openExternalLink(
       (uri.scheme != 'http' &&
           uri.scheme != 'https') ||
       uri.host.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Invalid link.'),
-      ),
-    );
+    AppToast.error('Invalid link.');
     return;
   }
 
@@ -26,19 +24,11 @@ Future<void> openExternalLink(
     );
 
     if (!opened && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open link.'),
-        ),
-      );
+      AppToast.error('Could not open link.');
     }
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open link.'),
-        ),
-      );
+      AppToast.error('Could not open link.');
     }
   }
 }

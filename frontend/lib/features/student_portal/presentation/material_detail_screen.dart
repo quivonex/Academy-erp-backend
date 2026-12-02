@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/open_external_link.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/student_portal_repository.dart';
 import 'tracked_video_player.dart';
 import 'widgets/student_ui.dart';
@@ -100,19 +101,11 @@ class _MaterialDetailScreenState
         );
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Progress saved'),
-        ),
-      );
+      AppToast.success('Progress saved');
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$error'),
-        ),
-      );
+      AppToast.error('$error');
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -126,13 +119,7 @@ class _MaterialDetailScreenState
     );
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Link copied',
-          ),
-        ),
-      );
+      AppToast.info('Link copied');
     }
   }
 

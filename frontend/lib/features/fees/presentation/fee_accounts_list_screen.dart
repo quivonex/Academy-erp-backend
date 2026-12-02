@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../data/fee_models.dart';
 import '../data/fee_repository.dart';
@@ -76,9 +77,7 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
     );
     if (created == null || !mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Fee account created for ${created.studentName}')),
-    );
+    AppToast.success('Fee account created for ${created.studentName}');
     await context.push('/fees/${created.enrollmentUuid}');
     if (mounted) refresh();
   }

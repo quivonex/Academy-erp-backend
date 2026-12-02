@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/brand_utils.dart';
+import '../../../core/widgets/app_toast.dart';
 import 'widgets/student_ui.dart';
 
 class StudentShell extends ConsumerStatefulWidget {
@@ -30,36 +31,16 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   void _handleExitBack(BuildContext context) {
     final now = DateTime.now();
     final previous = _lastExitBackPress;
-    final messenger = ScaffoldMessenger.of(context);
 
     if (previous != null &&
         now.difference(previous) < const Duration(seconds: 2)) {
       _lastExitBackPress = null;
-      messenger.hideCurrentSnackBar();
       SystemNavigator.pop();
       return;
     }
 
     _lastExitBackPress = now;
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Press back again to exit',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white, fontSize: 14),
-        ),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF303030),
-        elevation: 2,
-        width: 240,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
-        ),
-      ),
-    );
+    AppToast.info('Press back again to exit');
   }
 
 
@@ -525,14 +506,10 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                         } catch (error) {
                           if (!context.mounted) return;
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                error is ApiException
-                                    ? error.message
-                                    : 'Could not log out. Please retry.',
-                              ),
-                            ),
+                          AppToast.error(
+                            error is ApiException
+                                ? error.message
+                                : 'Could not log out. Please retry.',
                           );
                         }
                         return;

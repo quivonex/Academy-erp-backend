@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/session/user_role.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/notification_repository.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -143,11 +144,7 @@ class _InboxState extends ConsumerState<_Inbox> {
       await repo.markRead(item.uuid);
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Notification marked as read.'),
-        ),
-      );
+      AppToast.success('Notification marked as read.');
 
       await load();
     } catch (e) {
@@ -203,11 +200,7 @@ class _InboxState extends ConsumerState<_Inbox> {
 
       setState(() => page = 1);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$count notifications marked as read.'),
-        ),
-      );
+      AppToast.success('$count notifications marked as read.');
 
       await load();
     } catch (e) {

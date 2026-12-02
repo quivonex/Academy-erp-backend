@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 
 import '../data/firm_model.dart';
@@ -65,8 +66,6 @@ class _FirmDetailScreenState
     if (_busy) return;
 
     final repository = ref.read(firmRepositoryProvider);
-    final messenger = ScaffoldMessenger.of(context);
-    final errorColor = context.colors.danger;
 
     setState(() => _busy = true);
 
@@ -79,21 +78,14 @@ class _FirmDetailScreenState
 
       _refresh();
 
-      messenger.showSnackBar(
-        SnackBar(content: Text(result.message)),
-      );
+      AppToast.success(result.message);
     } catch (error) {
       if (!mounted) return;
 
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            error is ApiException
-                ? error.message
-                : 'Could not update firm. Please try again.',
-          ),
-          backgroundColor: errorColor,
-        ),
+      AppToast.error(
+        error is ApiException
+            ? error.message
+            : 'Could not update firm. Please try again.',
       );
     } finally {
       if (mounted) {
@@ -509,12 +501,7 @@ class _InfoGrid extends StatelessWidget {
                       );
 
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(
-                          const SnackBar(
-                            content: Text('UUID copied'),
-                          ),
-                        );
+                        AppToast.info('UUID copied');
                       }
                     },
                     icon: Icon(

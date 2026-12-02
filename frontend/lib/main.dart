@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_toast.dart';
 import 'firebase_options.dart';
 
 // Firebase is independent of REST authentication. Its initialization must not
@@ -38,9 +39,11 @@ class RolexAcademyApp extends ConsumerWidget {
       themeMode: ThemeMode.light,
 
       routerConfig: router,
-      builder: (context, child) => _ExitConfirmation(
-        router: router,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => AppToastHost(
+        child: _ExitConfirmation(
+          router: router,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
 
@@ -87,15 +90,7 @@ class _ExitConfirmationState extends State<_ExitConfirmation> {
     }
 
     _lastBackPressAt = now;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Press back again to exit'),
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppToast.info('Press back again to exit');
   }
 
   @override

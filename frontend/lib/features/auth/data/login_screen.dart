@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../student_portal/presentation/widgets/student_ui.dart';
 import 'login_model.dart';
-import 'package:go_router/go_router.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
 const LoginScreen({
@@ -26,7 +27,6 @@ final _emailController = TextEditingController();
 final _passwordController = TextEditingController();
 bool _obscurePassword = true;
 bool _isSubmitting = false;
-String? _errorMessage;
 
 @override
 void dispose() {
@@ -40,7 +40,6 @@ if (!_formKey.currentState!.validate()) return;
 
 setState(() {
 _isSubmitting = true;
-_errorMessage = null;
 });
 
 try {
@@ -52,9 +51,11 @@ password: _passwordController.text,
 );
 // Router redirect will navigate to /dashboard automatically.
 } on ApiException catch (e) {
-if (mounted) setState(() => _errorMessage = e.message);
-} catch (e) {
-if (mounted) setState(() => _errorMessage = 'Something went wrong. Please try again.');
+if (mounted) AppToast.error(e.message);
+} catch (_) {
+if (mounted) {
+AppToast.error('Something went wrong. Please try again.');
+}
 } finally {
 if (mounted) setState(() => _isSubmitting = false);
 }
@@ -214,22 +215,7 @@ child: const Text('Forgot password?',
 style: TextStyle(fontWeight: FontWeight.w700)),
 ),
 ),
-if (_errorMessage != null) ...[
-const SizedBox(height: 6),
-Container(
-padding: const EdgeInsets.all(12),
-decoration: BoxDecoration(color: colors.dangerBg,
-borderRadius: BorderRadius.circular(12),
-border: Border.all(color: colors.danger.withValues(alpha: .25))),
-child: Row(children: [
-Icon(Icons.error_outline_rounded, size: 19, color: colors.danger),
-const SizedBox(width: 9),
-Expanded(child: Text(_errorMessage!, style:
-textTheme.bodySmall?.copyWith(color: colors.danger))),
-]),
-),
-const SizedBox(height: 12),
-],
+
 const SizedBox(height: 9),
 Container(
 decoration: BoxDecoration(

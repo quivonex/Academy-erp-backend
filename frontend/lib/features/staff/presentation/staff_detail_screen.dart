@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/staff.dart';
 import '../data/staff_repository.dart';
 
@@ -45,9 +46,7 @@ class _StaffDetailScreenState extends ConsumerState<StaffDetailScreen> {
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppToast.info(message);
   }
 
   Future<void> toggleStatus(Staff staff) async {

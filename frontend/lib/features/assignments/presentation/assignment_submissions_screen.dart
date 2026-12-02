@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/assignment_submission.dart';
 import '../data/assignment_repository.dart';
 
@@ -106,12 +107,8 @@ class _AssignmentSubmissionsScreenState
       }
     } catch (_) {
       if (mounted && ticket == revision) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Could not open submission. Please try again.',
-            ),
-          ),
+        AppToast.error(
+          'Could not open submission. Please try again.',
         );
       }
     } finally {

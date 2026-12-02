@@ -11,6 +11,7 @@ import '../../../core/network/dio_provider.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 
 class SuperAdminProfileScreen extends ConsumerStatefulWidget {
   const SuperAdminProfileScreen({super.key});
@@ -96,9 +97,7 @@ class _SuperAdminProfileScreenState
       if (mounted) context.go('/login');
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Logout failed: $error')),
-        );
+        AppToast.error('Logout failed: $error');
       }
     } finally {
       if (mounted) setState(() => _loggingOut = false);
@@ -113,9 +112,7 @@ class _SuperAdminProfileScreenState
   Future<void> _copy(String value, String label) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label copied')),
-    );
+    AppToast.info('$label copied');
   }
 
   @override

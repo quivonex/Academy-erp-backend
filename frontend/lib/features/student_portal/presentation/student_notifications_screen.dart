@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/session/user_role.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../notifications/data/notification_repository.dart';
 
 class StudentNotificationsScreen extends ConsumerWidget {
@@ -211,11 +212,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
         setState(() => _page = 1);
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Notification marked as read.'),
-        ),
-      );
+      AppToast.success('Notification marked as read.');
 
       await _load();
     } catch (error) {
@@ -289,13 +286,7 @@ class _StudentInboxState extends ConsumerState<_StudentInbox> {
 
       setState(() => _page = 1);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "$count notifications marked as read.",
-          ),
-        ),
-      );
+      AppToast.success("$count notifications marked as read.");
 
       await _load();
     } catch (error) {

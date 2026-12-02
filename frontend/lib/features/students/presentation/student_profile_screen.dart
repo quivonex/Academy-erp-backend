@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/student.dart';
 import '../data/student_repository.dart';
 import 'student_edit_screen.dart';
@@ -49,26 +50,16 @@ studentUuid,
 );
 if (!mounted || widget.studentUuid != studentUuid) return;
 setState(() => result = Future<Student>.value(updated));
-ScaffoldMessenger.of(context).showSnackBar(
-SnackBar(
-content: Text(updated.isActive
+AppToast.success(updated.isActive
 ? 'Student activated successfully.'
-    : 'Student deactivated successfully.'),
-),
-);
+    : 'Student deactivated successfully.');
 } on ApiException catch (e) {
 if (mounted && widget.studentUuid == studentUuid) {
-ScaffoldMessenger.of(context).showSnackBar(
-SnackBar(content: Text(e.message)),
-);
+AppToast.error(e.message);
 }
 } catch (_) {
 if (mounted && widget.studentUuid == studentUuid) {
-ScaffoldMessenger.of(context).showSnackBar(
-const SnackBar(
-content: Text('Could not update student status. Please try again.'),
-),
-);
+AppToast.error('Could not update student status. Please try again.');
 }
 } finally {
 if (mounted) setState(() => changing = false);
@@ -94,9 +85,7 @@ if (!mounted || enabled != true || widget.studentUuid != studentUuid) {
 return;
 }
 setState(reload);
-ScaffoldMessenger.of(context).showSnackBar(
-const SnackBar(content: Text('Student login enabled successfully.')),
-);
+AppToast.success('Student login enabled successfully.');
 } finally {
 if (mounted) setState(() => changing = false);
 }
@@ -123,11 +112,7 @@ setState(() {
 result = Future<Student>.value(updated);
 });
 
-ScaffoldMessenger.of(context).showSnackBar(
-const SnackBar(
-content: Text('Student updated successfully.'),
-),
-);
+AppToast.success('Student updated successfully.');
 } finally {
 if (mounted) setState(() => changing = false);
 }

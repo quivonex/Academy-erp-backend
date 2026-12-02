@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../course_categories/data/course_category.dart';
 import '../../course_categories/data/course_category_repository.dart';
@@ -93,12 +94,8 @@ class _CoursesListScreenState extends ConsumerState<CoursesListScreen> {
         page = 1;
         reload();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Draft saved. Add content, preview and publish when ready.',
-          ),
-        ),
+      AppToast.success(
+        'Draft saved. Add content, preview and publish when ready.',
       );
       await context.push('/courses/${created.uuid}');
       if (mounted) setState(reload);

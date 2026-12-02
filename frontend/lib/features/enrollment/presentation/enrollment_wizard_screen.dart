@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/form_pop_scope.dart';
 import '../application/enrollment_wizard_notifier.dart';
 import '../data/enrollment_repository.dart';
 
@@ -151,7 +152,9 @@ class _EnrollmentWizardScreenState extends ConsumerState<EnrollmentWizardScreen>
     final colors = context.colors;
     final notifier = ref.read(enrollmentWizardProvider.notifier);
 
-    if (wizard.isComplete) {
+    return FormPopScope(
+      child: () {
+        if (wizard.isComplete) {
       return Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -286,6 +289,7 @@ class _EnrollmentWizardScreenState extends ConsumerState<EnrollmentWizardScreen>
           ),
         ),
       ),
+      }(),
     );
   }
 }

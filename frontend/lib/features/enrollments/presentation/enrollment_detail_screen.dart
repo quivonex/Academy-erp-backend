@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../data/enrollment.dart';
 import '../data/enrollment_repository.dart';
@@ -76,11 +77,7 @@ class _EnrollmentDetailScreenState
 
       setState(() => result = Future.value(updated));
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enrollment updated successfully.'),
-        ),
-      );
+      AppToast.success('Enrollment updated successfully.');
     } finally {
       if (mounted) setState(() => busy = false);
     }

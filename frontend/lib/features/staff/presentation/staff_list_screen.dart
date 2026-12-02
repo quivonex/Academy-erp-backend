@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/staff.dart';
 import '../data/staff_repository.dart';
 
@@ -64,9 +65,7 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
         page = 1;
         reload();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Staff created successfully.')),
-      );
+      AppToast.success('Staff created successfully.');
     } finally {
       if (mounted) setState(() => creating = false);
     }
@@ -342,12 +341,8 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                         creating: creating,
                         onAddStaff: _openCreate,
                         onImportCsv: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Use Add staff to create records or import from your academy portal.',
-                              ),
-                            ),
+                          AppToast.info(
+                            'Use Add staff to create records or import from your academy portal.',
                           );
                         },
                         onReset: _resetFilters,
@@ -398,12 +393,8 @@ class _StaffListScreenState extends ConsumerState<StaffListScreen> {
                     // Bottom assistance banner
                     _StaffAssistanceCard(
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Assign roles and departments while adding or editing staff.',
-                            ),
-                          ),
+                        AppToast.info(
+                          'Assign roles and departments while adding or editing staff.',
                         );
                       },
                     ),

@@ -12,6 +12,7 @@ import '../../../core/session/session_controller.dart';
 import '../../../core/session/user_role.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/pdf_download_helper.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/student_fee_repository.dart';
 
 class StudentFeeLedgerScreen extends ConsumerWidget {
@@ -368,21 +369,11 @@ class _LedgerState extends ConsumerState<_Ledger> {
       await triggerPdfDownload(bytes, filename);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Receipt downloaded successfully'),
-            backgroundColor: Color(0xFF16803C),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppToast.success('Receipt downloaded successfully');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Could not download the receipt: $e'),
-          ),
-        );
+        AppToast.error('Could not download the receipt: $e');
       }
     } finally {
       if (mounted) {

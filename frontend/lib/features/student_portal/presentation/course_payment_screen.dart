@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/session/session_controller.dart';
 import '../../../core/session/user_role.dart';
+import '../../../core/widgets/form_pop_scope.dart';
 
 class CoursePaymentScreen extends ConsumerWidget {
   const CoursePaymentScreen({
@@ -53,7 +54,8 @@ class CoursePaymentScreen extends ConsumerWidget {
       );
     }
 
-    return ListView(
+    return FormPopScope(
+      child: ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Row(
@@ -210,6 +212,7 @@ class CoursePaymentScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
       ],
+    ),
     );
   }
 }

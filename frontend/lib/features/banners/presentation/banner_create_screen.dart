@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/form_pop_scope.dart';
 import '../../courses/data/course.dart';
 import '../../courses/data/course_repository.dart';
 import '../data/banner_repository.dart';
@@ -384,11 +386,7 @@ class _BannerCreateScreenState extends ConsumerState<BannerCreateScreen> {
         saving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Banner created successfully.'),
-        ),
-      );
+      AppToast.success('Banner created successfully.');
 
       back();
     } on ApiException catch (e) {
@@ -495,8 +493,7 @@ class _BannerCreateScreenState extends ConsumerState<BannerCreateScreen> {
     final publiclyEligible = selected == null ||
         (selected.isActive && selected.isPublished && selected.isPurchasableOnline);
 
-    return PopScope(
-      canPop: !locked,
+    return FormPopScope(
       child: LayoutBuilder(builder: (context, constraints) {
         final compact = constraints.maxWidth < 640;
         return ListView(

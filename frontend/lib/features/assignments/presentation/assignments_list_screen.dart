@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 
 import '../../courses/data/course_repository.dart';
 import '../../subjects/data/subject_repository.dart';
@@ -86,11 +87,7 @@ class _AssignmentsListScreenState
           reload();
         });
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Assignment created as a draft.'),
-          ),
-        );
+        AppToast.success('Assignment created as a draft.');
       }
     } finally {
       if (mounted) setState(() => creating = false);

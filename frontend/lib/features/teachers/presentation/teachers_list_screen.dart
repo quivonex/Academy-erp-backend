@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/teacher.dart';
 import '../data/teacher_repository.dart';
 
@@ -109,9 +110,7 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
         page = 1;
         reload();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Teacher created successfully.')),
-      );
+      AppToast.success('Teacher created successfully.');
     } finally {
       if (mounted) setState(() => creating = false);
     }

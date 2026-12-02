@@ -5,6 +5,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../data/firm_admin_model.dart';
 import '../data/firm_admin_repository.dart';
@@ -499,17 +500,12 @@ class _CreateFirmAdminDialogState
       ref.invalidate(allFirmAdminsProvider);
 
       final navigator = Navigator.of(context);
-      final messenger = ScaffoldMessenger.of(context);
 
       // Allow the successful dialog to close.
       setState(() => _isSubmitting = false);
       navigator.pop();
 
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Firm admin created successfully.'),
-        ),
-      );
+      AppToast.success('Firm admin created successfully.');
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _error = error.message);

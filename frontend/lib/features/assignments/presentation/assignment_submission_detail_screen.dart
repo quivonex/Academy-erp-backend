@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/assignment_submission.dart';
 import '../data/assignment_repository.dart';
 
@@ -91,11 +92,7 @@ class _AssignmentSubmissionDetailScreenState
 
       setState(() => result = Future.value(updated));
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Submission graded successfully.'),
-        ),
-      );
+      AppToast.success('Submission graded successfully.');
     } finally {
       if (mounted && ticket == revision) {
         setState(() => grading = false);

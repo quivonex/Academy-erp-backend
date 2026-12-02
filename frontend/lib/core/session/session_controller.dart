@@ -36,7 +36,7 @@ class SessionState {
 }
 
 final sessionTokenStorageProvider = Provider<TokenStorage>(
-  (ref) => TokenStorage(const FlutterSecureStorage()),
+      (ref) => TokenStorage(const FlutterSecureStorage()),
 );
 
 final sessionAuthServiceProvider = Provider<AuthService>((ref) {
@@ -50,7 +50,7 @@ final sessionAuthServiceProvider = Provider<AuthService>((ref) {
 });
 
 final sessionRestoreTimeoutProvider = Provider<Duration>(
-  (ref) => const Duration(seconds: 10),
+      (ref) => const Duration(seconds: 10),
 );
 
 class SessionController extends Notifier<SessionState> {
@@ -151,7 +151,10 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> login(LoginRequest request) async {
-    state = const SessionState();
+    // Keep the login route active while credentials are being verified.
+    // Setting isLoading to true here makes the router treat the user as a guest
+    // and redirect them to the Explore page before a failed request returns.
+    state = SessionState.unauthenticated;
     try {
       await _tokenStorage.clear();
       final response = await _authService.login(request);
@@ -254,4 +257,7 @@ class SessionController extends Notifier<SessionState> {
 }
 
 final sessionControllerProvider =
-    NotifierProvider<SessionController, SessionState>(SessionController.new);
+NotifierProvider<SessionController, SessionState>(SessionController.new);
+
+
+

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../data/live_class.dart';
 import '../data/live_class_repository.dart';
@@ -58,9 +59,7 @@ if (!busy) setState(reload);
 void message(String text) {
 if (!mounted) return;
 
-ScaffoldMessenger.of(context).showSnackBar(
-SnackBar(content: Text(text)),
-);
+AppToast.info(text);
 }
 
 Future<void> edit(LiveClass liveClass) async {

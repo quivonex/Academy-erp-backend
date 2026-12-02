@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/form_pop_scope.dart';
 import '../data/student_portal_repository.dart';
 import 'widgets/student_ui.dart';
 
@@ -71,11 +73,7 @@ class _StudentRegisterScreenState
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account created. Please sign in.'),
-          ),
-        );
+        AppToast.success('Account created. Please sign in.');
 
         final returnTo = widget.returnTo ?? '/explore';
 
@@ -131,7 +129,8 @@ class _StudentRegisterScreenState
             ? colors.warning
             : const Color(0xFF10B981);
 
-    return Scaffold(
+    return FormPopScope(
+      child: Scaffold(
       backgroundColor: colors.canvas,
       appBar: AppBar(
         centerTitle: true,
@@ -410,6 +409,7 @@ class _StudentRegisterScreenState
           ),
         ),
       ),
+    ),
     );
   }
 }

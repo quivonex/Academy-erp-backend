@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../courses/data/course_repository.dart';
 import '../../teachers/data/teacher_repository.dart';
@@ -90,9 +91,7 @@ statusFilter = null;
 page = 1;
 reload();
 });
-ScaffoldMessenger.of(context).showSnackBar(
-const SnackBar(content: Text('Live class scheduled successfully.')),
-);
+AppToast.success('Live class scheduled successfully.');
 } finally {
 if (mounted) setState(() => creating = false);
 }

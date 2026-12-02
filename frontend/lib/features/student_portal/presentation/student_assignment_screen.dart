@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/form_pop_scope.dart';
 import '../data/assignment_file_upload_repository.dart';
 import '../data/student_portal_repository.dart';
 import 'widgets/student_ui.dart';
@@ -185,17 +187,11 @@ class _StudentAssignmentScreenState
       });
     } on ApiException catch (e) {
       if (mounted && widget.assignmentUuid == assignmentUuid) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
+        AppToast.error(e.message);
       }
     } catch (_) {
       if (mounted && widget.assignmentUuid == assignmentUuid) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not upload file. Please try again.'),
-          ),
-        );
+        AppToast.error('Could not upload file. Please try again.');
       }
     } finally {
       if (mounted && widget.assignmentUuid == assignmentUuid) {
@@ -229,12 +225,8 @@ class _StudentAssignmentScreenState
         final selected = _mcqAnswers[uuid];
 
         if (selected == null && required) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Please answer all required MCQ questions.',
-              ),
-            ),
+          AppToast.warning(
+            'Please answer all required MCQ questions.',
           );
           return;
         }
@@ -249,12 +241,8 @@ class _StudentAssignmentScreenState
         final text = _textControllers[uuid]?.text.trim() ?? '';
 
         if (text.isEmpty && required) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Please answer all required text questions.',
-              ),
-            ),
+          AppToast.warning(
+            'Please answer all required text questions.',
           );
           return;
         }
@@ -269,11 +257,7 @@ class _StudentAssignmentScreenState
         final key = _fileAnswers[uuid];
 
         if ((key == null || key.isEmpty) && required) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Upload all required file answers.'),
-            ),
-          );
+          AppToast.warning('Upload all required file answers.');
           return;
         }
 
@@ -287,11 +271,7 @@ class _StudentAssignmentScreenState
     }
 
     if (answers.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Answer at least one question.'),
-        ),
-      );
+      AppToast.warning('Answer at least one question.');
       return;
     }
 
@@ -348,9 +328,7 @@ class _StudentAssignmentScreenState
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error')),
-      );
+      AppToast.error('$error');
     } finally {
       if (mounted && widget.assignmentUuid == assignmentUuid) {
         setState(() => _submitting = false);
@@ -363,7 +341,8 @@ class _StudentAssignmentScreenState
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
-    return FutureBuilder<Map<String, dynamic>>(
+    return FormPopScope(
+      child: FutureBuilder<Map<String, dynamic>>(
       future: _assignment,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
@@ -747,6 +726,7 @@ class _StudentAssignmentScreenState
           ],
         );
       },
+    ),
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../enrollments/data/enrollment.dart';
 import '../../enrollments/data/enrollment_repository.dart';
 import '../data/fee_models.dart';
@@ -159,12 +160,8 @@ class _FeeAccountDetailScreenState
           applyAccount(latest, resetPayments: true);
         });
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'This enrollment already has a fee account.',
-            ),
-          ),
+        AppToast.warning(
+          'This enrollment already has a fee account.',
         );
         return;
       }
@@ -180,11 +177,7 @@ class _FeeAccountDetailScreenState
 
       if (action == _FeeAction.record &&
           (latest!.isPaid || latest.balanceAmount <= 0)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('This fee account is fully paid.'),
-          ),
-        );
+        AppToast.info('This fee account is fully paid.');
         return;
       }
 
@@ -213,9 +206,7 @@ class _FeeAccountDetailScreenState
         'Payment voided. Balance updated.',
       };
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      AppToast.success(message);
     } on ApiException catch (e) {
       if (current(ticket)) {
         setState(() => error = e.message);

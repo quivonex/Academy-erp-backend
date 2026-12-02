@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/session/user_role.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../courses/data/course.dart';
 import '../../students/data/student.dart';
 import '../../subjects/data/chapter.dart';
@@ -442,11 +443,7 @@ class _AccessFormState extends ConsumerState<_AccessForm> {
       if (!mounted) return;
 
       setState(() => result = receipt);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Chapter video access granted successfully.'),
-        ),
-      );
+      AppToast.success('Chapter video access granted successfully.');
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../courses/data/course.dart';
 import '../../courses/data/course_repository.dart';
 import '../data/banner_repository.dart';
@@ -494,11 +495,7 @@ class _BannerDetailScreenState
         changed = true;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Banner updated successfully.'),
-        ),
-      );
+      AppToast.success('Banner updated successfully.');
     } on ApiException catch (e) {
       if (current(ticket)) {
         setState(() => error = e.message);

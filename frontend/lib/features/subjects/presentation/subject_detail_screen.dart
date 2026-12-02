@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../teachers/data/teacher.dart';
 import '../../teachers/data/teacher_repository.dart';
 import '../data/subject.dart';
@@ -58,7 +59,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
   void refresh() => setState(reload);
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    AppToast.info(message);
   }
 
   Future<void> editSubject(Subject subject) async {

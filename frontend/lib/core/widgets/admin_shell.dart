@@ -9,6 +9,7 @@ import '../session/user_role.dart';
 import '../theme/breakpoints.dart';
 import '../utils/brand_utils.dart';
 import 'admin_ui.dart';
+import 'app_toast.dart';
 import 'nav_item.dart';
 
 DateTime? _lastBackPressedAt;
@@ -78,19 +79,7 @@ class AdminShell extends ConsumerWidget {
         if (_lastBackPressedAt == null ||
             now.difference(_lastBackPressedAt!) > const Duration(seconds: 2)) {
           _lastBackPressedAt = now;
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Press back again to exit',
-                  textAlign: TextAlign.center,
-                ),
-                duration: Duration(seconds: 2),
-                behavior: SnackBarBehavior.floating,
-                backgroundColor: Color(0xFF007D69),
-              ),
-            );
+          AppToast.info('Press back again to exit');
           return;
         }
 
@@ -618,9 +607,7 @@ class _TopBar extends ConsumerWidget {
                 await ref.read(sessionControllerProvider.notifier).logout();
               } on ApiException catch (error) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(error.message)),
-                  );
+                  AppToast.error(error.message);
                 }
               }
             },

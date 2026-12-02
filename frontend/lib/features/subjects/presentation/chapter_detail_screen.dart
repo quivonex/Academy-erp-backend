@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/chapter.dart';
 import '../data/chapter_repository.dart';
 import '../data/lesson.dart';
@@ -91,13 +92,9 @@ class _ChapterDetailScreenState extends ConsumerState<ChapterDetailScreen> {
       } else {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result is Chapter
-              ? 'Chapter updated successfully.'
-              : 'Lesson created successfully.'),
-        ),
-      );
+      AppToast.success(result is Chapter
+          ? 'Chapter updated successfully.'
+          : 'Lesson created successfully.');
     } finally {
       if (mounted) setState(() => busy = false);
     }

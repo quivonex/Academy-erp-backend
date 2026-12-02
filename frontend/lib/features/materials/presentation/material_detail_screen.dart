@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/material.dart';
 import '../data/material_repository.dart';
 
@@ -52,9 +53,7 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
   }
 
   void notify(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppToast.info(message);
   }
 
   Future<void> edit(LearningMaterial material) async {

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../widgets/app_toast.dart';
+import 'api_exception.dart';
 import 'token_storage.dart';
 
 /// Override with --dart-define=API_BASE_URL=https://yourdomain.com/api/v1
@@ -48,7 +50,10 @@ Dio buildDio({
         handler.next(options);
       },
       onError: (error, handler) async {
-        final isAuthEndpoint = error.requestOptions.path.contains('/auth/');
+        final path = error.requestOptions.path;
+        final isAuthEndpoint = path.contains('/auth/');
+        final isLoginEndpoint = path.contains('/login');
+
         if (error.response?.statusCode == 401 &&
             !isAuthEndpoint &&
             error.requestOptions.extra['retried'] != true) {
@@ -66,6 +71,12 @@ Dio buildDio({
           }
           onUnauthenticated();
         }
+
+        if (!isLoginEndpoint && error.type != DioExceptionType.cancel) {
+          final apiException = ApiException.fromDioException(error);
+          AppToast.error(apiException.message);
+        }
+
         handler.next(error);
       },
     ),

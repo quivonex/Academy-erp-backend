@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/open_external_link.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/student_portal_repository.dart';
 import 'widgets/student_ui.dart';
 
@@ -168,9 +169,7 @@ class _LiveClassDetailScreenState
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label copied')),
-    );
+    AppToast.info('$label copied');
   }
 
   @override

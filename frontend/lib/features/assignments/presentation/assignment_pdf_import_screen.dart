@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/form_pop_scope.dart';
 import '../../courses/data/course.dart';
 import '../../courses/data/course_repository.dart';
 import '../data/assignment_repository.dart';
@@ -230,12 +232,8 @@ class _AssignmentPdfImportScreenState
 
       setState(() => importedUuid = uuid);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'PDF imported. Review questions before publishing.',
-          ),
-        ),
+      AppToast.success(
+        'PDF imported. Review questions before publishing.',
       );
 
       context.go('/assignments/$uuid');
@@ -301,8 +299,7 @@ class _AssignmentPdfImportScreenState
           focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFD94848), width: 1.5)),
         ),
       ),
-      child: PopScope(
-        canPop: !locked,
+      child: FormPopScope(
         child: ColoredBox(
           color: const Color(0xFFF0FAF5),
           child: ListView(

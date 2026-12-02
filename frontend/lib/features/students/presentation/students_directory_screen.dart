@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../data/student.dart';
 import '../data/student_repository.dart';
 
@@ -67,9 +68,7 @@ class _StudentsDirectoryScreenState
         page = 1;
         reload();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Student created successfully.')),
-      );
+      AppToast.success('Student created successfully.');
     } finally {
       if (mounted) setState(() => creating = false);
     }

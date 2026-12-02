@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
+import '../../../core/widgets/app_toast.dart';
 
 import '../data/course_category.dart';
 import '../data/course_category_repository.dart';
@@ -76,11 +77,9 @@ class _CourseCategoriesScreenState
         }
         reload();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(category == null
-            ? 'Category created successfully.'
-            : 'Category updated successfully.')),
-      );
+      AppToast.success(category == null
+          ? 'Category created successfully.'
+          : 'Category updated successfully.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -97,23 +96,16 @@ class _CourseCategoriesScreenState
       );
       if (!mounted) return;
       refresh();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(updated.isActive
-            ? 'Category activated successfully.'
-            : 'Category deactivated successfully.')),
-      );
+      AppToast.success(updated.isActive
+          ? 'Category activated successfully.'
+          : 'Category deactivated successfully.');
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
+        AppToast.error(e.message);
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(
-              'Could not update category status. Please try again.')),
-        );
+        AppToast.error('Could not update category status. Please try again.');
       }
     } finally {
       if (mounted) setState(() => busy = false);
