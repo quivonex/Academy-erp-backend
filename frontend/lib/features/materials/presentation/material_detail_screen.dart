@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/admin_ui.dart';
@@ -75,6 +76,33 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
       if (mounted && ticket == revision) {
         setState(() => busy = false);
       }
+    }
+  }
+
+  Future<void> openMaterial(LearningMaterial material) async {
+    final isLink = material.materialType.toUpperCase() == 'LINK';
+    final rawUrl = isLink ? material.externalUrl.trim() : material.fileUrl.trim();
+
+    if (rawUrl.isEmpty) {
+      notify(isLink
+          ? 'This material does not have an external link.'
+          : 'Material file is not available.');
+      return;
+    }
+
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || !uri.hasScheme) {
+      notify('Could not open this material.');
+      return;
+    }
+
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+
+    if (!opened && mounted) {
+      notify('Could not open this material.');
     }
   }
 
@@ -155,6 +183,19 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
                         ActiveBadge(active: material.isActive),
                       ],
                       actions: [
+                        if (material.fileUrl.trim().isNotEmpty ||
+                            material.externalUrl.trim().isNotEmpty)
+                          AdminOutlineButton(
+                            label: material.materialType.toUpperCase() == 'VIDEO'
+                                ? 'Play Video'
+                                : material.materialType.toUpperCase() == 'LINK'
+                                ? 'Open Link'
+                                : 'Open Material',
+                            icon: material.materialType.toUpperCase() == 'VIDEO'
+                                ? Icons.play_circle_outline
+                                : Icons.open_in_new_outlined,
+                            onPressed: busy ? null : () => openMaterial(material),
+                          ),
                         GradientButton(
                           label: 'Edit Material',
                           icon: Icons.edit_outlined,
@@ -227,6 +268,13 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
                                   SizedBox(
                                     width: cardWidth,
                                     child: _InfoRow(
+                                      label: 'Teacher',
+                                      value: material.teacherName,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: cardWidth,
+                                    child: _InfoRow(
                                       label: 'Source',
                                       value: material.source,
                                     ),
@@ -257,8 +305,7 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
                                   SizedBox(
                                     width: cardWidth,
                                     child: _InfoRow(
-                                      label: 'Sequence',
-                                      value: '${material.sequence}',
+                                      label: 'Sequence',                                      value: '${material.sequence}',
                                     ),
                                   ),
                                   SizedBox(
@@ -517,8 +564,7 @@ class _EditMaterialDialogState
               Text(_formatDate(value)),
               IconButton(
                 tooltip: 'Choose $label',
-                onPressed: locked ? null : () => pick(from),
-                icon: const Icon(Icons.calendar_month_outlined),
+                onPressed: locked ? null : () => pick(from),                icon: const Icon(Icons.calendar_month_outlined),
               ),
               if (value != null)
                 IconButton(
@@ -717,4 +763,3 @@ String _formatDate(DateTime? value) {
   return '${two(d.day)}/${two(d.month)}/${d.year} '
       '${two(d.hour)}:${two(d.minute)}';
 }
-

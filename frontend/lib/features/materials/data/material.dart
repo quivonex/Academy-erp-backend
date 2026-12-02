@@ -7,6 +7,7 @@ class LearningMaterial {
     required this.materialType,
     required this.source,
     required this.fileKey,
+    required this.fileUrl,
     required this.externalUrl,
     required this.sequence,
     required this.isRequired,
@@ -15,6 +16,8 @@ class LearningMaterial {
     this.subjectName,
     this.chapterTitle,
     this.lessonTitle,
+    this.teacherUuid,
+    this.teacherName,
     this.durationSeconds,
     this.availableFrom,
     this.availableUntil,
@@ -34,7 +37,11 @@ class LearningMaterial {
   final String source;
 
   final String fileKey;
+  final String fileUrl;
   final String externalUrl;
+
+  final String? teacherUuid;
+  final String? teacherName;
 
   final int? durationSeconds;
   final int sequence;
@@ -47,8 +54,8 @@ class LearningMaterial {
   final bool isActive;
 
   factory LearningMaterial.fromJson(
-    Map<String, dynamic> json,
-  ) {
+      Map<String, dynamic> json,
+      ) {
     final course = json['course'];
     final courseName = json['course_name']?.toString() ??
         (course is Map ? course['name']?.toString() : null) ??
@@ -77,13 +84,16 @@ class LearningMaterial {
       materialType: json['material_type']?.toString() ?? '',
       source: json['source']?.toString() ?? '',
       fileKey: json['file_key']?.toString() ?? '',
+      fileUrl: json['file_url']?.toString() ?? '',
       externalUrl: json['external_url']?.toString() ?? '',
+      teacherUuid: json['teacher']?.toString(),
+      teacherName: json['teacher_name']?.toString(),
       durationSeconds: int.tryParse(
         json['duration_seconds']?.toString() ?? '',
       ),
       sequence: int.tryParse(
-            json['sequence']?.toString() ?? '1',
-          ) ??
+        json['sequence']?.toString() ?? '1',
+      ) ??
           1,
       availableFrom: _parseDate(
         json['available_from'],
@@ -109,8 +119,8 @@ class LearningMaterialPage {
   final List<LearningMaterial> results;
 
   factory LearningMaterialPage.fromJson(
-    Map<String, dynamic> json,
-  ) {
+      Map<String, dynamic> json,
+      ) {
     Map<String, dynamic> data = json;
     if (json['data'] is Map<String, dynamic>) {
       data = json['data'] as Map<String, dynamic>;
@@ -136,9 +146,9 @@ class LearningMaterialPage {
       results: list
           .map(
             (item) => LearningMaterial.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
-          )
+          Map<String, dynamic>.from(item as Map),
+        ),
+      )
           .toList(),
     );
   }

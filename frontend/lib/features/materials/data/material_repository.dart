@@ -15,8 +15,8 @@ class MaterialRepository {
   final Dio _dio;
 
   Future<T> _request<T>(
-    Future<T> Function() operation,
-  ) async {
+      Future<T> Function() operation,
+      ) async {
     try {
       return await operation();
     } on DioException catch (e) {
@@ -50,8 +50,8 @@ class MaterialRepository {
       });
 
   Future<LearningMaterial> detail(
-    String uuid,
-  ) =>
+      String uuid,
+      ) =>
       _request(() async {
         final response = await _dio.get<Map<String, dynamic>>(
           ApiUrls.materialDetail(uuid),
@@ -77,6 +77,7 @@ class MaterialRepository {
     String? chapterUuid,
     String? lessonUuid,
     String? liveClassUuid,
+    String? teacherUuid,
     int? durationSeconds,
     int sequence = 1,
     DateTime? availableFrom,
@@ -99,6 +100,7 @@ class MaterialRepository {
           if (chapterUuid != null) 'chapter_uuid': chapterUuid,
           if (lessonUuid != null) 'lesson_uuid': lessonUuid,
           if (liveClassUuid != null) 'live_class_uuid': liveClassUuid,
+          if (teacherUuid != null) 'teacher_uuid': teacherUuid,
           if (durationSeconds != null) 'duration_seconds': durationSeconds,
           if (availableFrom != null)
             'available_from': availableFrom.toUtc().toIso8601String(),
@@ -132,6 +134,7 @@ class MaterialRepository {
     required String title,
     required String description,
     required String externalUrl,
+    String? teacherUuid,
     int? durationSeconds,
     int sequence = 1,
     DateTime? availableFrom,
@@ -146,6 +149,7 @@ class MaterialRepository {
             'title': title.trim(),
             'description': description.trim(),
             'external_url': externalUrl.trim(),
+            'teacher_uuid': teacherUuid,
             'duration_seconds': durationSeconds,
             'sequence': sequence,
             'available_from': availableFrom?.toUtc().toIso8601String(),
@@ -163,8 +167,8 @@ class MaterialRepository {
       });
 
   Future<void> delete(
-    String uuid,
-  ) =>
+      String uuid,
+      ) =>
       _request(() async {
         await _dio.delete(
           ApiUrls.materialDetail(uuid),
@@ -177,3 +181,7 @@ final materialRepositoryProvider = Provider<MaterialRepository>((ref) {
     ref.watch(dioProvider),
   );
 });
+
+
+
+

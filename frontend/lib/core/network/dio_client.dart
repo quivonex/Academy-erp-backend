@@ -8,6 +8,8 @@ const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   // defaultValue: 'https://api.rolexacademy.in/api/v1',
   defaultValue: 'http://13.232.127.84/api/v1',
+
+
 );
 
 /// Builds the single Dio instance used by every repository.
