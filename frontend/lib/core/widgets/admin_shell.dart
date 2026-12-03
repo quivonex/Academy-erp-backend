@@ -88,7 +88,7 @@ class AdminShell extends ConsumerWidget {
       },
       child: Scaffold(
         backgroundColor: _ShellTheme.background,
-        drawer: isCompact ? Drawer(width: 264, child: sidebar(true)) : null,
+        drawer: isCompact ? Drawer(width: 280, child: sidebar(true)) : null,
         body: SafeArea(
           bottom: false,
           child: Row(
@@ -193,7 +193,7 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final width = expanded ? 264.0 : 72.0;
+    final width = expanded ? 280.0 : 72.0;
 
     return Container(
       width: width,
@@ -226,9 +226,9 @@ class _Sidebar extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: jakarta(
                                     textTheme.titleMedium?.copyWith(
-                                      fontSize: 12,
+                                      fontSize: 13.5,
                                       fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.4,
+                                      letterSpacing: -0.2,
                                       color: _ShellTheme.navy,
                                     ),
                                   ),
@@ -238,6 +238,8 @@ class _Sidebar extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: textTheme.labelMedium?.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                     color: _ShellTheme.muted,
                                   ),
                                 ),
@@ -252,12 +254,14 @@ class _Sidebar extends StatelessWidget {
             const Divider(height: 1, color: _ShellTheme.border),
             if (expanded)
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Text(
                   'Main menu',
                   style: textTheme.labelMedium?.copyWith(
+                    fontSize: 12.5,
                     color: _ShellTheme.muted,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
                   ),
                 ),
               )
@@ -305,7 +309,8 @@ class _Sidebar extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.labelMedium?.copyWith(
-                            color: _ShellTheme.muted,
+                            fontSize: 12.5,
+                            color: _ShellTheme.navy,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -357,29 +362,30 @@ class _NavTile extends StatelessWidget {
             context.go(item.route);
           },
           child: SizedBox(
-            height: 44,
+            height: 46,
             child: expanded
                 ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Row(
                       children: [
-                        Icon(item.icon, size: 20, color: fg),
-                        const SizedBox(width: 12),
+                        Icon(item.icon, size: 21, color: fg),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Text(
                             item.label,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.bodyMedium?.copyWith(
+                              fontSize: 14.5,
                               color: selected ? _ShellTheme.darkTeal : _ShellTheme.navy,
                               fontWeight:
-                                  selected ? FontWeight.w600 : FontWeight.w500,
+                                  selected ? FontWeight.w700 : FontWeight.w600,
                             ),
                           ),
                         ),
                         if (selected)
                           Container(
-                            width: 6,
-                            height: 6,
+                            width: 7,
+                            height: 7,
                             decoration: BoxDecoration(
                               color: _ShellTheme.primary,
                               shape: BoxShape.circle,
