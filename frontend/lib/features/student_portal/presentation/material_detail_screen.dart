@@ -156,7 +156,9 @@ class _MaterialDetailScreenState
         }
 
         final material = snapshot.data!;
-        final url = material['content_url']?.toString() ?? '';
+        final contentUrl = material['content_url']?.toString().trim() ?? '';
+        final fileUrl = material['file_url']?.toString().trim() ?? '';
+        final url = contentUrl.isNotEmpty ? contentUrl : fileUrl;
         final contentUri = Uri.tryParse(url);
 
         final hasContent = contentUri != null &&
@@ -165,7 +167,7 @@ class _MaterialDetailScreenState
             contentUri.host.isNotEmpty;
 
         final rawType = material['material_type']?.toString() ?? 'MATERIAL';
-        final isVideo = material['material_type'] == 'VIDEO';
+        final isVideo = rawType.toUpperCase() == 'VIDEO';
         final description = material['description']?.toString() ?? '';
 
         return StudentPageFrame(
@@ -179,6 +181,7 @@ class _MaterialDetailScreenState
             children: [
               if (hasContent && isVideo) ...[
                 TrackedVideoPlayer(
+                  key: ValueKey('${widget.materialUuid}:$url'),
                   materialUuid: widget.materialUuid,
                   url: url,
                   onProgressChanged: () {
@@ -298,8 +301,8 @@ class _MaterialDetailScreenState
                   final percentValue = completed
                       ? 100.0
                       : (double.tryParse(percentage) ?? 0)
-                          .clamp(0.0, 100.0)
-                          .toDouble();
+                      .clamp(0.0, 100.0)
+                      .toDouble();
 
                   return PremiumCard(
                     padding: const EdgeInsets.all(18),
@@ -313,7 +316,7 @@ class _MaterialDetailScreenState
                                   ? Icons.check_circle_rounded
                                   : Icons.donut_large_rounded,
                               background:
-                                  completed ? colors.successBg : null,
+                              completed ? colors.successBg : null,
                               foreground: completed ? colors.success : null,
                             ),
                             const SizedBox(width: 12),
@@ -329,8 +332,8 @@ class _MaterialDetailScreenState
                                     completed
                                         ? 'Completed'
                                         : requiresWatchedTime
-                                            ? 'Updates as you watch'
-                                            : 'Mark it done when finished',
+                                        ? 'Updates as you watch'
+                                        : 'Mark it done when finished',
                                     style: textTheme.bodySmall,
                                   ),
                                 ],
@@ -357,7 +360,7 @@ class _MaterialDetailScreenState
                             minHeight: 8,
                             backgroundColor: colors.primaryTonal,
                             color:
-                                completed ? colors.success : colors.primary,
+                            completed ? colors.success : colors.primary,
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -373,7 +376,7 @@ class _MaterialDetailScreenState
                               Expanded(
                                 child: Text(
                                   'Play the video above to update your '
-                                  'progress.',
+                                      'progress.',
                                   style: textTheme.bodySmall,
                                 ),
                               ),
@@ -406,8 +409,8 @@ class _MaterialDetailScreenState
                               completed
                                   ? 'Completed'
                                   : _saving
-                                      ? 'Saving...'
-                                      : 'Mark as completed',
+                                  ? 'Saving...'
+                                  : 'Mark as completed',
                             ),
                           ),
                       ],

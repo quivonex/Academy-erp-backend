@@ -18,39 +18,27 @@ class _TeachersTheme {
   static const mint = Color(0xFFDDF8EB);
   static const border = Color(0xFFCFEADF);
   static const muted = Color(0xFF58786F);
-  static const subtle = Color(0xFF78978D);
 }
 
-
 class TeachersListScreen extends ConsumerStatefulWidget {
-  const TeachersListScreen({
-    super.key,
-  });
+  const TeachersListScreen({super.key});
 
   @override
-  ConsumerState<TeachersListScreen> createState() =>
-      _TeachersListScreenState();
+  ConsumerState<TeachersListScreen> createState() => _TeachersListScreenState();
 }
 
 class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
   final searchController = TextEditingController();
-
   late Future<TeacherPage> result;
-
   String search = '';
-
   bool? activeFilter;
-
   String selectedDepartment = 'ALL';
-
   int page = 1;
-
   bool creating = false;
 
   @override
   void initState() {
     super.initState();
-
     reload();
   }
 
@@ -69,9 +57,7 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
   void applySearch() {
     setState(() {
       search = searchController.text.trim();
-
       page = 1;
-
       reload();
     });
   }
@@ -79,7 +65,6 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
   void changePage(int value) {
     setState(() {
       page = value;
-
       reload();
     });
   }
@@ -87,7 +72,6 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
   @override
   void dispose() {
     searchController.dispose();
-
     super.dispose();
   }
 
@@ -137,10 +121,8 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
-      color: const Color(0xFFF0FAF5),
+      color: _TeachersTheme.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -185,80 +167,126 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                     .toList();
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 22),
                   children: [
+                    // 1. HERO CARD
                     Padding(
                       padding: const EdgeInsets.only(bottom: 18),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [_TeachersTheme.deep, _TeachersTheme.teal, _TeachersTheme.aqua],
+                            colors: [
+                              _TeachersTheme.deep,
+                              _TeachersTheme.teal,
+                              _TeachersTheme.aqua,
+                            ],
                           ),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [BoxShadow(
-                            color: _TeachersTheme.teal.withValues(alpha: 0.14),
-                            blurRadius: 18,
-                            offset: const Offset(0, 7),
-                          )],
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [
+                            BoxShadow(
+                              color:
+                              _TeachersTheme.teal.withValues(alpha: 0.17),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            )
+                          ],
                         ),
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.co_present_rounded, color: Colors.white, size: 27),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Teachers', style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800, color: Colors.white,
-                                    letterSpacing: -0.4,
-                                  )),
-                                  const SizedBox(height: 3),
-                                  const Text('Faculty management', style: TextStyle(
-                                    color: Color(0xFFE0FAF7), fontSize: 11,
-                                  )),
-                                ],
-                              ),
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Teachers',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Manage your faculty directory',
+                                        style: TextStyle(
+                                            color: Color(0xFFE2FAF8),
+                                            fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: refresh,
+                                  tooltip: 'Refresh',
+                                  icon: const Icon(Icons.refresh_rounded,
+                                      color: Colors.white),
+                                ),
+                              ],
                             ),
-                            IconButton(
-                              tooltip: 'Refresh',
-                              onPressed: refresh,
-                              icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                            ),
-                            const SizedBox(width: 3),
-                            FilledButton.icon(
-                              onPressed: creating ? null : _openCreate,
-                              icon: const Icon(Icons.person_add_alt_1_rounded, size: 15),
-                              label: const Text('Add'),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: _TeachersTheme.deep,
-                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 11, vertical: 7),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white
+                                        .withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.20)),
+                                  ),
+                                  child: Text(
+                                    '${data != null ? activeHere.toString() : '…'} active',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12),
+                                  ),
+                                ),
+                                const Spacer(),
+                                FilledButton.icon(
+                                  onPressed: creating ? null : _openCreate,
+                                  icon: const Icon(
+                                      Icons.person_add_alt_1_rounded,
+                                      size: 17),
+                                  label: const Text('Add Teacher'),
+                                  style: FilledButton.styleFrom(
+                                    foregroundColor: _TeachersTheme.deep,
+                                    backgroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 11),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(12)),
+                                    textStyle: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ),
 
-// 2x2 / Responsive KPI grid matching screenshot
+                    // 2. KPI GRID
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final width = constraints.maxWidth;
-                        final columns = width < 600
-                            ? 2
-                            : width < 1000
-                            ? 2
-                            : 4;
-                        const gap = 12.0;
+                        final columns = width < 1000 ? 2 : 4;
+                        const gap = 10.0;
                         final cardWidth =
-                            (width - gap * (columns - 1)) / columns;
+                            (width - gap * (columns - 1)) / columns - 0.1;
 
                         return Wrap(
                           spacing: gap,
@@ -290,7 +318,7 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                                 showLiveDot: true,
                                 icon: Icons.verified_user_outlined,
                                 iconColor: const Color(0xFF059669),
-                                iconBg: const Color(0xFFDDF8EB),
+                                iconBg: const Color(0xFFDCFCE7),
                               ),
                             ),
                             SizedBox(
@@ -300,8 +328,8 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                                 value: data == null ? '…' : '$subjects',
                                 caption: 'On this page',
                                 icon: Icons.menu_book_outlined,
-                                iconColor: const Color(0xFF009E87),
-                                iconBg: const Color(0xFFDDF8EB),
+                                iconColor: const Color(0xFF9333EA),
+                                iconBg: const Color(0xFFF3E8FF),
                               ),
                             ),
                             SizedBox(
@@ -312,17 +340,18 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                                 valueSuffix: 'yrs',
                                 caption: 'On This Page',
                                 icon: Icons.workspace_premium_outlined,
-                                iconColor: const Color(0xFF009E87),
-                                iconBg: const Color(0xFFE4F9F7),
+                                iconColor: const Color(0xFF2563EB),
+                                iconBg: const Color(0xFFDBEAFE),
                               ),
                             ),
                           ],
                         );
                       },
                     ),
+
                     const SizedBox(height: 12),
 
-// Search bar with blue "Search" button matching screenshot
+                    // 3. SEARCH BAR
                     _TeacherSearchBar(
                       controller: searchController,
                       onSearch: applySearch,
@@ -335,67 +364,54 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                     ),
                     const SizedBox(height: 14),
 
-
-// Status filter pills (ALL | ACTIVE | INACTIVE)
-                    SizedBox(
-                      width: double.infinity,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _StatusPill(
-                            label: 'ALL',
-                            selected: activeFilter == null,
-                            onTap: () => _setFilter(null),
-                          ),
-                          const SizedBox(width: 10),
-                          _StatusPill(
-                            label: 'ACTIVE',
-                            selected: activeFilter == true,
-                            onTap: () => _setFilter(true),
-                          ),
-                          const SizedBox(width: 10),
-                          _StatusPill(
-                            label: 'INACTIVE',
-                            selected: activeFilter == false,
-                            onTap: () => _setFilter(false),
-                          ),
-                        ],
+                    // 4. FILTERS
+                    if (data != null) ...[
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _FilterPill(
+                              label: 'ALL',
+                              selected: activeFilter == null,
+                              onTap: () => _setFilter(null),
+                            ),
+                            const SizedBox(width: 8),
+                            _FilterPill(
+                              label: 'ACTIVE',
+                              selected: activeFilter == true,
+                              onTap: () => _setFilter(true),
+                            ),
+                            const SizedBox(width: 8),
+                            _FilterPill(
+                              label: 'INACTIVE',
+                              selected: activeFilter == false,
+                              onTap: () => _setFilter(false),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final dept in departments) ...[
+                              _DepartmentPill(
+                                label: dept == 'ALL' ? 'All Departments' : dept,
+                                selected: activeDept == dept,
+                                onTap: () => setState(
+                                      () => selectedDepartment = dept,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
 
-                    const SizedBox(height: 12),
-
-// Department filter - Center aligned
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minWidth: constraints.maxWidth,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                for (final dept in departments) ...[
-                                  _DepartmentPill(
-                                    label: dept == 'ALL' ? 'All Departments' : dept,
-                                    selected: activeDept == dept,
-                                    onTap: () => setState(
-                                          () => selectedDepartment = dept,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                ],
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: 12),
-
+                    // 5. LIST
                     if (state != null)
                       state
                     else if (filteredRows.isEmpty)
@@ -407,9 +423,18 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                     else ...[
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            final columns = constraints.maxWidth >= 1000 ? 4 : 2;
+                            // Mobile var 1, Tablet var 2, Desktop var 4 columns
+                            final columns = constraints.maxWidth < 600
+                                ? 1
+                                : constraints.maxWidth >= 1000
+                                    ? 4
+                                    : 2;
+
                             const gap = 10.0;
-                            final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                            final width =
+                                (constraints.maxWidth - gap * (columns - 1)) /
+                                    columns;
+
                             return Wrap(
                               spacing: gap,
                               runSpacing: gap,
@@ -420,7 +445,8 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                                     child: _TeacherDirectoryCard(
                                       teacher: teacher,
                                       onTap: () async {
-                                        await context.push('/teachers/${teacher.uuid}');
+                                        await context
+                                            .push('/teachers/${teacher.uuid}');
                                         if (mounted) refresh();
                                       },
                                     ),
@@ -438,9 +464,9 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
                         ),
                       ],
 
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
 
-// Bottom Scheduling Tip card matching screenshot
+                    // 6. BOTTOM TIP CARD
                     const _SchedulingTipCard(),
                   ],
                 );
@@ -453,7 +479,9 @@ class _TeachersListScreenState extends ConsumerState<TeachersListScreen> {
   }
 }
 
-
+// ----------------------------------------------------------------------------
+// STAT CARD
+// ----------------------------------------------------------------------------
 class _TeacherStatCard extends StatelessWidget {
   const _TeacherStatCard({
     required this.label,
@@ -474,8 +502,6 @@ class _TeacherStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-// Keep the existing API values, labels, and responsive grid unchanged.
-// Give each metric its own accent while retaining the Rolex Academy theme.
     final Color accent;
     final Color tint;
     if (label == 'Active On Page') {
@@ -494,9 +520,10 @@ class _TeacherStatCard extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 165;
+        final compact = constraints.maxWidth < 170;
+
         return Container(
-          constraints: const BoxConstraints(minHeight: 137),
+          height: 145,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: Colors.white,
@@ -504,145 +531,146 @@ class _TeacherStatCard extends StatelessWidget {
             border: Border.all(color: _TeachersTheme.border),
             boxShadow: [
               BoxShadow(
-                color: accent.withValues(alpha: 0.10),
+                color: _TeachersTheme.deep.withValues(alpha: 0.07),
                 blurRadius: 16,
                 offset: const Offset(0, 5),
               ),
             ],
           ),
-          child: Stack(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  compact ? 9 : 12,
-                  11,
-                  compact ? 9 : 12,
-                  15,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  value,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: accent,
-                                    fontSize: compact ? 23 : 29,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -1,
-                                    height: 1.12,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    compact ? 10 : 15,
+                    10,
+                    compact ? 10 : 15,
+                    8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: 40,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      value,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: compact ? 27 : 31,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1,
+                                        letterSpacing: -0.8,
+                                        color: accent,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                              if (valueSuffix != null) ...[
-                                const SizedBox(width: 3),
-                                Text(
-                                  valueSuffix!,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: accent,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          width: compact ? 30 : 36,
-                          height: compact ? 30 : 36,
-                          decoration: BoxDecoration(
-                            color: tint,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            icon,
-                            color: accent,
-                            size: compact ? 17 : 20,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 9),
-                    Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: compact ? 12 : 14,
-                        fontWeight: FontWeight.w800,
-                        color: _TeachersTheme.navy,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tint,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: showLiveDot
-                                  ? const Color(0xFF059669)
-                                  : accent,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              caption,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: _TeachersTheme.navy,
-                                height: 1.2,
+                                  if (valueSuffix != null) ...[
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      valueSuffix!,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: accent,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 5),
+                            Container(
+                              width: compact ? 36 : 40,
+                              height: compact ? 36 : 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: tint,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                icon,
+                                color: accent,
+                                size: compact ? 20 : 23,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  height: 5,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [accent.withValues(alpha: 0.72), accent],
-                    ),
+                      const SizedBox(height: 5),
+                      SizedBox(
+                        height: 36,
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: Text(
+                            label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: _TeachersTheme.navy,
+                              fontSize: compact ? 13 : 14,
+                              height: 1.2,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        constraints: const BoxConstraints(minHeight: 29),
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: tint,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color:
+                                showLiveDot ? const Color(0xFF059669) : accent,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                caption,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: compact ? 10 : 11,
+                                  height: 1.15,
+                                  color: _TeachersTheme.navy,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+              Container(
+                height: 5,
+                color: accent,
               ),
             ],
           ),
@@ -652,6 +680,9 @@ class _TeacherStatCard extends StatelessWidget {
   }
 }
 
+// ----------------------------------------------------------------------------
+// SEARCH BAR & FILTERS
+// ----------------------------------------------------------------------------
 class _TeacherSearchBar extends StatelessWidget {
   const _TeacherSearchBar({
     required this.controller,
@@ -666,28 +697,35 @@ class _TeacherSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+      padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFCFEADF)),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: _TeachersTheme.border),
+        boxShadow: [
+          BoxShadow(
+              color: _TeachersTheme.teal.withValues(alpha: .04),
+              blurRadius: 12,
+              offset: const Offset(0, 3))
+        ],
       ),
       child: Row(
         children: [
           const Icon(
             Icons.search_rounded,
             size: 20,
-            color: Color(0xFF78978D),
+            color: _TeachersTheme.teal,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: TextField(
               controller: controller,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => onSearch(),
+              style: const TextStyle(fontSize: 13, color: _TeachersTheme.navy),
               decoration: const InputDecoration(
                 hintText: 'Search by name, employee ID or phone…',
-                hintStyle: TextStyle(color: Color(0xFF78978D), fontSize: 14),
+                hintStyle: TextStyle(color: _TeachersTheme.muted, fontSize: 12),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: 10),
@@ -699,25 +737,28 @@ class _TeacherSearchBar extends StatelessWidget {
               onPressed: onClear,
               icon: const Icon(
                 Icons.close_rounded,
-                size: 18,
-                color: Color(0xFF78978D),
+                size: 17,
+                color: _TeachersTheme.muted,
               ),
               visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              padding: EdgeInsets.zero,
             ),
           const SizedBox(width: 4),
           FilledButton(
             onPressed: onSearch,
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF009E87),
+              backgroundColor: _TeachersTheme.teal,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              minimumSize: const Size(0, 38),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(11),
               ),
             ),
             child: const Text(
               'Search',
-              style: TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
             ),
           ),
         ],
@@ -726,8 +767,8 @@ class _TeacherSearchBar extends StatelessWidget {
   }
 }
 
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -738,27 +779,29 @@ class _StatusPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? const Color(0xFF009E87) : const Color(0xFFDDF8EB),
+  Widget build(BuildContext context) => Material(
+    color: selected ? _TeachersTheme.teal : Colors.white,
+    borderRadius: BorderRadius.circular(999),
+    child: InkWell(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: selected ? Colors.white : const Color(0xFF58786F),
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-            ),
-          ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+              color: selected ? _TeachersTheme.teal : _TeachersTheme.border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+              fontSize: 11,
+              color: selected ? Colors.white : _TeachersTheme.navy,
+              fontWeight: FontWeight.w700),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _DepartmentPill extends StatelessWidget {
@@ -775,18 +818,17 @@ class _DepartmentPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? const Color(0xFFDDF8EB) : Colors.white,
+      color: selected ? _TeachersTheme.teal : Colors.white,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color:
-              selected ? const Color(0xFFBCE9E6) : const Color(0xFFCFEADF),
+              color: selected ? _TeachersTheme.teal : _TeachersTheme.border,
             ),
           ),
           child: Row(
@@ -797,7 +839,7 @@ class _DepartmentPill extends StatelessWidget {
                   width: 6,
                   height: 6,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF009E87),
+                    color: Colors.white,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -805,12 +847,10 @@ class _DepartmentPill extends StatelessWidget {
               ],
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected
-                      ? const Color(0xFF009E87)
-                      : const Color(0xFF58786F),
-                  fontWeight:
-                  selected ? FontWeight.w700 : FontWeight.w500,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: selected ? Colors.white : _TeachersTheme.navy,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -821,6 +861,166 @@ class _DepartmentPill extends StatelessWidget {
   }
 }
 
+// ----------------------------------------------------------------------------
+// TEACHER CARD (UPDATED TO MATCH COURSE CARD)
+// ----------------------------------------------------------------------------
+class _TeacherDirectoryCard extends StatelessWidget {
+  const _TeacherDirectoryCard({required this.teacher, required this.onTap});
+  final Teacher teacher;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final name = teacher.fullName.trim().isEmpty
+        ? teacher.employeeId
+        : teacher.fullName;
+    final avatarText = adminInitials(name);
+
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(10), // Compact padding
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _TeachersTheme.border),
+            boxShadow: [
+              BoxShadow(
+                color: _TeachersTheme.deep.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _TeachersTheme.teal,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      avatarText,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          softWrap: true,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            height: 1.2,
+                            color: _TeachersTheme.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          teacher.employeeId,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: _TeachersTheme.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Container(
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: teacher.isActive
+                          ? const Color(0xFFDCFCE7)
+                          : const Color(0xFFF2FBF6),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: teacher.isActive
+                            ? const Color(0xFF16A34A)
+                            : _TeachersTheme.muted,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                decoration: BoxDecoration(
+                  color: _TeachersTheme.mint,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.workspace_premium_outlined,
+                      size: 14,
+                      color: _TeachersTheme.deep,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        '${teacher.experienceYears} yrs exp',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: _TeachersTheme.deep,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: Color(0xFF7C999B),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ----------------------------------------------------------------------------
+// EMPTY STATE & TIP CARD
+// ----------------------------------------------------------------------------
 class _EmptyTeachersCard extends StatelessWidget {
   const _EmptyTeachersCard({
     required this.creating,
@@ -841,46 +1041,23 @@ class _EmptyTeachersCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFCFEADF)),
+        border: Border.all(color: _TeachersTheme.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFDDF8EB),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.person_outline_rounded,
-                  size: 36,
-                  color: Color(0xFF009E87),
-                ),
-              ),
-              Positioned(
-                right: -2,
-                bottom: -2,
-                child: Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF009E87),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  child: const Icon(
-                    Icons.search_rounded,
-                    size: 13,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
+          Container(
+            width: 72,
+            height: 72,
+            decoration: const BoxDecoration(
+              color: _TeachersTheme.mint,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.person_outline_rounded,
+              size: 36,
+              color: _TeachersTheme.teal,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
@@ -888,7 +1065,7 @@ class _EmptyTeachersCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF173D36),
+              color: _TeachersTheme.navy,
             ),
           ),
           const SizedBox(height: 8),
@@ -898,7 +1075,7 @@ class _EmptyTeachersCard extends StatelessWidget {
               'Try another search or status filter, or onboard your first teacher to assign courses and timetables.',
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF58786F),
+                color: _TeachersTheme.muted,
                 height: 1.45,
               ),
             ),
@@ -911,7 +1088,7 @@ class _EmptyTeachersCard extends StatelessWidget {
               icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
               label: const Text('Onboard New Faculty'),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF009E87),
+                backgroundColor: _TeachersTheme.teal,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -929,7 +1106,7 @@ class _EmptyTeachersCard extends StatelessWidget {
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: const Text('Reset active filters'),
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF58786F),
+              foregroundColor: _TeachersTheme.muted,
               textStyle: textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -949,26 +1126,26 @@ class _SchedulingTipCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: const Color(0xFFF2FBF6),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFCFEADF)),
+        border: Border.all(color: _TeachersTheme.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
-              color: const Color(0xFFDDF8EB),
+              color: _TeachersTheme.mint,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.lightbulb_outline_rounded,
-              size: 17,
-              color: Color(0xFF009E87),
+              size: 18,
+              color: _TeachersTheme.teal,
             ),
           ),
           const SizedBox(width: 12),
@@ -980,7 +1157,7 @@ class _SchedulingTipCard extends StatelessWidget {
                   'Scheduling Tip',
                   style: textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF173D36),
+                    color: _TeachersTheme.navy,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -988,7 +1165,7 @@ class _SchedulingTipCard extends StatelessWidget {
                   TextSpan(
                     text: 'Assign teachers to courses in the ',
                     style: textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF58786F),
+                      color: _TeachersTheme.muted,
                       height: 1.4,
                     ),
                     children: const [
@@ -996,7 +1173,7 @@ class _SchedulingTipCard extends StatelessWidget {
                         text: 'Courses',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF58786F),
+                          color: _TeachersTheme.muted,
                         ),
                       ),
                       TextSpan(
@@ -1015,83 +1192,11 @@ class _SchedulingTipCard extends StatelessWidget {
   }
 }
 
-class _TeacherDirectoryCard extends StatelessWidget {
-  const _TeacherDirectoryCard({required this.teacher, required this.onTap});
-  final Teacher teacher;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = teacher.fullName.trim().isEmpty ? teacher.employeeId : teacher.fullName;
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(15),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 175),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: _TeachersTheme.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Container(
-                  width: 34, height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: _TeachersTheme.mint,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(adminInitials(name), style: const TextStyle(
-                    color: _TeachersTheme.teal,
-                    fontWeight: FontWeight.w800, fontSize: 12,
-                  )),
-                ),
-                const Spacer(),
-                Icon(teacher.isActive ? Icons.check_circle_rounded : Icons.pause_circle_outline_rounded,
-                    color: teacher.isActive ? _TeachersTheme.teal : _TeachersTheme.muted, size: 18),
-              ]),
-              const SizedBox(height: 8),
-              Text(name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _TeachersTheme.navy, fontSize: 13,
-                      fontWeight: FontWeight.w800, height: 1.2)),
-              const SizedBox(height: 4),
-              Text(teacher.employeeId, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: _TeachersTheme.teal, fontSize: 11,
-                      fontWeight: FontWeight.w700)),
-              if (teacher.specialization.trim().isNotEmpty) ...[
-                const SizedBox(height: 5),
-                Text(teacher.specialization, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _TeachersTheme.muted, fontSize: 11)),
-              ],
-              const SizedBox(height: 7),
-              Row(children: [
-                const Icon(Icons.workspace_premium_outlined, size: 13, color: _TeachersTheme.teal),
-                const SizedBox(width: 4),
-                Expanded(child: Text('${teacher.experienceYears} yrs', maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _TeachersTheme.navy, fontSize: 11))),
-                const Icon(Icons.chevron_right_rounded, size: 17, color: _TeachersTheme.teal),
-              ]),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
+// ----------------------------------------------------------------------------
+// DIALOGS
+// ----------------------------------------------------------------------------
 class _CreateTeacherDialog extends StatefulWidget {
-  const _CreateTeacherDialog(
-      this.repository,
-      );
-
+  const _CreateTeacherDialog(this.repository);
   final TeacherRepository repository;
 
   @override
@@ -1109,6 +1214,26 @@ class _CreateTeacherDialogState extends State<_CreateTeacherDialog> {
   final specialization = TextEditingController();
   final experience = TextEditingController(text: '0');
   final address = TextEditingController();
+
+  String gender = '';
+  DateTime? joinedDate;
+
+  String? get joinedDateValue => joinedDate == null
+      ? null
+      : '${joinedDate!.year.toString().padLeft(4, '0')}-'
+      '${joinedDate!.month.toString().padLeft(2, '0')}-'
+      '${joinedDate!.day.toString().padLeft(2, '0')}';
+
+  Future<void> pickJoinedDate() async {
+    if (saving) return;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: joinedDate ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100, 12, 31),
+    );
+    if (mounted && picked != null) setState(() => joinedDate = picked);
+  }
 
   bool saving = false;
   String? error;
@@ -1144,6 +1269,8 @@ class _CreateTeacherDialogState extends State<_CreateTeacherDialog> {
         lastName: lastName.text,
         email: email.text,
         phone: phone.text,
+        gender: gender,
+        joinedDate: joinedDateValue,
         qualification: qualification.text,
         specialization: specialization.text,
         experienceYears: years,
@@ -1249,6 +1376,52 @@ class _CreateTeacherDialogState extends State<_CreateTeacherDialog> {
               controller: phone,
               maxLength: 20,
               keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: 12),
+            FieldLabel(
+              label: 'Gender',
+              child: DropdownButtonFormField<String>(
+                value: gender,
+                isExpanded: true,
+                decoration: adminFieldDecoration(context),
+                items: const [
+                  DropdownMenuItem(value: '', child: Text('Not specified')),
+                  DropdownMenuItem(value: 'MALE', child: Text('Male')),
+                  DropdownMenuItem(value: 'FEMALE', child: Text('Female')),
+                  DropdownMenuItem(value: 'OTHER', child: Text('Other')),
+                ],
+                onChanged: saving
+                    ? null
+                    : (value) => setState(() => gender = value ?? ''),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FieldLabel(
+              label: 'Joined Date',
+              child: InputDecorator(
+                decoration: adminFieldDecoration(context),
+                child: Row(children: [
+                  Expanded(
+                    child: TextButton.icon(
+                      onPressed: saving ? null : pickJoinedDate,
+                      icon: const Icon(Icons.calendar_today_outlined,
+                          size: 18),
+                      label: Text(joinedDate == null
+                          ? 'Select date (optional)'
+                          : MaterialLocalizations.of(context)
+                          .formatMediumDate(joinedDate!)),
+                    ),
+                  ),
+                  if (joinedDate != null)
+                    IconButton(
+                      tooltip: 'Clear date',
+                      onPressed: saving
+                          ? null
+                          : () => setState(() => joinedDate = null),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                ]),
+              ),
             ),
             const SizedBox(height: 12),
             field(

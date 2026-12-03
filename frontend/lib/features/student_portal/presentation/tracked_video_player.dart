@@ -229,6 +229,9 @@ class _TrackedVideoPlayerState
       await _controller.pause();
       await _saveProgress();
     } else {
+      if (_controller.value.position >= _controller.value.duration) {
+        await _seek(Duration.zero);
+      }
       _previousPositionMilliseconds =
           _controller.value.position.inMilliseconds;
       await _controller.play();
@@ -255,7 +258,7 @@ class _TrackedVideoPlayerState
         materialUuid: widget.materialUuid,
         watchedSeconds: watchedSeconds,
         lastPositionSeconds: positionSeconds,
-      ));
+      ).then<void>((_) {}, onError: (Object _, StackTrace __) {}));
     }
 
     super.dispose();
@@ -480,6 +483,10 @@ class _PlayerControlsState extends State<_PlayerControls> {
             onTap: () { if (visible && value.isPlaying) { setState(() => _visible = false); } else { _show(); } },
             onDoubleTapDown: (details) => _tapX = details.localPosition.dx,
             onDoubleTap: () { _show(); widget.onSkip(_tapX < constraints.maxWidth / 2 ? -10 : 10); }),
+        if (value.isBuffering)
+          const IgnorePointer(
+            child: Center(child: CircularProgressIndicator(color: Color(0xFF20BDB5))),
+          ),
         if (visible) ...[
           IgnorePointer(child: ColoredBox(color: Colors.black38)),
           Align(alignment: Alignment.center, child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -489,17 +496,20 @@ class _PlayerControlsState extends State<_PlayerControls> {
           ])),
           Positioned(top: 0, right: 0, child: _button(Icons.settings, 'Playback settings', _settings)),
           Positioned(bottom: 0, left: 0, right: 0, child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SliderTheme(data: SliderTheme.of(context).copyWith(trackHeight: 3, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5)),
-                child: Slider(activeColor: const Color(0xFF20BDB5), min: 0, max: duration > 0 ? duration : 1.0,
-                    value: (_drag ?? value.position.inMilliseconds.toDouble()).clamp(0.0, duration > 0 ? duration : 1.0).toDouble(),
-                    onChanged: (v) { _hideTimer?.cancel(); setState(() => _drag = v); },
-                    onChangeEnd: (v) async { await widget.onSeek(Duration(milliseconds: v.round())); if (mounted) { setState(() => _drag = null); _show(); } })),
-            Row(children: [
+            SizedBox(
+              height: 18,
+              child: SliderTheme(data: SliderTheme.of(context).copyWith(trackHeight: 3, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5)),
+                  child: Slider(activeColor: const Color(0xFF20BDB5), min: 0, max: duration > 0 ? duration : 1.0,
+                      value: (_drag ?? value.position.inMilliseconds.toDouble()).clamp(0.0, duration > 0 ? duration : 1.0).toDouble(),
+                      onChanged: (v) { _hideTimer?.cancel(); setState(() => _drag = v); },
+                      onChangeEnd: (v) async { await widget.onSeek(Duration(milliseconds: v.round())); if (mounted) { setState(() => _drag = null); _show(); } })),
+            ),
+            SizedBox(height: 32, child: Row(children: [
               const SizedBox(width: 8),
               Expanded(child: Text('${widget.clock(value.position)} / ${widget.clock(value.duration)}', style: const TextStyle(color: Colors.white, fontSize: 12))),
               _button(value.volume == 0 ? Icons.volume_off : Icons.volume_up, 'Mute / Unmute', () => widget.controller.setVolume(value.volume == 0 ? 1 : 0)),
               _button(widget.fullScreen ? Icons.fullscreen_exit : Icons.fullscreen, 'Full screen', () { if (widget.fullScreen) { Navigator.of(context).pop(); } else { widget.onFullScreen(); } }),
-            ]),
+            ])),
           ])),
         ],
       ],

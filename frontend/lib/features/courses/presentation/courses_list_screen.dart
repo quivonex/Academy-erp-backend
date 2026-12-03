@@ -1108,6 +1108,10 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
   final code = TextEditingController();
   final description = TextEditingController();
   final price = TextEditingController(text: '0.00');
+  final offerPrice = TextEditingController();
+  bool isActive = true;
+  bool isPublished = false;
+  bool isPurchasableOnline = false;
   final durationMonths = TextEditingController();
   final accessDays = TextEditingController();
   final featuredOrder = TextEditingController(text: '0');
@@ -1222,6 +1226,7 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
     code.dispose();
     description.dispose();
     price.dispose();
+    offerPrice.dispose();
     durationMonths.dispose();
     accessDays.dispose();
     featuredOrder.dispose();
@@ -1250,6 +1255,7 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
         code: code.text.trim().isEmpty ? generatedCode : code.text,
         description: description.text,
         price: price.text.trim(),
+        offerPrice: offerPrice.text.trim().isEmpty ? null : offerPrice.text.trim(),
         deliveryMode: mode,
         categoryUuid: selectedCategory?.uuid,
         durationMonths: durationMonths.text.trim().isEmpty
@@ -1258,9 +1264,9 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
         accessDurationDays: accessDays.text.trim().isEmpty
             ? null
             : int.parse(accessDays.text.trim()),
-        isActive: true,
-        isPublished: false,
-        isPurchasableOnline: false,
+        isActive: isActive,
+        isPublished: isPublished,
+        isPurchasableOnline: isPurchasableOnline,
         isFeatured: isFeatured,
         isCertificateEnabled: isCertificateEnabled,
         certificateRequiredWatchPercentage:
@@ -1396,6 +1402,27 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
                 validator: validatePrice,
               ),
               const SizedBox(height: 10),
+              TextFormField(
+                controller: offerPrice,
+                enabled: !saving,
+                decoration: const InputDecoration(
+                  labelText: 'Offer price (₹, optional)',
+                  helperText: 'Leave empty if there is no discount.',
+                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                validator: (value) {
+                  final text = (value ?? '').trim();
+                  if (text.isEmpty) return null;
+                  final issue = validatePrice(text);
+                  if (issue != null) return issue;
+                  final mrp = double.tryParse(price.text.trim());
+                  if (mrp != null && double.parse(text) > mrp) {
+                    return 'Offer price cannot exceed course fee';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 10),
               ExpansionTile(
                 maintainState: true,
                 title: const Text('Advanced settings'),
@@ -1454,6 +1481,25 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
                         : (value) => setState(() => mode = value ?? mode),
                   ),
                   const SizedBox(height: 10),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Active Course'),
+                    value: isActive,
+                    onChanged: saving ? null : (value) => setState(() => isActive = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Publish Course'),
+                    subtitle: const Text('Make this course visible in the public catalogue.'),
+                    value: isPublished,
+                    onChanged: saving ? null : (value) => setState(() => isPublished = value),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Allow Online Purchase'),
+                    value: isPurchasableOnline,
+                    onChanged: saving ? null : (value) => setState(() => isPurchasableOnline = value),
+                  ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Enable Course Certificate'),
@@ -1515,7 +1561,7 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  'Save a draft first. Add subjects, chapters, lessons and materials on the course page, then preview and publish.',
+                  'Keep Publish Course off to save a draft. Add subjects, chapters, lessons and materials on the course page.',
                 ),
               ),
               if (error != null)
@@ -1538,7 +1584,7 @@ class CreateCourseDialogState extends ConsumerState<CreateCourseDialog> {
           child: const Text('Cancel'),
         ),
         GradientButton(
-          label: 'Create draft',
+          label: isPublished ? 'Create course' : 'Create draft',
           icon: Icons.check_rounded,
           loading: saving,
           onPressed: saving || loadingCategories ? null : save,

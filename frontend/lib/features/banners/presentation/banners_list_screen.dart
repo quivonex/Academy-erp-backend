@@ -69,15 +69,112 @@ class _BannersListScreenState extends ConsumerState<BannersListScreen> {
           final linked = rows.where((b) => b.courseName != null && b.courseName!.trim().isNotEmpty).length;
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 22),
             children: [
-              _BannerHero(onRefresh: refresh, onCreate: _openCreate),
-              const SizedBox(height: 18),
+              // 1. HERO CARD
+              Padding(
+                padding: const EdgeInsets.only(bottom: 18),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        _BannerTheme.darkTeal,
+                        _BannerTheme.primary,
+                        _BannerTheme.aqua,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _BannerTheme.primary.withValues(alpha: 0.17),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      )
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Banners',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Manage student explore banners',
+                                  style: TextStyle(
+                                      color: Color(0xFFE2FAF8),
+                                      fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: refresh,
+                            tooltip: 'Refresh',
+                            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                            ),
+                            child: Text(
+                              '${data != null ? data.count.toString() : '…'} total',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12),
+                            ),
+                          ),
+                          const Spacer(),
+                          FilledButton.icon(
+                            onPressed: _openCreate,
+                            icon: const Icon(Icons.add_rounded, size: 17),
+                            label: const Text('Add Banner'),
+                            style: FilledButton.styleFrom(
+                              foregroundColor: _BannerTheme.darkTeal,
+                              backgroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // 2. KPI GRID
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final columns = constraints.maxWidth >= 900 ? 4 : constraints.maxWidth < 340 ? 1 : 2;
-                  const gap = 12.0;
-                  final cardWidth = (constraints.maxWidth - (columns - 1) * gap) / columns;
+                  final width = constraints.maxWidth;
+                  final columns = width < 1000 ? 2 : 4;
+                  const gap = 10.0;
+                  final cardWidth = (width - gap * (columns - 1)) / columns - 0.1;
+
                   return Wrap(
                     spacing: gap,
                     runSpacing: gap,
@@ -122,56 +219,48 @@ class _BannersListScreenState extends ConsumerState<BannersListScreen> {
                           value: data == null ? '…' : '$linked',
                           caption: 'On this page',
                           icon: Icons.link_rounded,
-                          iconColor: _BannerTheme.primary,
-                          iconBg: _BannerTheme.mint,
+                          iconColor: const Color(0xFF9333EA),
+                          iconBg: const Color(0xFFF3E8FF),
                         ),
                       ),
                     ],
                   );
                 },
               ),
-              const SizedBox(height: 24),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 8,
+
+              const SizedBox(height: 14),
+
+              // 3. LIST HEADER
+              Row(
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.image_outlined, color: _BannerTheme.primary, size: 20),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Banner Library',
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _BannerTheme.navy),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                        decoration: BoxDecoration(color: _BannerTheme.mint, borderRadius: BorderRadius.circular(20)),
-                        child: Text(data == null ? '…' : '${data.count}',
-                            style: const TextStyle(color: _BannerTheme.darkTeal, fontSize: 12, fontWeight: FontWeight.w700)),
-                      ),
-                    ],
+                  const Expanded(
+                    child: Text(
+                      'Banner Library',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: _BannerTheme.navy),
+                    ),
                   ),
-                  const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.swap_vert_rounded, size: 16, color: _BannerTheme.muted),
-                      SizedBox(width: 4),
-                      Text('Display order', style: TextStyle(color: _BannerTheme.muted, fontSize: 12)),
-                    ],
-                  ),
+                  if (data != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(color: _BannerTheme.mint, borderRadius: BorderRadius.circular(20)),
+                      child: Text('${data.count}',
+                          style: const TextStyle(color: _BannerTheme.darkTeal, fontSize: 12, fontWeight: FontWeight.w700)),
+                    ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+
+              // 4. LIST
               if (state != null)
                 state
               else if (rows.isEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-                  decoration: _BannerTheme.card(),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _BannerTheme.border),
+                  ),
                   child: Column(
                     children: [
                       const Icon(Icons.add_photo_alternate_outlined, color: _BannerTheme.primary, size: 48),
@@ -190,44 +279,46 @@ class _BannersListScreenState extends ConsumerState<BannersListScreen> {
                     ],
                   ),
                 )
-              else
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = constraints.maxWidth >= 950 ? 3 : constraints.maxWidth >= 600 ? 2 : 1;
-                    const gap = 16.0;
-                    final cardWidth = (constraints.maxWidth - (columns - 1) * gap) / columns;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        for (final banner in rows)
-                          SizedBox(
-                            width: cardWidth,
-                            child: _BannerCard(
-                              banner: banner,
-                              schedule: [_date(banner.startsAt), _date(banner.endsAt)]
-                                  .where((d) => d.isNotEmpty)
-                                  .join(' → '),
-                              onTap: () async {
-                                await context.push('/banners/${banner.uuid}');
-                                if (mounted) refresh();
-                              },
+              else ...[
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final columns = constraints.maxWidth >= 1000 ? 3 : constraints.maxWidth >= 600 ? 2 : 1;
+                      const gap = 12.0;
+                      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final banner in rows)
+                            SizedBox(
+                              width: width,
+                              child: _BannerCard(
+                                banner: banner,
+                                schedule: [_date(banner.startsAt), _date(banner.endsAt)]
+                                    .where((d) => d.isNotEmpty)
+                                    .join(' → '),
+                                onTap: () async {
+                                  await context.push('/banners/${banner.uuid}');
+                                  if (mounted) refresh();
+                                },
+                              ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              if (state == null && data != null && (data.count > 20 || page > 1)) ...[
-                const SizedBox(height: 18),
-                AdminPager(
-                  page: page,
-                  pageSize: 20,
-                  total: data.count,
-                  noun: 'banners',
-                  onPage: (next) => setState(() { page = next; reload(); }),
-                ),
-              ],
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  AdminPager(
+                    page: page,
+                    pageSize: 20,
+                    total: data!.count,
+                    noun: 'banners',
+                    onPage: (next) => setState(() {
+                      page = next;
+                      reload();
+                    }),
+                  ),
+                ],
             ],
           );
         },
@@ -242,80 +333,9 @@ class _BannerTheme {
   static const darkTeal = Color(0xFF007D69);
   static const navy = Color(0xFF173D36);
   static const mint = Color(0xFFDDF8EB);
-  static const background = Color(0xFFF5FCF8);
+  static const background = Color(0xFFF0FAF5);
   static const muted = Color(0xFF58786F);
-  static const border = Color(0xFFE0EFE8);
-
-  static BoxDecoration card() => BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: border),
-    boxShadow: [
-      BoxShadow(color: darkTeal.withOpacity(0.045), blurRadius: 18, offset: const Offset(0, 6)),
-    ],
-  );
-}
-
-class _BannerHero extends StatelessWidget {
-  const _BannerHero({required this.onRefresh, required this.onCreate});
-  final VoidCallback onRefresh;
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF008C78), _BannerTheme.primary, Color(0xFF38C6A7)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: _BannerTheme.primary.withOpacity(0.18), blurRadius: 24, offset: const Offset(0, 9))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.16), borderRadius: BorderRadius.circular(30)),
-                child: const Text('STUDENT EXPLORE',
-                    style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 1, fontWeight: FontWeight.w800)),
-              ),
-              const Spacer(),
-              IconButton.filledTonal(
-                onPressed: onRefresh,
-                tooltip: 'Refresh banners',
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                style: IconButton.styleFrom(backgroundColor: Colors.white.withOpacity(0.18)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 19),
-          const Text('Banners', style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 7),
-          Text('Manage promotional banners displayed on the student Explore page.',
-              style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13, height: 1.45)),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: onCreate,
-            icon: const Icon(Icons.add_rounded, size: 19),
-            label: const Text('Add Banner'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: _BannerTheme.darkTeal,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-              textStyle: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  static const border = Color(0xFFCFEADF);
 }
 
 class _BannerStatCard extends StatelessWidget {
@@ -330,7 +350,6 @@ class _BannerStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Keep number, title and status aligned across every statistics card.
     final key = label.toLowerCase();
     Color accent = const Color(0xFF009E87);
     Color tint = const Color(0xFFDDF8EB);
@@ -348,60 +367,140 @@ class _BannerStatCard extends StatelessWidget {
     }
 
     return LayoutBuilder(builder: (context, constraints) {
-      final compact = constraints.maxWidth < 165;
-      final inset = compact ? 10.0 : 14.0;
+      final compact = constraints.maxWidth < 170;
 
       return Container(
-        height: 172, width: double.infinity, clipBehavior: Clip.antiAlias,
+        height: 145,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE0EFE8)),
-          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: 0.045),
-              blurRadius: 15, offset: const Offset(0, 4))],
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: _BannerTheme.border),
+          boxShadow: [
+            BoxShadow(
+              color: _BannerTheme.darkTeal.withValues(alpha: 0.07),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
-        child: Column(children: [
-          Expanded(child: Padding(
-            padding: EdgeInsets.fromLTRB(inset, 10, inset, 7),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(height: 40, child: Row(children: [
-                Expanded(child: Align(alignment: Alignment.centerLeft,
-                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                    child: Text(value, maxLines: 1, style: TextStyle(
-                      fontSize: compact ? 29 : 34, fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6, height: 1, color: accent,
-                    )),
-                  ),
-                )),
-                const SizedBox(width: 5),
-                Container(width: compact ? 36 : 40, height: compact ? 36 : 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(icon, size: compact ? 20 : 23, color: accent)),
-              ])),
-              const SizedBox(height: 6),
-              SizedBox(height: 35, child: Align(alignment: Alignment.topLeft,
-                child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: compact ? 12 : 14, height: 1.18,
-                        fontWeight: FontWeight.w800, color: const Color(0xFF173D36))),
-              )),
-              const SizedBox(height: 5),
-              Expanded(child: Container(
-                width: double.infinity, alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(10)),
-                child: Row(children: [
-                  Container(width: 6, height: 6,
-                      decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: compact ? 10 : 11, height: 1.15,
-                          fontWeight: FontWeight.w600, color: const Color(0xFF173D36)))),
-                ]),
-              )),
-            ]),
-          )),
-          Container(height: 5, color: accent),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 10 : 15,
+                  10,
+                  compact ? 10 : 15,
+                  8,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 27 : 31,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                                letterSpacing: -0.8,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Container(
+                            width: compact ? 36 : 40,
+                            height: compact ? 36 : 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: tint,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              icon,
+                              color: accent,
+                              size: compact ? 20 : 23,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    SizedBox(
+                      height: 36,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _BannerTheme.navy,
+                            fontSize: compact ? 13 : 14,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      constraints: const BoxConstraints(minHeight: 29),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              caption,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 10 : 11,
+                                height: 1.15,
+                                color: _BannerTheme.navy,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              height: 5,
+              color: accent,
+            ),
+          ],
+        ),
       );
     });
   }
@@ -422,14 +521,13 @@ class _BannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-
     final hasCourse = banner.courseName != null && banner.courseName!.isNotEmpty;
     final captionText = hasCourse
         ? '1200 × 600 • ${banner.courseName!.toUpperCase()}'
         : '1200 × 600 • GENERAL ANNOUNCEMENT';
 
     final placeholder = Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -449,7 +547,7 @@ class _BannerCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.18),
+              color: Colors.white.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(
@@ -464,12 +562,10 @@ class _BannerCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: jakarta(
-              textTheme.labelSmall?.copyWith(
-                color: Colors.white.withOpacity(0.92),
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-              ),
+            style: textTheme.labelSmall?.copyWith(
+              color: Colors.white.withValues(alpha: 0.92),
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
             ),
           ),
         ],
@@ -484,16 +580,23 @@ class _BannerCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: Container(
           decoration: BoxDecoration(
+            color: Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: _BannerTheme.border),
-            boxShadow: [BoxShadow(color: _BannerTheme.darkTeal.withOpacity(0.05), blurRadius: 14, offset: const Offset(0, 5))],
+            boxShadow: [
+              BoxShadow(
+                color: _BannerTheme.darkTeal.withValues(alpha: 0.055),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // IMAGE SECTION
               ClipRRect(
-                borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(18)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
                 child: AspectRatio(
                   aspectRatio: 16 / 9,
                   child: Stack(
@@ -511,10 +614,7 @@ class _BannerCard extends StatelessWidget {
                         top: 12,
                         left: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(999),
@@ -532,14 +632,9 @@ class _BannerCard extends StatelessWidget {
                         top: 12,
                         right: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: banner.isActive
-                                ? const Color(0xFF059669)
-                                : _BannerTheme.muted,
+                            color: banner.isActive ? const Color(0xFF059669) : _BannerTheme.muted,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
@@ -569,124 +664,115 @@ class _BannerCard extends StatelessWidget {
                   ),
                 ),
               ),
+              // CONTENT SECTION
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                padding: const EdgeInsets.all(12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            banner.title,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: jakarta(
-                              textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: _BannerTheme.navy,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                banner.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  height: 1.3,
+                                  color: _BannerTheme.navy,
+                                ),
                               ),
-                            ),
+                              if (banner.subtitle.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  banner.subtitle,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    fontSize: 11,
+                                    height: 1.3,
+                                    color: _BannerTheme.muted,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Icon(
-                          Icons.edit_outlined,
-                          size: 17,
-                          color: _BannerTheme.muted,
-                        ),
-                        const SizedBox(width: 10),
-                        Icon(
-                          banner.isActive
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          size: 17,
-                          color: _BannerTheme.muted,
-                        ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.more_vert_rounded,
-                          size: 18,
-                          color: _BannerTheme.muted,
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          size: 19,
+                          color: Color(0xFF7C999B),
                         ),
                       ],
                     ),
-                    if (banner.subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        banner.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: _BannerTheme.muted,
-                        ),
-                      ),
-                    ],
                     const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 14,
-                      runSpacing: 6,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.school_outlined,
-                              size: 15,
-                              color: _BannerTheme.muted,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              banner.courseName ?? 'No linked course',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: _BannerTheme.muted,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (schedule.isNotEmpty)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.event_outlined,
-                                size: 15,
-                                color: _BannerTheme.muted,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                schedule,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: _BannerTheme.muted,
-                                  fontWeight: FontWeight.w500,
+                    // BOTTOM INFORMATION STRIP
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: _BannerTheme.mint,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              spacing: 10,
+                              runSpacing: 7,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.school_outlined, size: 14, color: _BannerTheme.muted),
+                                    const SizedBox(width: 5),
+                                    Flexible(
+                                      child: Text(
+                                        banner.courseName ?? 'No linked course',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.labelMedium?.copyWith(
+                                          fontSize: 11,
+                                          color: _BannerTheme.navy,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
+                                if (schedule.isNotEmpty)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.event_outlined, size: 14, color: _BannerTheme.muted),
+                                      const SizedBox(width: 5),
+                                      Flexible(
+                                        child: Text(
+                                          schedule,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: textTheme.labelMedium?.copyWith(
+                                            fontSize: 11,
+                                            color: _BannerTheme.navy,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                              ],
+                            ),
                           ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              banner.actionLabel.isNotEmpty
-                                  ? Icons.link_rounded
-                                  : Icons.open_in_new_rounded,
-                              size: 15,
-                              color: _BannerTheme.muted,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              banner.actionLabel.isNotEmpty
-                                  ? banner.actionLabel
-                                  : 'Informational only',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: _BannerTheme.muted,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

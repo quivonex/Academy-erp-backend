@@ -114,18 +114,8 @@ class _TeacherDetailScreenState extends ConsumerState<TeacherDetailScreen> {
             return ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: goBack,
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('Back to Teachers'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: _TeacherDetailTheme.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
+                // Removed the top back button as requested, fallback to AdminStateMessage
+                const SizedBox(height: 12),
                 AdminStateMessage(
                   icon: Icons.cloud_off_rounded,
                   title: 'Could not load teacher',
@@ -154,36 +144,7 @@ class _TeacherDetailScreenState extends ConsumerState<TeacherDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                onPressed: goBack,
-                                icon: const Icon(Icons.arrow_back_rounded, size: 19),
-                                label: const Text('Teachers'),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: _TeacherDetailTheme.darkTeal,
-                                  textStyle: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton.filledTonal(
-                            tooltip: 'Refresh teacher',
-                            onPressed: busy ? null : () => setState(reload),
-                            icon: const Icon(Icons.refresh_rounded, size: 20),
-                            style: IconButton.styleFrom(
-                              foregroundColor: _TeacherDetailTheme.primary,
-                              backgroundColor: _TeacherDetailTheme.mint,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
+                      // Top Back/Refresh Row REMOVED here
                       _TeacherProfileHero(teacher: teacher, name: name),
                       const SizedBox(height: 12),
                       _TeacherHighlights(teacher: teacher),
@@ -483,7 +444,7 @@ class _TeacherProfileHero extends StatelessWidget {
     final narrow = MediaQuery.sizeOf(context).width < 500;
     return Container(
       clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.all(narrow ? 14 : 20),
+      padding: EdgeInsets.all(narrow ? 14 : 16), // Reduced padding
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -521,12 +482,12 @@ class _TeacherProfileHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: narrow ? 52 : 76,
-                height: narrow ? 52 : 76,
+                width: narrow ? 48 : 56, // Reduced avatar size
+                height: narrow ? 48 : 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(19),
+                  borderRadius: BorderRadius.circular(15),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.35),
                   ),
@@ -534,13 +495,13 @@ class _TeacherProfileHero extends StatelessWidget {
                 child: Text(
                   adminInitials(name),
                   style: TextStyle(
-                    fontSize: narrow ? 19 : 27,
+                    fontSize: narrow ? 18 : 22,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),
                 ),
               ),
-              const SizedBox(width: 15),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,27 +510,27 @@ class _TeacherProfileHero extends StatelessWidget {
                       'FACULTY PROFILE',
                       style: TextStyle(
                         fontSize: 10,
-                        letterSpacing: 1.5,
+                        letterSpacing: 1.2,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFFD7FFFA),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
                       name,
-                      maxLines: 3,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: narrow ? 19 : 24,
+                        fontSize: narrow ? 18 : 20,
                         height: 1.15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
-                      runSpacing: 8,
+                      runSpacing: 6,
                       children: [
                         _HeroPill(
                           icon: Icons.badge_outlined,
@@ -584,7 +545,7 @@ class _TeacherProfileHero extends StatelessWidget {
                       ],
                     ),
                     if (teacher.specialization.trim().isNotEmpty) ...[
-                      const SizedBox(height: 11),
+                      const SizedBox(height: 8),
                       Text(
                         teacher.specialization,
                         style: TextStyle(
@@ -612,7 +573,7 @@ class _HeroPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.14),
       borderRadius: BorderRadius.circular(30),
@@ -622,7 +583,7 @@ class _HeroPill extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 13, color: Colors.white),
-        const SizedBox(width: 6),
+        const SizedBox(width: 5),
         Flexible(child: Text(
           label,
           maxLines: 1,
@@ -929,4 +890,3 @@ class _EditTeacherDialogState extends State<_EditTeacherDialog> {
 
 String? requiredField(String? value) =>
     value == null || value.trim().isEmpty ? 'Required' : null;
-

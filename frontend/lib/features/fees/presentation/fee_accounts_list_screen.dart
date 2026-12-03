@@ -93,8 +93,6 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       color: const Color(0xFFF0FAF5),
       child: Column(
@@ -123,18 +121,125 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                 rows.where((a) => _matchesSearch(a, query)).toList();
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 22),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 22),
                   children: [
-                    _FeesHero(onRefresh: refresh, onCreate: _create),
-                    const SizedBox(height: 14),
-                    // 2x2 / Responsive KPI grid matching screenshot
+                    // 1. HERO CARD
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF007D69),
+                              Color(0xFF009E87),
+                              Color(0xFF25C4A4),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF009E87)
+                                  .withValues(alpha: 0.17),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            )
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Fees & Payments',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Manage fee accounts and collections',
+                                        style: TextStyle(
+                                            color: Color(0xFFE2FAF8),
+                                            fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: refresh,
+                                  tooltip: 'Refresh',
+                                  icon: const Icon(Icons.refresh_rounded,
+                                      color: Colors.white),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 11, vertical: 7),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white
+                                        .withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.20)),
+                                  ),
+                                  child: Text(
+                                    '${data != null ? data.count.toString() : '…'} total',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12),
+                                  ),
+                                ),
+                                const Spacer(),
+                                FilledButton.icon(
+                                  onPressed: _create,
+                                  icon: const Icon(Icons.add_rounded,
+                                      size: 17),
+                                  label: const Text('Create Account'),
+                                  style: FilledButton.styleFrom(
+                                    foregroundColor: const Color(0xFF007D69),
+                                    backgroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 11),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(12)),
+                                    textStyle: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // 2. KPI GRID
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final width = constraints.maxWidth;
-                        final columns = width >= 1000 ? 4 : 2;
-                        const gap = 9.0;
+                        final columns = width < 1000 ? 2 : 4;
+                        const gap = 10.0;
                         final cardWidth =
-                            (width - gap * (columns - 1)) / columns;
+                            (width - gap * (columns - 1)) / columns - 0.1;
 
                         return Wrap(
                           spacing: gap,
@@ -169,6 +274,7 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                                 label: 'Outstanding',
                                 value:
                                 data == null ? '…' : formatInr(outstanding),
+                                valueColor: const Color(0xFFD97706),
                                 caption: 'On this page',
                                 icon: Icons.description_outlined,
                                 iconColor: const Color(0xFFD97706),
@@ -180,6 +286,7 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                               child: _FeeStatCard(
                                 label: 'Overdue',
                                 value: data == null ? '…' : '$overdue',
+                                valueColor: const Color(0xFFE11D48),
                                 caption: 'On this page',
                                 icon: Icons.calendar_today_outlined,
                                 iconColor: const Color(0xFFE11D48),
@@ -191,67 +298,37 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                       },
                     ),
 
-                    const SizedBox(height: 11),
+                    const SizedBox(height: 12),
 
-                    // Filter chips ("All", "Unpaid", "Partially paid", "Paid")
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final entry in const [
-                            ['All', null],
-                            ['Unpaid', FeeAccountStatus.unpaid],
-                            ['Partially paid', FeeAccountStatus.partiallyPaid],
-                            ['Paid', FeeAccountStatus.paid],
-                          ]) ...[
-                            if (entry[0] != 'All') const SizedBox(width: 8),
-                            _FeeFilterPill(
-                              label: entry[0]!,
-                              selected: statusFilter == entry[1],
-                              onTap: () => _setStatus(entry[1]),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Search bar matching screenshot
+                    // 3. SEARCH BAR
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 4,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFDDEFE7)),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: const Color(0xFFCFEADF)),
+                        boxShadow: [
+                          BoxShadow(
+                              color: const Color(0xFF009E87).withValues(alpha: .04),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3))
+                        ],
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.search_rounded,
-                            size: 20,
-                            color: Color(0xFF6F9184),
-                          ),
-                          const SizedBox(width: 10),
+                          const Icon(Icons.search_rounded, size: 20, color: Color(0xFF009E87)),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
                               controller: searchController,
-                              onChanged: (value) =>
-                                  setState(() => search = value),
+                              onChanged: (value) => setState(() => search = value),
+                              style: const TextStyle(fontSize: 13, color: Color(0xFF173D36)),
                               decoration: const InputDecoration(
-                                hintText:
-                                'Search fee account, student name, receipt...',
-                                hintStyle: TextStyle(
-                                  color: Color(0xFF6F9184),
-                                  fontSize: 13,
-                                ),
+                                hintText: 'Search fee account, student name, receipt...',
+                                hintStyle: TextStyle(color: Color(0xFF58786F), fontSize: 12),
                                 border: InputBorder.none,
                                 isDense: true,
-                                contentPadding:
-                                EdgeInsets.symmetric(vertical: 11),
+                                contentPadding: EdgeInsets.symmetric(vertical: 10),
                               ),
                             ),
                           ),
@@ -261,22 +338,67 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                                 searchController.clear();
                                 setState(() => search = '');
                               },
-                              icon: const Icon(
-                                Icons.close_rounded,
-                                size: 18,
-                                color: Color(0xFF6F9184),
-                              ),
+                              icon: const Icon(Icons.close_rounded, size: 17, color: Color(0xFF58786F)),
                               visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                              padding: EdgeInsets.zero,
                             ),
+                          const SizedBox(width: 4),
+                          FilledButton(
+                            onPressed: () {},
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF009E87),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 38),
+                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                            ),
+                            child: const Text('Search', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                          ),
                         ],
                       ),
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 14),
 
+                    // 4. FILTER PILLS
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _FeeFilterPill(
+                            label: 'All',
+                            selected: statusFilter == null,
+                            onTap: () => _setStatus(null),
+                          ),
+                          const SizedBox(width: 8),
+                          _FeeFilterPill(
+                            label: 'Unpaid',
+                            selected: statusFilter == FeeAccountStatus.unpaid,
+                            onTap: () => _setStatus(FeeAccountStatus.unpaid),
+                          ),
+                          const SizedBox(width: 8),
+                          _FeeFilterPill(
+                            label: 'Partially paid',
+                            selected: statusFilter == FeeAccountStatus.partiallyPaid,
+                            onTap: () => _setStatus(FeeAccountStatus.partiallyPaid),
+                          ),
+                          const SizedBox(width: 8),
+                          _FeeFilterPill(
+                            label: 'Paid',
+                            selected: statusFilter == FeeAccountStatus.paid,
+                            onTap: () => _setStatus(FeeAccountStatus.paid),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    // 5. LIST
                     if (state != null)
                       state
-                    else if (rows.isEmpty)
+                    else if (visibleRows.isEmpty)
                       _EmptyFeeAccountsCard(
                         isFiltered: statusFilter != null,
                         filterLabel: statusFilter == null
@@ -286,156 +408,43 @@ class _FeeAccountsListScreenState extends ConsumerState<FeeAccountsListScreen> {
                             ? _create
                             : () => _setStatus(null),
                       )
-                    else if (visibleRows.isEmpty)
-                        AdminStateMessage(
-                          icon: Icons.search_off_rounded,
-                          title: 'No matching fee accounts',
-                          message: 'Try a different student name, admission ID, or course.',
-                          actionLabel: 'Clear search',
-                          onAction: () {
-                            searchController.clear();
-                            setState(() => search = '');
+                    else ...[
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns = constraints.maxWidth < 700 ? 1 : 2;
+                            const gap = 12.0;
+                            final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              children: [
+                                for (final account in visibleRows)
+                                  SizedBox(
+                                    width: width,
+                                    child: _FeeAccountCard(
+                                      account: account,
+                                      onTap: () async {
+                                        await context.push('/fees/${account.enrollmentUuid}');
+                                        if (mounted) refresh();
+                                      },
+                                    ),
+                                  ),
+                              ],
+                            );
                           },
-                        )
-                      else ...[
-                          for (final account in visibleRows) ...[
-                            _FeeAccountCard(
-                              account: account,
-                              onTap: () async {
-                                await context.push('/fees/${account.enrollmentUuid}');
-                                if (mounted) refresh();
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          AdminPager(
-                            page: page,
-                            pageSize: FeeRepository.pageSize,
-                            total: data!.count,
-                            noun: 'fee accounts',
-                            onPage: _changePage,
-                          ),
-                        ],
+                        ),
+                        const SizedBox(height: 8),
+                        AdminPager(
+                          page: page,
+                          pageSize: FeeRepository.pageSize,
+                          total: data!.count,
+                          noun: 'fee accounts',
+                          onPage: _changePage,
+                        ),
+                      ],
                   ],
                 );
               },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-
-class _FeesHero extends StatelessWidget {
-  const _FeesHero({required this.onRefresh, required this.onCreate});
-
-  final VoidCallback onRefresh;
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 560;
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF007D69), Color(0xFF009E87), Color(0xFF25C4A4)],
-          stops: [0, 0.55, 1],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(
-          color: const Color(0xFF009E87).withValues(alpha: 0.17),
-          blurRadius: 22, offset: const Offset(0, 9),
-        )],
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -58, top: -70,
-            child: Container(
-              width: 190, height: 190,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.07),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          Positioned(
-            right: -20, bottom: -70,
-            child: Container(
-              width: 150, height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.10), width: 23,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(narrow ? 15 : 21),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Flexible(child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-                    ),
-                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.account_balance_wallet_outlined,
-                          size: 15, color: Colors.white),
-                      SizedBox(width: 7),
-                      Flexible(child: Text('ACADEMY FINANCE',
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Colors.white,
-                              fontWeight: FontWeight.w700, fontSize: 11,
-                              letterSpacing: 0.5))),
-                    ]),
-                  )),
-                  const Spacer(),
-                  IconButton.filled(
-                    onPressed: onRefresh,
-                    tooltip: 'Refresh fee accounts',
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.18),
-                      foregroundColor: Colors.white,
-                    ),
-                    icon: const Icon(Icons.refresh_rounded),
-                  ),
-                ]),
-                const SizedBox(height: 13),
-                Text('Fees & Payments', style: TextStyle(
-                    fontSize: narrow ? 22 : 27, fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6, color: Colors.white)),
-                const SizedBox(height: 8),
-                Text('Manage fee accounts, collections and installments in one place.',
-                    style: TextStyle(fontSize: 13, height: 1.45,
-                        color: Colors.white.withValues(alpha: 0.88))),
-                const SizedBox(height: 13),
-                FilledButton.icon(
-                  onPressed: onCreate,
-                  icon: const Icon(Icons.add_rounded, size: 19),
-                  label: const Text('Create Fee Account'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF007D69),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -458,7 +467,6 @@ class _FeeStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Keep number, title and status aligned across every statistics card.
     final key = label.toLowerCase();
     Color accent = const Color(0xFF009E87);
     Color tint = const Color(0xFFDDF8EB);
@@ -476,60 +484,140 @@ class _FeeStatCard extends StatelessWidget {
     }
 
     return LayoutBuilder(builder: (context, constraints) {
-      final compact = constraints.maxWidth < 165;
-      final inset = compact ? 10.0 : 14.0;
+      final compact = constraints.maxWidth < 170;
 
       return Container(
-        height: 142, width: double.infinity, clipBehavior: Clip.antiAlias,
+        height: 145,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFDDEFE7)),
-          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: 0.06),
-              blurRadius: 15, offset: const Offset(0, 4))],
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: const Color(0xFFCFEADF)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF007D69).withValues(alpha: 0.07),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
-        child: Column(children: [
-          Expanded(child: Padding(
-            padding: EdgeInsets.fromLTRB(inset, 10, inset, 7),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(height: 35, child: Row(children: [
-                Expanded(child: Align(alignment: Alignment.centerLeft,
-                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                    child: Text(value, maxLines: 1, style: TextStyle(
-                      fontSize: compact ? 24 : 30, fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6, height: 1, color: accent,
-                    )),
-                  ),
-                )),
-                const SizedBox(width: 5),
-                Container(width: compact ? 31 : 37, height: compact ? 31 : 37,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(icon, size: compact ? 18 : 21, color: accent)),
-              ])),
-              const SizedBox(height: 6),
-              SizedBox(height: 31, child: Align(alignment: Alignment.topLeft,
-                child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: compact ? 11.5 : 13, height: 1.18,
-                        fontWeight: FontWeight.w800, color: const Color(0xFF173D36))),
-              )),
-              const SizedBox(height: 5),
-              Expanded(child: Container(
-                width: double.infinity, alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(10)),
-                child: Row(children: [
-                  Container(width: 6, height: 6,
-                      decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: compact ? 10 : 11, height: 1.15,
-                          fontWeight: FontWeight.w600, color: const Color(0xFF173D36)))),
-                ]),
-              )),
-            ]),
-          )),
-          Container(height: 4, color: accent),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 10 : 15,
+                  10,
+                  compact ? 10 : 15,
+                  8,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 27 : 31,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                                letterSpacing: -0.8,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Container(
+                            width: compact ? 36 : 40,
+                            height: compact ? 36 : 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: tint,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              icon,
+                              color: accent,
+                              size: compact ? 20 : 23,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    SizedBox(
+                      height: 36,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: const Color(0xFF173D36),
+                            fontSize: compact ? 13 : 14,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      constraints: const BoxConstraints(minHeight: 29),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              caption,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 10 : 11,
+                                height: 1.15,
+                                color: const Color(0xFF173D36),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              height: 5,
+              color: accent,
+            ),
+          ],
+        ),
       );
     });
   }
@@ -555,12 +643,11 @@ class _FeeFilterPill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color:
-              selected ? const Color(0xFF009E87) : const Color(0xFFDDEFE7),
+              color: selected ? const Color(0xFF009E87) : const Color(0xFFCFEADF),
             ),
           ),
           child: Row(
@@ -576,7 +663,8 @@ class _FeeFilterPill extends StatelessWidget {
               ],
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                style: TextStyle(
+                  fontSize: 11,
                   color: selected ? Colors.white : const Color(0xFF173D36),
                   fontWeight: FontWeight.w700,
                 ),
@@ -609,7 +697,7 @@ class _EmptyFeeAccountsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDDEFE7)),
+        border: Border.all(color: const Color(0xFFCFEADF)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -700,87 +788,102 @@ class _FeeAccountCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFDDEFE7)),
-            boxShadow: [BoxShadow(
-              color: const Color(0xFF007D69).withValues(alpha: 0.055),
-              blurRadius: 14, offset: const Offset(0, 5),
-            )],
+            border: Border.all(color: const Color(0xFFCFEADF)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF007D69).withValues(alpha: 0.055),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // TOP SECTION
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 42,
+                    height: 42,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF009E87),
-                      shape: BoxShape.circle,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF009E87),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                     child: Text(
                       initials,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              account.studentName,
-                              maxLines: 2,
+                        Text(
+                          account.studentName,
+                          maxLines: 2,
+                          softWrap: true,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            height: 1.3,
+                            color: const Color(0xFF173D36),
+                          ),
+                        ),
+                        if (account.admissionNumber.isNotEmpty) ...[
+                          const SizedBox(height: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDDF8EB),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              account.admissionNumber,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleMedium?.copyWith(
+                              style: const TextStyle(
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF173D36),
+                                color: Color(0xFF007D69),
                               ),
                             ),
-                            if (account.admissionNumber.isNotEmpty)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFDDF8EB),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  account.admissionNumber,
-                                  style: const TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF009E87),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          course,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF58786F),
-                            fontWeight: FontWeight.w600,
+                          ),
+                        ],
+                        const SizedBox(height: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF2FBF6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            course,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF58786F),
+                            ),
                           ),
                         ),
                       ],
@@ -801,85 +904,76 @@ class _FeeAccountCard extends StatelessWidget {
                     ),
                 ],
               ),
+
               const SizedBox(height: 12),
+
+              // BOTTOM INFORMATION STRIP
               Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5FCF8),
+                  color: const Color(0xFFDDF8EB),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Row(
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.payments_outlined,
-                          size: 14,
-                          color: Color(0xFF059669),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          'Paid ${formatInr(account.paidAmount)} of ${formatInr(account.netPayable)}',
-                          softWrap: true,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF173D36),
-                            fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 7,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.payments_outlined,
+                                size: 14,
+                                color: Color(0xFF58786F),
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Paid ${formatInr(account.paidAmount)}',
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontSize: 11,
+                                  color: const Color(0xFF173D36),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          if (!account.isPaid)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                  size: 14,
+                                  color: Color(0xFFD97706),
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Bal ${formatInr(account.balanceAmount)}',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontSize: 11,
+                                    color: const Color(0xFF173D36),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
                     ),
-                    if (!account.isPaid)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.account_balance_wallet_outlined,
-                            size: 14,
-                            color: Color(0xFFD97706),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            'Balance ${formatInr(account.balanceAmount)}',
-                            softWrap: true,
-                            style: textTheme.labelMedium?.copyWith(
-                              color: const Color(0xFF58786F),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    if (account.dueDate != null && !account.isPaid)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            account.isOverdue
-                                ? Icons.event_busy_outlined
-                                : Icons.event_outlined,
-                            size: 14,
-                            color: account.isOverdue
-                                ? const Color(0xFFE11D48)
-                                : const Color(0xFF58786F),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            account.isOverdue
-                                ? 'Overdue since ${formatDate(account.dueDate!)}'
-                                : 'Due ${formatDate(account.dueDate!)}',
-                            style: textTheme.labelMedium?.copyWith(
-                              color: account.isOverdue
-                                  ? const Color(0xFFE11D48)
-                                  : const Color(0xFF58786F),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                    const SizedBox(width: 5),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 19,
+                      color: Color(0xFF7C999B),
+                    ),
                   ],
                 ),
               ),

@@ -12,7 +12,6 @@ import '../../subjects/data/chapter_repository.dart';
 import '../../subjects/data/lesson_repository.dart';
 import '../../subjects/data/subject_repository.dart';
 import '../../teachers/data/teacher_repository.dart';
-// Learning material model and repository imports.
 import '../data/material.dart';
 import '../data/material_repository.dart';
 
@@ -98,8 +97,6 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       color: const Color(0xFFF0FAF5),
       child: Column(
@@ -123,21 +120,124 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                     .length;
 
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 22),
                   children: [
-                    _MaterialsHero(onRefresh: refresh, onAdd: creating ? null : openCreate),
-                    const SizedBox(height: 9),
+                    // 1. HERO CARD
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF007D69),
+                              Color(0xFF009E87),
+                              Color(0xFF25C4A4),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF009E87)
+                                  .withValues(alpha: 0.17),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            )
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Learning Materials',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Manage videos, notes, and links',
+                                        style: TextStyle(
+                                            color: Color(0xFFE2FAF8),
+                                            fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: refresh,
+                                  tooltip: 'Refresh',
+                                  icon: const Icon(Icons.refresh_rounded,
+                                      color: Colors.white),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 11, vertical: 7),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white
+                                        .withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.20)),
+                                  ),
+                                  child: Text(
+                                    '${data != null ? data.count.toString() : '…'} items',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12),
+                                  ),
+                                ),
+                                const Spacer(),
+                                FilledButton.icon(
+                                  onPressed: creating ? null : openCreate,
+                                  icon: const Icon(Icons.add_rounded,
+                                      size: 17),
+                                  label: const Text('Add Material'),
+                                  style: FilledButton.styleFrom(
+                                    foregroundColor: const Color(0xFF007D69),
+                                    backgroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 11),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(12)),
+                                    textStyle: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // 2. KPI GRID
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final width = constraints.maxWidth;
-                        final columns = width < 600
-                            ? 2
-                            : width < 1000
-                            ? 2
-                            : 4;
-                        const gap = 9.0;
-                        final cardWidth =
-                            (width - gap * (columns - 1)) / columns;
+                        final columns = width < 1000 ? 2 : 4;
+                        const gap = 10.0;
+                        final cardWidth = (width - gap * (columns - 1)) / columns - 0.1;
 
                         return Wrap(
                           spacing: gap,
@@ -163,8 +263,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                                 value: data == null ? '…' : '${countOf('VIDEO')}',
                                 caption: 'On page',
                                 icon: Icons.play_circle_outline_rounded,
-                                iconColor: const Color(0xFF009E87),
-                                iconBg: const Color(0xFFDDF8EB),
+                                iconColor: const Color(0xFF2563EB),
+                                iconBg: const Color(0xFFDBEAFE),
                               ),
                             ),
                             SizedBox(
@@ -176,8 +276,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                                     : '${countOf('PDF') + countOf('DOCUMENT')}',
                                 caption: 'On page',
                                 icon: Icons.description_outlined,
-                                iconColor: const Color(0xFF007D69),
-                                iconBg: const Color(0xFFE9F8F5),
+                                iconColor: const Color(0xFF9333EA),
+                                iconBg: const Color(0xFFF3E8FF),
                               ),
                             ),
                             SizedBox(
@@ -187,26 +287,80 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                                 value: data == null ? '…' : '${countOf('LINK')}',
                                 caption: 'On page',
                                 icon: Icons.link_rounded,
-                                iconColor: const Color(0xFF009E87),
-                                iconBg: const Color(0xFFE9F8F5),
+                                iconColor: const Color(0xFF059669),
+                                iconBg: const Color(0xFFDCFCE7),
                               ),
                             ),
                           ],
                         );
                       },
                     ),
-                    const SizedBox(height: 11),
-                    _MaterialSearchBar(
-                      controller: searchController,
-                      onSearch: applySearch,
-                      onClear: search.isEmpty && searchController.text.isEmpty
-                          ? null
-                          : () {
-                        searchController.clear();
-                        applySearch();
-                      },
+
+                    const SizedBox(height: 12),
+
+                    // 3. SEARCH BAR
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: const Color(0xFFCFEADF)),
+                        boxShadow: [
+                          BoxShadow(
+                              color: const Color(0xFF009E87).withValues(alpha: .04),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3))
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.search_rounded, size: 20, color: Color(0xFF009E87)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: searchController,
+                              textInputAction: TextInputAction.search,
+                              onSubmitted: (_) => applySearch(),
+                              style: const TextStyle(fontSize: 13, color: Color(0xFF173D36)),
+                              decoration: const InputDecoration(
+                                hintText: 'Search materials...',
+                                hintStyle: TextStyle(color: Color(0xFF58786F), fontSize: 12),
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                              ),
+                            ),
+                          ),
+                          if (search.isNotEmpty || searchController.text.isNotEmpty)
+                            IconButton(
+                              onPressed: () {
+                                searchController.clear();
+                                applySearch();
+                              },
+                              icon: const Icon(Icons.close_rounded, size: 17, color: Color(0xFF58786F)),
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                              padding: EdgeInsets.zero,
+                            ),
+                          const SizedBox(width: 4),
+                          FilledButton(
+                            onPressed: applySearch,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF009E87),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(0, 38),
+                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                            ),
+                            child: const Text('Search', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 10),
+
+                    const SizedBox(height: 14),
+
+                    // 4. FILTER PILLS
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
@@ -228,41 +382,57 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 11),
+
+                    const SizedBox(height: 14),
+
+                    // 5. LIST
                     if (state != null)
                       state
+                    else if (rows.isEmpty)
+                      AdminStateMessage(
+                        icon: Icons.upload_file_rounded,
+                        title: 'No materials found',
+                        message: 'Add a material or change the filters/page.',
+                        actionLabel: 'Add material',
+                        onAction: creating ? null : openCreate,
+                      )
                     else ...[
-                      if (rows.isEmpty)
-                        AdminStateMessage(
-                          icon: Icons.upload_file_rounded,
-                          title: 'No materials found',
-                          message:
-                          'Add a material or change the filters/page.',
-                          actionLabel: 'Add material',
-                          onAction: creating ? null : openCreate,
-                        ),
-                      for (var index = 0; index < rows.length; index++) ...[
-                        _MaterialCard(
-                          material: rows[index],
-                          onTap: () async {
-                            await context.push('/materials/${rows[index].uuid}');
-                            if (mounted) refresh();
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns = constraints.maxWidth < 700 ? 1 : 2;
+                            const gap = 12.0;
+                            final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              children: [
+                                for (final material in rows)
+                                  SizedBox(
+                                    width: width,
+                                    child: _MaterialCard(
+                                      material: material,
+                                      onTap: () async {
+                                        await context.push('/materials/${material.uuid}');
+                                        if (mounted) refresh();
+                                      },
+                                    ),
+                                  ),
+                              ],
+                            );
                           },
                         ),
-                        const SizedBox(height: 9),
-                      ],
-                      if (data!.count > 0 || page > 1)
+                        const SizedBox(height: 8),
                         AdminPager(
                           page: page,
                           pageSize: 20,
-                          total: data.count,
+                          total: data!.count,
                           noun: 'materials',
                           onPage: (next) => setState(() {
                             page = next;
                             reload();
                           }),
                         ),
-                    ],
+                      ],
                   ],
                 );
               },
@@ -293,230 +463,159 @@ class _MaterialStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 126),
-      padding: const EdgeInsets.all(10),      decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFD6ECE2)),
-      boxShadow: [BoxShadow(
-        color: const Color(0xFF007D69).withValues(alpha: 0.045),
-        blurRadius: 14,
-        offset: const Offset(0, 5),
-      )],
-    ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 31,
-            height: 31,
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 17, color: iconColor),
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            alignment: Alignment.centerLeft,
-            fit: BoxFit.scaleDown,
-            child: Text(value, maxLines: 1,
-              style: jakarta(const TextStyle(
-                color: Color(0xFF173D36), fontSize: 25,
-                fontWeight: FontWeight.w800,
-                fontFeatures: [FontFeature.tabularFigures()],
-              )),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            softWrap: true,
-            style: const TextStyle(
-              color: Color(0xFF173D36),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              height: 1.2,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            caption,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF58756E),
-              fontSize: 10,
-              height: 1.25,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+    final key = label.toLowerCase();
+    Color accent = const Color(0xFF009E87);
+    Color tint = const Color(0xFFDDF8EB);
+    if (key.startsWith('videos')) {
+      accent = const Color(0xFF2563EB);
+      tint = const Color(0xFFDBEAFE);
+    }
+    if (key.startsWith('pdfs')) {
+      accent = const Color(0xFF9333EA);
+      tint = const Color(0xFFF3E8FF);
+    }
+    if (key.startsWith('links')) {
+      accent = const Color(0xFF059669);
+      tint = const Color(0xFFDCFCE7);
+    }
 
-class _MaterialsHero extends StatelessWidget {
-  const _MaterialsHero({required this.onRefresh, required this.onAdd});
+    return LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxWidth < 170;
 
-  final VoidCallback onRefresh;
-  final VoidCallback? onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(23),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF007D69), Color(0xFF009E87), Color(0xFF25C4A4)],
-        ),
-        boxShadow: [BoxShadow(
-          color: const Color(0xFF009E87).withValues(alpha: 0.14),
-          blurRadius: 22,
-          offset: const Offset(0, 9),
-        )],
-      ),
-      child: Stack(children: [
-        Positioned(
-          right: -70, top: -95,
-          child: Container(
-            width: 205, height: 205,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: const Text('ACADEMY RESOURCES',
-                    style: TextStyle(color: Colors.white, fontSize: 10,
-                        fontWeight: FontWeight.w800, letterSpacing: 0.7)),
-              ),
-              const Spacer(),
-              IconButton.filledTonal(
-                onPressed: onRefresh,
-                tooltip: 'Refresh materials',
-                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.16)),
-              ),
-            ]),
-            const SizedBox(height: 13),
-            const Text('Learning Materials',
-                style: TextStyle(color: Colors.white, fontSize: 22,
-                    fontWeight: FontWeight.w800, height: 1.15)),
-            const SizedBox(height: 8),
-            Text('Organize videos, notes, documents and learning links.',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 12, height: 1.45)),
-            const SizedBox(height: 9),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Add Material'),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF007D69),
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13)),
-                textStyle: const TextStyle(fontWeight: FontWeight.w800),
-              ),
+      return Container(
+        height: 145,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: const Color(0xFFCFEADF)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF007D69).withValues(alpha: 0.07),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
-      ]),
-    );
-  }
-}
-
-class _MaterialSearchBar extends StatelessWidget {
-  const _MaterialSearchBar({
-    required this.controller,
-    required this.onSearch,
-    this.onClear,
-  });
-
-  final TextEditingController controller;
-  final VoidCallback onSearch;
-  final VoidCallback? onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD6ECE2)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: Color(0xFF7C9D9E),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => onSearch(),
-              decoration: const InputDecoration(
-                hintText: 'Search materials...',
-                hintStyle: TextStyle(color: Color(0xFF7C9D9E), fontSize: 14),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 10 : 15,
+                  10,
+                  compact ? 10 : 15,
+                  8,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 27 : 31,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                                letterSpacing: -0.8,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Container(
+                            width: compact ? 36 : 40,
+                            height: compact ? 36 : 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: tint,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              icon,
+                              color: accent,
+                              size: compact ? 20 : 23,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    SizedBox(
+                      height: 36,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: const Color(0xFF173D36),
+                            fontSize: compact ? 13 : 14,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      constraints: const BoxConstraints(minHeight: 29),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              caption,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 10 : 11,
+                                height: 1.15,
+                                color: const Color(0xFF173D36),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (onClear != null)
-            IconButton(
-              onPressed: onClear,
-              icon: const Icon(
-                Icons.close_rounded,
-                size: 18,
-                color: Color(0xFF7C9D9E),
-              ),
-              visualDensity: VisualDensity.compact,
+            Container(
+              height: 5,
+              color: accent,
             ),
-          const SizedBox(width: 4),
-          FilledButton(
-            onPressed: onSearch,
-            child: const Text(
-              'Search',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF009E87),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
   }
 }
 
@@ -540,12 +639,11 @@ class _MaterialFilterPill extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color:
-              selected ? const Color(0xFF009E87) : const Color(0xFFD6ECE2),
+              color: selected ? const Color(0xFF009E87) : const Color(0xFFCFEADF),
             ),
           ),
           child: Row(
@@ -561,7 +659,8 @@ class _MaterialFilterPill extends StatelessWidget {
               ],
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                style: TextStyle(
+                  fontSize: 11,
                   color: selected ? Colors.white : const Color(0xFF173D36),
                   fontWeight: FontWeight.w700,
                 ),
@@ -590,27 +689,25 @@ class _MaterialCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF173D36);
-    const teal = Color(0xFF009E87);
-    const mint = Color(0xFFDDF8EB);
-    const muted = Color(0xFF58756E);
-    final type = material.materialType.toUpperCase();    return Material(
+    final textTheme = Theme.of(context).textTheme;
+    final type = material.materialType.toUpperCase();
+
+    return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
-          width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFD6ECE2)),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFCFEADF)),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF007D69).withValues(alpha: 0.055),
-                blurRadius: 16,
+                blurRadius: 18,
                 offset: const Offset(0, 5),
               ),
             ],
@@ -618,218 +715,243 @@ class _MaterialCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // TOP SECTION
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 42,
+                    height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: mint,
-                      borderRadius: BorderRadius.circular(14),
+                      color: const Color(0xFF009E87),
+                      borderRadius: BorderRadius.circular(13),
                     ),
-                    child: Icon(_icon(type), color: teal, size: 19),
+                    child: Icon(
+                      _icon(type),
+                      size: 20,
+                      color: Colors.white,
+                    ),
                   ),
-                  const SizedBox(width: 11),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           _displayMaterialTitle(material.title),
-                          softWrap: true,
                           maxLines: 2,
+                          softWrap: true,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: navy,
-                            fontSize: 14,
-                            height: 1.25,
+                          style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            height: 1.3,
+                            color: const Color(0xFF173D36),
                           ),
                         ),
                         if (material.description.trim().isNotEmpty) ...[
-                          const SizedBox(height: 7),
+                          const SizedBox(height: 4),
                           Text(
                             material.description,
-                            softWrap: true,
                             maxLines: 2,
+                            softWrap: true,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: muted,
-                              fontSize: 12,
+                            style: textTheme.bodySmall?.copyWith(
+                              fontSize: 11,
                               height: 1.3,
+                              color: const Color(0xFF58786F),
                             ),
                           ),
                         ],
+                        const SizedBox(height: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF2FBF6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            material.courseName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF58786F),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (material.isRequired)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFEDD5),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.priority_high_rounded, size: 12, color: Color(0xFFD97706)),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Required',
+                                style: textTheme.labelSmall?.copyWith(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFFD97706),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: material.isActive
+                              ? const Color(0xFFDCFCE7)
+                              : const Color(0xFFF2FBF6),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: material.isActive
+                                    ? const Color(0xFF16A34A)
+                                    : const Color(0xFF58786F),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              material.isActive ? 'Active' : 'Inactive',
+                              style: textTheme.labelSmall?.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: material.isActive
+                                    ? const Color(0xFF15803D)
+                                    : const Color(0xFF58786F),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-              const SizedBox(height: 9),
-              Wrap(
-                spacing: 7,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _MaterialTagPill(
-                    icon: _icon(type),
-                    label: type,
-                    highlight: true,
-                  ),
-                  if (material.isRequired)
-                    const _MaterialTagPill(
-                      icon: Icons.priority_high_rounded,
-                      label: 'Required',
-                      highlight: true,
-                    ),
-                  _MaterialTagPill(
-                    icon: Icons.menu_book_outlined,
-                    label: material.courseName,
-                  ),
-                  if ((material.teacherName ?? '').trim().isNotEmpty)
-                    _MaterialTagPill(
-                      icon: Icons.person_outline_rounded,
-                      label: material.teacherName!,
-                    ),
-                  if ((material.subjectName ?? '').trim().isNotEmpty)
-                    _MaterialTagPill(
-                      icon: Icons.label_outline_rounded,
-                      label: material.subjectName!,
-                    ),
-                  if ((material.chapterTitle ?? '').trim().isNotEmpty)
-                    _MaterialTagPill(
-                      icon: Icons.book_outlined,
-                      label: material.chapterTitle!,
-                    ),
-                  if ((material.lessonTitle ?? '').trim().isNotEmpty)
-                    _MaterialTagPill(
-                      icon: Icons.bookmark_outline_rounded,
-                      label: material.lessonTitle!,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 9),
+
+              const SizedBox(height: 12),
+
+              // BOTTOM INFORMATION STRIP
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5FBF7),
+                  color: const Color(0xFFDDF8EB),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 9,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Row(
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          material.isActive
-                              ? Icons.check_circle_rounded
-                              : Icons.pause_circle_outline_rounded,
-                          size: 16,
-                          color: material.isActive
-                              ? const Color(0xFF078568)
-                              : muted,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          material.isActive ? 'Active' : 'Inactive',
-                          style: TextStyle(
-                            color: material.isActive
-                                ? const Color(0xFF078568)
-                                : muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 7,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _icon(type),
+                                size: 14,
+                                color: const Color(0xFF58786F),
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                type,
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontSize: 11,
+                                  color: const Color(0xFF173D36),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          if ((material.subjectName ?? '').trim().isNotEmpty)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.label_outline_rounded, size: 14, color: Color(0xFF58786F)),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    material.subjectName!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.labelMedium?.copyWith(
+                                      fontSize: 11,
+                                      color: const Color(0xFF173D36),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.cloud_upload_outlined, size: 14, color: Color(0xFF58786F)),
+                              const SizedBox(width: 5),
+                              Text(
+                                material.source.replaceAll('_', ' '),
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontSize: 11,
+                                  color: const Color(0xFF173D36),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.cloud_upload_outlined,
-                            color: teal, size: 15),
-                        const SizedBox(width: 5),
-                        Text(
-                          material.source.replaceAll('_', ' '),
-                          style: const TextStyle(
-                            color: navy,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(width: 5),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 19,
+                      color: Color(0xFF7C999B),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 11),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: const [
-                  Text('View material', style: TextStyle(
-                    color: teal, fontSize: 12, fontWeight: FontWeight.w700,
-                  )),
-                  SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 12, color: teal),
-                ],
-              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MaterialTagPill extends StatelessWidget {
-  const _MaterialTagPill({
-    this.icon,
-    required this.label,
-    this.highlight = false,
-  });
-
-  final IconData? icon;
-  final String label;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: highlight ? const Color(0xFFDDF8EB) : const Color(0xFFF5FBF7),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(
-          color: highlight ? const Color(0xFFB7E5E0) : const Color(0xFFD6ECE2),
-        ),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.72),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13, color: const Color(0xFF009E87)),
-              const SizedBox(width: 5),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                softWrap: true,
-                style: TextStyle(
-                  color: highlight ? const Color(0xFF007D69) : const Color(0xFF173D36),
-                  fontSize: 11,
-                  height: 1.3,
-                  fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -850,8 +972,25 @@ class _ChoicePage {
   final List<_Choice> items;
 }
 
+Future<bool?> showCourseVideoUpload(
+    BuildContext context, {
+      required String courseUuid,
+      required String courseName,
+    }) => showDialog<bool>(
+  context: context,
+  barrierDismissible: false,
+  builder: (_) => _CreateMaterialDialog(
+    courseUuid: courseUuid,
+    courseName: courseName,
+    videoOnly: true,
+  ),
+);
+
 class _CreateMaterialDialog extends ConsumerStatefulWidget {
-  const _CreateMaterialDialog();
+  const _CreateMaterialDialog({this.courseUuid, this.courseName, this.videoOnly = false});
+  final String? courseUuid;
+  final String? courseName;
+  final bool videoOnly;
 
   @override
   ConsumerState<_CreateMaterialDialog> createState() =>
@@ -894,7 +1033,6 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
 
   final title = TextEditingController();
   final description = TextEditingController();
-  final courseSearch = TextEditingController();
   final externalUrl = TextEditingController();
   final duration = TextEditingController();
   final sequence = TextEditingController(text: '1');
@@ -932,7 +1070,13 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
   @override
   void initState() {
     super.initState();
-    loadOptions('course');
+    if (widget.courseUuid != null) {
+      selected['course'] = widget.courseUuid;
+      options['course'] = [_Choice(widget.courseUuid!, widget.courseName ?? 'Selected course')];
+      loadOptions('subject');
+    } else {
+      loadOptions('course');
+    }
     loadOptions('teacher');
   }
 
@@ -940,7 +1084,6 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
   void dispose() {
     title.dispose();
     description.dispose();
-    courseSearch.dispose();
     externalUrl.dispose();
     duration.dispose();
     sequence.dispose();
@@ -986,7 +1129,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
                 teacher.uuid,
                 teacher.specialization.trim().isEmpty
                     ? teacher.fullName
-                    : '\${teacher.fullName} • \${teacher.specialization}',
+                    : '${teacher.fullName} • ${teacher.specialization}',
               ),
           ]);
         }
@@ -1344,17 +1487,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
       String label, {
         bool required = false,
       }) {
-    final query = courseSearch.text.trim().toLowerCase();
-
-    final items = (options[kind] ?? const <_Choice>[])
-        .where(
-          (item) =>
-      kind != 'course' ||
-          query.isEmpty ||
-          item.label.toLowerCase().contains(query) ||
-          item.uuid == selected[kind],
-    )
-        .toList();
+    final items = options[kind] ?? const <_Choice>[];
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -1459,14 +1592,14 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
               (value ?? '').trim().isEmpty ? 'Title is required.' : null,
             ),
             field(description, 'Description', lines: 3),
-            _formLabel('Search course'),
-            TextFormField(
-              controller: courseSearch, enabled: !saving && !picking,
-              decoration: _formDecoration('Filter loaded courses', icon: Icons.search_rounded),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 9),
-            dropdown('course', 'Course', required: true),
+            if (widget.courseUuid == null)
+              dropdown('course', 'Course', required: true)
+            else ...[
+              _formLabel('Course'),
+              Text(widget.courseName ?? 'Selected course',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 14),
+            ],
             dropdown('teacher', 'Teacher (optional)'),
             if (selected['course'] != null)
               dropdown('subject', 'Subject (optional)'),
@@ -1490,7 +1623,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
                     child: Text(type),
                   ),
               ],
-              onChanged: saving || picking
+              onChanged: saving || picking || widget.videoOnly
                   ? null
                   : (value) {
                 if (value == null) return;
@@ -1702,7 +1835,3 @@ String _date(DateTime? value) {
   return '${two(local.day)}/${two(local.month)}/${local.year} '
       '${two(local.hour)}:${two(local.minute)}';
 }
-
-
-
-

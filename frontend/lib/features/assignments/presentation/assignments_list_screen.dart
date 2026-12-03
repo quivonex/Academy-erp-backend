@@ -120,18 +120,20 @@ class _AssignmentsListScreenState
           final now = DateTime.now();
           final published = rows.where((a) => a.isPublished).length;
           final accepting = rows.where((a) =>
-          a.isActive && a.isPublished &&
-              (a.dueAt == null || a.dueAt!.isAfter(now) || a.allowLateSubmission)
-          ).length;
+          a.isActive &&
+              a.isPublished &&
+              (a.dueAt == null || a.dueAt!.isAfter(now) || a.allowLateSubmission)).length;
           final dueSoon = rows.where((a) {
             final due = a.dueAt;
-            return a.isActive && a.isPublished && due != null &&
+            return a.isActive &&
+                a.isPublished &&
+                due != null &&
                 !due.isBefore(now) &&
                 !due.isAfter(now.add(const Duration(days: 7)));
           }).length;
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 22),
             children: [
               Center(
                 child: ConstrainedBox(
@@ -139,25 +141,137 @@ class _AssignmentsListScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _AssignmentHero(
-                        refreshing: false,
-                        onRefresh: refresh,
-                        onCreate: creating ? null : _openCreate,
-                        onImport: creating ? null : _openImport,
+                      // 1. HERO CARD
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 18),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                _AssignmentTheme.darkTeal,
+                                _AssignmentTheme.primary,
+                                _AssignmentTheme.aqua,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(22),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _AssignmentTheme.primary
+                                    .withValues(alpha: 0.17),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              )
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Assignments',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        SizedBox(height: 4),
+                                        Text(
+                                          'Create and manage student assignments',
+                                          style: TextStyle(
+                                              color: Color(0xFFE2FAF8),
+                                              fontSize: 12),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: refresh,
+                                    tooltip: 'Refresh',
+                                    icon: const Icon(Icons.refresh_rounded,
+                                        color: Colors.white),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 11, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white
+                                          .withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.20)),
+                                    ),
+                                    child: Text(
+                                      '${data != null ? data.count.toString() : '…'} total',
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  OutlinedButton.icon(
+                                    onPressed: creating ? null : _openImport,
+                                    icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                                    label: const Text('Import'),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: const BorderSide(color: Colors.white54),
+                                      backgroundColor: Colors.white.withValues(alpha: 0.10),
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  FilledButton.icon(
+                                    onPressed: creating ? null : _openCreate,
+                                    icon: const Icon(Icons.add_rounded, size: 17),
+                                    label: const Text('Create'),
+                                    style: FilledButton.styleFrom(
+                                      foregroundColor: _AssignmentTheme.darkTeal,
+                                      backgroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 18),
+
+                      // 2. KPI GRID
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns = constraints.maxWidth >= 850 ? 4 : 2;
-                          const gap = 12.0;
-                          final itemWidth =
-                              (constraints.maxWidth - gap * (columns - 1)) / columns;
+                          final width = constraints.maxWidth;
+                          final columns = width < 1000 ? 2 : 4;
+                          const gap = 10.0;
+                          final cardWidth = (width - gap * (columns - 1)) / columns - 0.1;
+
                           return Wrap(
                             spacing: gap,
                             runSpacing: gap,
                             children: [
                               SizedBox(
-                                width: itemWidth,
+                                width: cardWidth,
                                 child: _AssignmentStatCard(
                                   label: search.isEmpty ? 'Total Assignments' : 'Matching Assignments',
                                   value: data == null ? '…' : '${data.count}',
@@ -167,49 +281,123 @@ class _AssignmentsListScreenState
                                 ),
                               ),
                               SizedBox(
-                                width: itemWidth,
+                                width: cardWidth,
                                 child: _AssignmentStatCard(
                                   label: 'Published',
                                   value: data == null ? '…' : '$published',
                                   caption: data == null ? 'On this page' : '${rows.length - published} drafts on page',
                                   icon: Icons.public_rounded,
-                                  color: const Color(0xFF078866),
+                                  color: const Color(0xFF059669),
                                 ),
                               ),
                               SizedBox(
-                                width: itemWidth,
+                                width: cardWidth,
                                 child: _AssignmentStatCard(
                                   label: 'Accepting Submissions',
                                   value: data == null ? '…' : '$accepting',
                                   caption: 'On this page',
                                   icon: Icons.inbox_outlined,
-                                  color: _AssignmentTheme.darkTeal,
+                                  color: const Color(0xFF9333EA),
                                 ),
                               ),
                               SizedBox(
-                                width: itemWidth,
+                                width: cardWidth,
                                 child: _AssignmentStatCard(
                                   label: 'Due in 7 Days',
                                   value: data == null ? '…' : '$dueSoon',
                                   caption: 'On this page',
                                   icon: Icons.alarm_rounded,
-                                  color: const Color(0xFFB97919),
+                                  color: const Color(0xFFD97706),
                                 ),
                               ),
                             ],
                           );
                         },
                       ),
-                      const SizedBox(height: 20),
-                      _AssignmentSearch(
-                        controller: searchController,
-                        onSearch: applySearch,
-                        onClear: () {
-                          searchController.clear();
-                          applySearch();
-                        },
+
+                      const SizedBox(height: 12),
+
+                      // 3. SEARCH BAR
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(color: const Color(0xFFCFEADF)),
+                          boxShadow: [
+                            BoxShadow(
+                                color: _AssignmentTheme.primary.withValues(alpha: .04),
+                                blurRadius: 12,
+                                offset: const Offset(0, 3))
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.search_rounded, size: 20, color: _AssignmentTheme.primary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextField(
+                                controller: searchController,
+                                onSubmitted: (_) => applySearch(),
+                                style: const TextStyle(fontSize: 13, color: _AssignmentTheme.navy),
+                                decoration: const InputDecoration(
+                                  hintText: 'Search assignments...',
+                                  hintStyle: TextStyle(color: _AssignmentTheme.muted, fontSize: 12),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                ),
+                              ),
+                            ),
+                            ListenableBuilder(
+                              listenable: searchController,
+                              builder: (context, _) => searchController.text.isEmpty
+                                  ? const SizedBox.shrink()
+                                  : IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  searchController.clear();
+                                  applySearch();
+                                },
+                                visualDensity: VisualDensity.compact,
+                                icon: const Icon(Icons.close_rounded, size: 17, color: _AssignmentTheme.muted),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            FilledButton(
+                              onPressed: applySearch,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _AssignmentTheme.primary,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(0, 38),
+                                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                              ),
+                              child: const Text('Search', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 20),
+
+                      const SizedBox(height: 14),
+
+                      // 4. LIST HEADER
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text('Assignment Records',
+                              style: TextStyle(
+                                fontSize: 17, fontWeight: FontWeight.w800,
+                                color: _AssignmentTheme.navy,
+                              ),
+                            ),
+                          ),
+                          if (data != null) _AssignmentCount('${data.count} records'),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      // 5. LIST
                       if (state != null)
                         state
                       else if (rows.isEmpty)
@@ -222,45 +410,45 @@ class _AssignmentsListScreenState
                           },
                         )
                       else ...[
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Text('Assignment Records',
-                                  style: TextStyle(
-                                    fontSize: 17, fontWeight: FontWeight.w800,
-                                    color: _AssignmentTheme.navy,
-                                  ),
-                                ),
-                              ),
-                              _AssignmentCount('${data!.count} records'),
-                            ],
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final columns = constraints.maxWidth < 700 ? 1 : 2;
+                              const gap = 12.0;
+                              final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                              return Wrap(
+                                spacing: gap,
+                                runSpacing: gap,
+                                children: [
+                                  for (final assignment in rows)
+                                    SizedBox(
+                                      width: width,
+                                      child: _AssignmentRecord(
+                                        title: assignment.title,
+                                        description: assignment.description,
+                                        course: assignment.courseName,
+                                        marks: '${_marks(assignment.maxMarks)} marks',
+                                        due: 'Due ${_formatDateTime(assignment.dueAt)}',
+                                        published: assignment.isPublished,
+                                        lateAllowed: assignment.allowLateSubmission,
+                                        onTap: () async {
+                                          await context.push('/assignments/${assignment.uuid}');
+                                          if (mounted) refresh();
+                                        },
+                                      ),
+                                    ),
+                                ],
+                              );
+                            },
                           ),
-                          const SizedBox(height: 12),
-                          for (final assignment in rows) ...[
-                            _AssignmentRecord(
-                              title: assignment.title,
-                              description: assignment.description,
-                              course: assignment.courseName,
-                              marks: '${_marks(assignment.maxMarks)} marks',
-                              due: 'Due ${_formatDateTime(assignment.dueAt)}',
-                              published: assignment.isPublished,
-                              lateAllowed: assignment.allowLateSubmission,
-                              onTap: () async {
-                                await context.push('/assignments/${assignment.uuid}');
-                                if (mounted) refresh();
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                          ],
+                          const SizedBox(height: 8),
+                          AdminPager(
+                            page: page,
+                            pageSize: 20,
+                            total: data!.count,
+                            noun: 'assignments',
+                            onPage: changePage,
+                          ),
                         ],
-                      if (state == null && data != null)
-                        AdminPager(
-                          page: page,
-                          pageSize: 20,
-                          total: data.count,
-                          noun: 'assignments',
-                          onPage: changePage,
-                        ),
                     ],
                   ),
                 ),
@@ -278,148 +466,10 @@ class _AssignmentTheme {
   static const aqua = Color(0xFF25C4A4);
   static const darkTeal = Color(0xFF007D69);
   static const mint = Color(0xFFDDF8EB);
-  static const background = Color(0xFFF5FCF8);
+  static const background = Color(0xFFF0FAF5);
   static const navy = Color(0xFF173D36);
   static const muted = Color(0xFF58786F);
-  static const border = Color(0xFFDCEFE6);
-
-  static BoxDecoration whiteCard({double radius = 18}) => BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: border),
-    boxShadow: [
-      BoxShadow(
-        color: darkTeal.withOpacity(0.04),
-        blurRadius: 18,
-        offset: const Offset(0, 6),
-      ),
-    ],
-  );
-}
-
-class _AssignmentHero extends StatelessWidget {
-  const _AssignmentHero({
-    required this.refreshing,
-    required this.onRefresh,
-    required this.onCreate,
-    required this.onImport,
-  });
-  final bool refreshing;
-  final VoidCallback onRefresh;
-  final VoidCallback? onCreate;
-  final VoidCallback? onImport;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            _AssignmentTheme.primary,
-            _AssignmentTheme.aqua,
-            Color(0xFF69D7BD),
-          ],
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -50,
-            top: -80,
-            child: Container(
-              width: 180,
-              height: 180,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.05),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.14),
-                        borderRadius: BorderRadius.circular(40),
-                      ),
-                      child: const Text('EVALUATION HUB',
-                        style: TextStyle(color: Colors.white,
-                            fontSize: 10, letterSpacing: 1.1,
-                            fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Refresh assignments',
-                      onPressed: refreshing ? null : onRefresh,
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withOpacity(0.16),
-                        foregroundColor: Colors.white,
-                      ),
-                      icon: const Icon(Icons.refresh_rounded),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 25),
-                const Text('Assignments',
-                  style: TextStyle(fontSize: 23, color: Colors.white,
-                      fontWeight: FontWeight.w800, letterSpacing: -0.5),
-                ),
-                const SizedBox(height: 6),
-                const Text('Create, manage and track student assignments.',
-                  style: TextStyle(color: Color(0xFFE0FFFC),
-                      fontSize: 12.5, height: 1.4),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: onImport,
-                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
-                        label: const Text('Import PDF'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Color(0x99FFFFFF)),
-                          backgroundColor: Colors.white.withOpacity(0.10),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: onCreate,
-                        icon: const Icon(Icons.add_rounded, size: 19),
-                        label: const Text('Create'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: _AssignmentTheme.darkTeal,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  static const border = Color(0xFFCFEADF);
 }
 
 class _AssignmentStatCard extends StatelessWidget {
@@ -434,7 +484,6 @@ class _AssignmentStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Keep number, title and status aligned across every statistics card.
     final key = label.toLowerCase();
     Color accent = const Color(0xFF009E87);
     Color tint = const Color(0xFFDDF8EB);
@@ -452,122 +501,143 @@ class _AssignmentStatCard extends StatelessWidget {
     }
 
     return LayoutBuilder(builder: (context, constraints) {
-      final compact = constraints.maxWidth < 165;
-      final inset = compact ? 10.0 : 14.0;
+      final compact = constraints.maxWidth < 170;
 
       return Container(
-        height: 170, width: double.infinity, clipBehavior: Clip.antiAlias,
+        height: 145,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFDCEFE6)),
-          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: .045),
-              blurRadius: 15, offset: const Offset(0, 4))],
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: _AssignmentTheme.border),
+          boxShadow: [
+            BoxShadow(
+              color: _AssignmentTheme.darkTeal.withValues(alpha: 0.07),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
-        child: Column(children: [
-          Expanded(child: Padding(
-            padding: EdgeInsets.fromLTRB(inset, 10, inset, 7),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(height: 40, child: Row(children: [
-                Expanded(child: Align(alignment: Alignment.centerLeft,
-                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                    child: Text(value, maxLines: 1, style: TextStyle(
-                      fontSize: compact ? 29 : 34, fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6, height: 1, color: accent,
-                    )),
-                  ),
-                )),
-                const SizedBox(width: 5),
-                Container(width: compact ? 36 : 40, height: compact ? 36 : 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(icon, size: compact ? 20 : 23, color: accent)),
-              ])),
-              const SizedBox(height: 6),
-              SizedBox(height: 35, child: Align(alignment: Alignment.topLeft,
-                child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: compact ? 12 : 14, height: 1.18,
-                        fontWeight: FontWeight.w800, color: const Color(0xFF173D36))),
-              )),
-              const SizedBox(height: 5),
-              Expanded(child: Container(
-                width: double.infinity, alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: tint.withValues(alpha: .60), borderRadius: BorderRadius.circular(10)),
-                child: Row(children: [
-                  Container(width: 6, height: 6,
-                      decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: compact ? 10 : 11, height: 1.15,
-                          fontWeight: FontWeight.w600, color: const Color(0xFF173D36)))),
-                ]),
-              )),
-            ]),
-          )),
-          Container(height: 5, color: accent),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 10 : 15,
+                  10,
+                  compact ? 10 : 15,
+                  8,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 27 : 31,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                                letterSpacing: -0.8,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Container(
+                            width: compact ? 36 : 40,
+                            height: compact ? 36 : 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: tint,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              icon,
+                              color: accent,
+                              size: compact ? 20 : 23,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    SizedBox(
+                      height: 36,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _AssignmentTheme.navy,
+                            fontSize: compact ? 13 : 14,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Container(
+                      constraints: const BoxConstraints(minHeight: 29),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              caption,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: compact ? 10 : 11,
+                                height: 1.15,
+                                color: _AssignmentTheme.navy,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              height: 5,
+              color: accent,
+            ),
+          ],
+        ),
       );
     });
   }
-}
-
-class _AssignmentSearch extends StatelessWidget {
-  const _AssignmentSearch({
-    required this.controller,
-    required this.onSearch,
-    required this.onClear,
-  });
-  final TextEditingController controller;
-  final VoidCallback onSearch;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
-    decoration: _AssignmentTheme.whiteCard(radius: 15),
-    child: Row(
-      children: [
-        const Icon(Icons.search_rounded, color: _AssignmentTheme.primary, size: 19),
-        const SizedBox(width: 8),
-        Expanded(
-          child: TextField(
-            controller: controller,
-            onSubmitted: (_) => onSearch(),
-            textInputAction: TextInputAction.search,
-            style: const TextStyle(fontSize: 13, color: _AssignmentTheme.navy),
-            decoration: const InputDecoration(
-              hintText: 'Search assignments...',
-              border: InputBorder.none,
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => controller.text.isEmpty
-              ? const SizedBox.shrink()
-              : IconButton(
-            tooltip: 'Clear search',
-            onPressed: onClear,
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.close_rounded, size: 18),
-          ),
-        ),
-        const SizedBox(width: 3),
-        FilledButton(
-          onPressed: onSearch,
-          style: FilledButton.styleFrom(
-            backgroundColor: _AssignmentTheme.primary,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          child: const Text('Search', style: TextStyle(fontWeight: FontWeight.w700)),
-        ),
-      ],
-    ),
-  );
 }
 
 class _AssignmentCount extends StatelessWidget {
@@ -599,7 +669,11 @@ class _AssignmentEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-    decoration: _AssignmentTheme.whiteCard(radius: 20),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: _AssignmentTheme.border),
+    ),
     child: Column(
       children: [
         Container(
@@ -657,125 +731,244 @@ class _AssignmentRecord extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(18),
-    child: InkWell(
-      onTap: onTap,
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      color: Colors.white,
       borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: _AssignmentTheme.whiteCard(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 42, height: 42,
-                  decoration: BoxDecoration(
-                    color: _AssignmentTheme.mint,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(published
-                      ? Icons.assignment_turned_in_outlined
-                      : Icons.assignment_outlined,
-                      color: _AssignmentTheme.primary, size: 21),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Text(title,
-                    softWrap: true,
-                    style: const TextStyle(fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: _AssignmentTheme.navy,
-                        height: 1.3),
-                  ),
-                ),
-              ],
-            ),
-            if (description.trim().isNotEmpty) ...[
-              const SizedBox(height: 9),
-              Text(description,
-                softWrap: true,
-                style: const TextStyle(fontSize: 12.5,
-                    height: 1.4, color: _AssignmentTheme.muted),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _AssignmentTheme.border),
+            boxShadow: [
+              BoxShadow(
+                color: _AssignmentTheme.darkTeal.withValues(alpha: 0.055),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
               ),
             ],
-            const SizedBox(height: 13),
-            Wrap(
-              spacing: 7, runSpacing: 7,
-              children: [
-                _AssignmentMeta(Icons.menu_book_outlined, course),
-                _AssignmentMeta(Icons.star_outline_rounded, marks),
-                _AssignmentMeta(Icons.event_outlined, due),
-                if (lateAllowed)
-                  const _AssignmentMeta(Icons.history_rounded, 'Late allowed'),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: published ? const Color(0xFFDCFCE7) : _AssignmentTheme.mint,
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: Text(published ? 'Published' : 'Draft',
-                    style: TextStyle(
-                      fontSize: 11, fontWeight: FontWeight.w700,
-                      color: published ? const Color(0xFF087B57) : _AssignmentTheme.darkTeal,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // TOP SECTION
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _AssignmentTheme.primary,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(
+                      published ? Icons.assignment_turned_in_outlined : Icons.assignment_outlined,
+                      size: 20,
+                      color: Colors.white,
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          softWrap: true,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            height: 1.3,
+                            color: _AssignmentTheme.navy,
+                          ),
+                        ),
+                        if (description.trim().isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            description,
+                            maxLines: 2,
+                            softWrap: true,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall?.copyWith(
+                              fontSize: 11,
+                              height: 1.3,
+                              color: _AssignmentTheme.muted,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF2FBF6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            course,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: _AssignmentTheme.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: published
+                              ? const Color(0xFFDCFCE7)
+                              : const Color(0xFFF2FBF6),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: published
+                                    ? const Color(0xFF16A34A)
+                                    : const Color(0xFF58786F),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              published ? 'Published' : 'Draft',
+                              style: textTheme.labelSmall?.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: published
+                                    ? const Color(0xFF15803D)
+                                    : const Color(0xFF58786F),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              // BOTTOM INFORMATION STRIP
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 10,
                 ),
-                const Spacer(),
-                const Text('View Details', style: TextStyle(
-                    color: _AssignmentTheme.primary,
-                    fontWeight: FontWeight.w700, fontSize: 12)),
-                const SizedBox(width: 3),
-                const Icon(Icons.chevron_right_rounded,
-                    color: _AssignmentTheme.primary, size: 20),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _AssignmentMeta extends StatelessWidget {
-  const _AssignmentMeta(this.icon, this.label);
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF7FCF9),
-      border: Border.all(color: _AssignmentTheme.border),
-      borderRadius: BorderRadius.circular(9),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: _AssignmentTheme.primary),
-        const SizedBox(width: 5),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 210),
-          child: Text(label,
-            softWrap: true,
-            style: const TextStyle(fontSize: 11,
-                color: _AssignmentTheme.navy,
-                fontWeight: FontWeight.w600),
+                decoration: BoxDecoration(
+                  color: _AssignmentTheme.mint,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 7,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.star_outline_rounded,
+                                  size: 14, color: _AssignmentTheme.muted),
+                              const SizedBox(width: 5),
+                              Text(
+                                marks,
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontSize: 11,
+                                  color: _AssignmentTheme.navy,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.event_outlined,
+                                  size: 14, color: _AssignmentTheme.muted),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  due,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontSize: 11,
+                                    color: _AssignmentTheme.navy,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (lateAllowed)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.history_rounded,
+                                    size: 14, color: _AssignmentTheme.muted),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Late allowed',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontSize: 11,
+                                    color: _AssignmentTheme.navy,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 19,
+                      color: Color(0xFF7C999B),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class _Choice {

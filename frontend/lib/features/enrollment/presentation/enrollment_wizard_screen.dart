@@ -289,6 +289,7 @@ class _EnrollmentWizardScreenState extends ConsumerState<EnrollmentWizardScreen>
           ),
         ),
       ),
+    );
       }(),
     );
   }

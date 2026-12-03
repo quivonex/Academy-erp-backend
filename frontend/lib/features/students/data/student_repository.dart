@@ -28,10 +28,14 @@ class StudentRepository {
   });
 
   Future<Student> create({required String admissionNumber, required String firstName,
-    String lastName = '', String email = '', String phone = ''}) => _request(() async {
+    String lastName = '', String email = '', String phone = '',
+    String gender = '', String address = '', String? dateOfBirth, String? joinedDate}) => _request(() async {
     final response = await _dio.post<Map<String, dynamic>>(ApiUrls.students, data: {
       'admission_number': admissionNumber.trim(), 'first_name': firstName.trim(),
       'last_name': lastName.trim(), 'email': email.trim(), 'phone': phone.trim(),
+      'gender': gender, 'address': address.trim(),
+      'date_of_birth': dateOfBirth,
+      if (joinedDate != null) 'joined_date': joinedDate,
     });
     return Student.fromJson(Map<String, dynamic>.from(response.data!['data'] as Map));
   });
@@ -87,7 +91,7 @@ class StudentRepository {
 
   Future<Student> setActive(String uuid, bool active) => _request(() async {
     final response = await _dio.patch<Map<String, dynamic>>(
-      ApiUrls.studentStatus(uuid, active));
+        ApiUrls.studentStatus(uuid, active));
     return Student.fromJson(Map<String, dynamic>.from(response.data!['data'] as Map));
   });
 
@@ -101,4 +105,5 @@ class StudentRepository {
 }
 
 final studentRepositoryProvider = Provider<StudentRepository>((ref) =>
-  StudentRepository(ref.watch(dioProvider)));
+    StudentRepository(ref.watch(dioProvider)));
+

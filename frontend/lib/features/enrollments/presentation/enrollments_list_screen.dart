@@ -92,18 +92,8 @@ class _EnrollmentsListScreenState
   String _date(DateTime? value) {
     if (value == null) return '';
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
     final d = value.toLocal();
     return '${d.day} ${months[d.month - 1]} ${d.year}';
@@ -197,13 +187,105 @@ class _EnrollmentsListScreenState
                   }).toList();
 
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 22),
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 22),
                     children: [
-                      _EnrollmentHero(
-                        onRefresh: refresh,
-                        onEnroll: addEnrollment,
+                      // 1. HERO CARD
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 18),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                _EnrollmentPalette.darkTeal,
+                                _EnrollmentPalette.teal,
+                                _EnrollmentPalette.aqua,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(22),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _EnrollmentPalette.teal.withValues(alpha: 0.17),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              )
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Enrollments',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        SizedBox(height: 4),
+                                        Text(
+                                          'Manage student course access',
+                                          style: TextStyle(
+                                              color: Color(0xFFE2FAF8),
+                                              fontSize: 12),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: refresh,
+                                    tooltip: 'Refresh',
+                                    icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+                                    ),
+                                    child: Text(
+                                      '${data != null ? active.toString() : '…'} active',
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  FilledButton.icon(
+                                    onPressed: addEnrollment,
+                                    icon: const Icon(Icons.person_add_alt_1_rounded, size: 17),
+                                    label: const Text('Enroll Student'),
+                                    style: FilledButton.styleFrom(
+                                      foregroundColor: _EnrollmentPalette.darkTeal,
+                                      backgroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 14),
+
+                      // 2. QUICK ACTIONS
                       Row(
                         children: [
                           Expanded(child: _QuickActionChip(
@@ -225,14 +307,14 @@ class _EnrollmentsListScreenState
                         ],
                       ),
                       const SizedBox(height: 14),
-// 2x2 / Responsive KPI grid matching screenshot
+
+                      // 3. KPI GRID
                       LayoutBuilder(
                         builder: (context, constraints) {
                           final width = constraints.maxWidth;
-                          final columns = width < 950 ? 2 : 4;
-                          final gap = width < 400 ? 8.0 : 12.0;
-                          final cardWidth =
-                              (width - gap * (columns - 1)) / columns;
+                          final columns = width < 1000 ? 2 : 4;
+                          const gap = 10.0;
+                          final cardWidth = (width - gap * (columns - 1)) / columns - 0.1;
 
                           return Wrap(
                             spacing: gap,
@@ -272,8 +354,8 @@ class _EnrollmentsListScreenState
                                   value: data == null ? '…' : '$endingSoon',
                                   caption: 'On this page',
                                   icon: Icons.hourglass_bottom_rounded,
-                                  iconColor: const Color(0xFF007D69),
-                                  iconBg: const Color(0xFFEAF9F0),
+                                  iconColor: const Color(0xFFEA580C),
+                                  iconBg: const Color(0xFFFFEDD5),
                                 ),
                               ),
                               SizedBox(
@@ -283,8 +365,8 @@ class _EnrollmentsListScreenState
                                   value: data == null ? '…' : '$coursesCount',
                                   caption: coursesCaption,
                                   icon: Icons.menu_book_outlined,
-                                  iconColor: const Color(0xFF009E87),
-                                  iconBg: const Color(0xFFDDF8EB),
+                                  iconColor: const Color(0xFF7C3AED),
+                                  iconBg: const Color(0xFFF3E8FF),
                                 ),
                               ),
                             ],
@@ -294,40 +376,35 @@ class _EnrollmentsListScreenState
 
                       const SizedBox(height: 12),
 
-// Search bar matching screenshot
+                      // 4. SEARCH BAR
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 4,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(12, 5, 5, 5),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFCBE8DC)),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(color: _EnrollmentPalette.border),
+                          boxShadow: [
+                            BoxShadow(
+                                color: _EnrollmentPalette.teal.withValues(alpha: .04),
+                                blurRadius: 12,
+                                offset: const Offset(0, 3))
+                          ],
                         ),
                         child: Row(
                           children: [
-                            const Icon(
-                              Icons.search_rounded,
-                              size: 20,
-                              color: Color(0xFF7C999B),
-                            ),
-                            const SizedBox(width: 10),
+                            const Icon(Icons.search_rounded, size: 20, color: _EnrollmentPalette.teal),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: TextField(
                                 controller: searchController,
-                                onChanged: (value) =>
-                                    setState(() => search = value),
+                                onChanged: (value) => setState(() => search = value),
+                                style: const TextStyle(fontSize: 13, color: _EnrollmentPalette.navy),
                                 decoration: const InputDecoration(
                                   hintText: 'Search student, course, or ID...',
-                                  hintStyle: TextStyle(
-                                    color: Color(0xFF7C999B),
-                                    fontSize: 13,
-                                  ),
+                                  hintStyle: TextStyle(color: _EnrollmentPalette.muted, fontSize: 12),
                                   border: InputBorder.none,
                                   isDense: true,
-                                  contentPadding:
-                                  EdgeInsets.symmetric(vertical: 11),
+                                  contentPadding: EdgeInsets.symmetric(vertical: 10),
                                 ),
                               ),
                             ),
@@ -337,20 +414,30 @@ class _EnrollmentsListScreenState
                                   searchController.clear();
                                   setState(() => search = '');
                                 },
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  size: 18,
-                                  color: Color(0xFF7C999B),
-                                ),
+                                icon: const Icon(Icons.close_rounded, size: 17, color: _EnrollmentPalette.muted),
                                 visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                                padding: EdgeInsets.zero,
                               ),
+                            const SizedBox(width: 4),
+                            FilledButton(
+                              onPressed: () {}, // Search is live on change
+                              style: FilledButton.styleFrom(
+                                backgroundColor: _EnrollmentPalette.teal,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(0, 38),
+                                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                              ),
+                              child: const Text('Search', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                            ),
                           ],
                         ),
                       ),
 
                       const SizedBox(height: 14),
 
-// Filter chips ("All", "Active", "Expiring soon")
+                      // 5. FILTER PILLS
                       if (data != null) ...[
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
@@ -359,117 +446,78 @@ class _EnrollmentsListScreenState
                               _EnrollmentFilterPill(
                                 label: 'All (${rows.length})',
                                 selected: statusFilter == 'ALL',
-                                onTap: () =>
-                                    setState(() => statusFilter = 'ALL'),
+                                onTap: () => setState(() => statusFilter = 'ALL'),
                               ),
                               const SizedBox(width: 8),
                               _EnrollmentFilterPill(
                                 label: 'Active ($active)',
                                 selected: statusFilter == 'ACTIVE',
-                                onTap: () =>
-                                    setState(() => statusFilter = 'ACTIVE'),
+                                onTap: () => setState(() => statusFilter = 'ACTIVE'),
                               ),
                               const SizedBox(width: 8),
                               _EnrollmentFilterPill(
                                 label: 'Expiring soon ($endingSoon)',
                                 selected: statusFilter == 'EXPIRING',
-                                onTap: () =>
-                                    setState(() => statusFilter = 'EXPIRING'),
+                                onTap: () => setState(() => statusFilter = 'EXPIRING'),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
-
-// Section header ("Enrollment Records" + count badge + Page X of Y)
-                        Row(
-                          children: [
-                            Flexible(child: Text(
-                              'Enrollment Records',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF173D36),
-                              ),
-                            )),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFDDF8EB),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                '${data.count} records',
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: const Color(0xFF009E87),
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            if (MediaQuery.sizeOf(context).width >= 500)
-                              Text(
-                                'Page $page of $totalPages',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: const Color(0xFF58786F),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                       ],
 
                       if (state != null)
                         state
-                      else if (rows.isEmpty)
-                        AdminStateMessage(
-                          icon: Icons.how_to_reg_outlined,
-                          title: 'No enrollments yet',
-                          message: 'Enroll a student into a course to get started.',
-                          actionLabel: 'Enroll student',
-                          onAction: addEnrollment,
-                        )
                       else if (filteredRows.isEmpty)
-                          AdminStateMessage(
-                            icon: Icons.search_off_rounded,
-                            title: 'No matching enrollments',
-                            message: 'Try clearing your search or filter.',
-                            actionLabel: 'Reset',
-                            onAction: () {
-                              searchController.clear();
-                              setState(() {
-                                search = '';
-                                statusFilter = 'ALL';
-                              });
+                        AdminStateMessage(
+                          icon: Icons.search_off_rounded,
+                          title: 'No matching enrollments',
+                          message: 'Try clearing your search or filter.',
+                          actionLabel: 'Reset',
+                          onAction: () {
+                            searchController.clear();
+                            setState(() {
+                              search = '';
+                              statusFilter = 'ALL';
+                            });
+                          },
+                        )
+                      else ...[
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final columns = constraints.maxWidth < 700 ? 1 : 2;
+                              const gap = 12.0;
+                              final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                              return Wrap(
+                                spacing: gap,
+                                runSpacing: gap,
+                                children: [
+                                  for (final enrollment in filteredRows)
+                                    SizedBox(
+                                      width: width,
+                                      child: _EnrollmentRecordCard(
+                                        enrollment: enrollment,
+                                        enrolledText: _date(enrollment.enrolledAt),
+                                        accessUntilText: _date(enrollment.accessEndAt),
+                                        onTap: () async {
+                                          await context.push('/enrollments/${enrollment.uuid}');
+                                          if (mounted) refresh();
+                                        },
+                                      ),
+                                    ),
+                                ],
+                              );
                             },
-                          )
-                        else ...[
-                            for (final enrollment in filteredRows) ...[
-                              _EnrollmentRecordCard(
-                                enrollment: enrollment,
-                                enrolledText: _date(enrollment.enrolledAt),
-                                accessUntilText: _date(enrollment.accessEndAt),
-                                onTap: () async {
-                                  await context.push(
-                                    '/enrollments/${enrollment.uuid}',
-                                  );
-                                  if (mounted) refresh();
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                            AdminPager(
-                              page: page,
-                              pageSize: 20,
-                              total: data!.count,
-                              noun: 'enrollments',
-                              onPage: changePage,
-                            ),
-                          ],
+                          ),
+                          const SizedBox(height: 8),
+                          AdminPager(
+                            page: page,
+                            pageSize: 20,
+                            total: data!.count,
+                            noun: 'enrollments',
+                            onPage: changePage,
+                          ),
+                        ],
                     ],
                   );
                 },
@@ -489,55 +537,10 @@ class _EnrollmentPalette {
   static const navy = Color(0xFF173D36);
   static const mint = Color(0xFFDDF8EB);
   static const background = Color(0xFFF0FAF5);
-  static const border = Color(0xFFCBE8DC);
+  static const border = Color(0xFFCFEADF);
+  static const muted = Color(0xFF58786F);
 }
 
-class _EnrollmentHero extends StatelessWidget {
-  const _EnrollmentHero({required this.onRefresh, required this.onEnroll});
-  final VoidCallback onRefresh;
-  final VoidCallback onEnroll;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [_EnrollmentPalette.darkTeal, _EnrollmentPalette.teal, _EnrollmentPalette.aqua],
-      ),
-      borderRadius: BorderRadius.circular(23),
-      boxShadow: [BoxShadow(color: _EnrollmentPalette.teal.withValues(alpha: .18), blurRadius: 20, offset: const Offset(0, 8))],
-    ),
-    child: Stack(children: [
-      Positioned(right: -40, top: -65, child: Container(width: 165, height: 165, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .07)))),
-      Positioned(right: -12, bottom: -36, child: Icon(Icons.how_to_reg_rounded, size: 120, color: Colors.white.withValues(alpha: .10))),
-      Padding(
-        padding: const EdgeInsets.all(19),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .14), borderRadius: BorderRadius.circular(20)), child: const Text('ACADEMY MANAGEMENT', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1))),
-            const Spacer(),
-            IconButton(onPressed: onRefresh, tooltip: 'Refresh enrollments', style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .16)), icon: const Icon(Icons.refresh_rounded, color: Colors.white)),
-          ]),
-          const SizedBox(height: 14),
-          const Text('Enrollments', style: TextStyle(fontSize: 23, color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: -.5)),
-          const SizedBox(height: 5),
-          Text('Manage student courses and learning access in one place.', style: TextStyle(fontSize: 12, height: 1.45, color: Colors.white.withValues(alpha: .88))),
-          const SizedBox(height: 13),
-          FilledButton.icon(
-            onPressed: onEnroll,
-            icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-            label: const Text('Enroll Student'),
-            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: _EnrollmentPalette.darkTeal, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ]),
-      ),
-    ]),
-  );
-}
-
-// Minimal-outline shortcuts. Both actions remain side-by-side on phones.
 class _QuickActionChip extends StatelessWidget {
   const _QuickActionChip({
     required this.icon,
@@ -564,8 +567,8 @@ class _QuickActionChip extends StatelessWidget {
         highlightColor: _EnrollmentPalette.mint,
         child: Container(
           width: double.infinity,
-          height: compact ? 64 : 68,
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+          height: compact ? 54 : 68,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: radius,
@@ -574,25 +577,16 @@ class _QuickActionChip extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: compact ? 37 : 42,
-                height: compact ? 37 : 42,
+                width: compact ? 32 : 42,
+                height: compact ? 32 : 42,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: _EnrollmentPalette.teal,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: Colors.white, size: compact ? 20 : 22),
+                child: Icon(icon, color: Colors.white, size: compact ? 18 : 22),
               ),
-              const SizedBox(width: 8),
-              Container(
-                width: 1.5,
-                height: 29,
-                decoration: BoxDecoration(
-                  color: _EnrollmentPalette.border,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   label,
@@ -630,7 +624,6 @@ class _EnrollmentStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-// Keep the same content positions across all four cards.
     final Color accent;
     final Color tint;
     switch (label.toLowerCase()) {
@@ -654,7 +647,7 @@ class _EnrollmentStatCard extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       final compact = constraints.maxWidth < 170;
       return Container(
-        height: 146,
+        height: 145,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Colors.white,
@@ -668,32 +661,38 @@ class _EnrollmentStatCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(compact ? 10 : 14, 11, compact ? 10 : 14, 8),
+              padding: EdgeInsets.fromLTRB(compact ? 10 : 15, 10, compact ? 10 : 15, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text(value, maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: accent, fontSize: compact ? 24 : 31,
-                      fontWeight: FontWeight.w800, height: 1, letterSpacing: -0.8,
+                SizedBox(
+                  height: 40,
+                  child: Row(children: [
+                    Expanded(child: Text(value, maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: accent, fontSize: compact ? 27 : 31,
+                        fontWeight: FontWeight.w800, height: 1, letterSpacing: -0.8,
+                      ),
+                    )),
+                    const SizedBox(width: 5),
+                    Container(
+                      width: compact ? 36 : 40, height: compact ? 36 : 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
+                      child: Icon(icon, color: accent, size: compact ? 20 : 23),
                     ),
-                  )),
-                  const SizedBox(width: 6),
-                  Container(
-                    width: compact ? 29 : 38, height: compact ? 29 : 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(icon, color: accent, size: compact ? 16 : 21),
-                  ),
-                ]),
+                  ]),
+                ),
                 const SizedBox(height: 5),
-                SizedBox(height: 36, child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: _EnrollmentPalette.navy,
-                        fontSize: compact ? 12 : 13, fontWeight: FontWeight.w800, height: 1.2),
+                SizedBox(
+                  height: 36,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: _EnrollmentPalette.navy,
+                          fontSize: compact ? 13 : 14, fontWeight: FontWeight.w800, height: 1.2),
+                    ),
                   ),
-                )),
+                ),
                 const SizedBox(height: 5),
                 Container(
                   width: double.infinity,
@@ -707,7 +706,7 @@ class _EnrollmentStatCard extends StatelessWidget {
                     Expanded(child: Text(caption, maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: _EnrollmentPalette.navy,
-                          fontSize: compact ? 10 : 11, fontWeight: FontWeight.w600, height: 1.16),
+                          fontSize: compact ? 10 : 11, fontWeight: FontWeight.w600, height: 1.15),
                     )),
                   ]),
                 ),
@@ -720,7 +719,6 @@ class _EnrollmentStatCard extends StatelessWidget {
     });
   }
 }
-
 
 class _EnrollmentFilterPill extends StatelessWidget {
   const _EnrollmentFilterPill({
@@ -736,24 +734,24 @@ class _EnrollmentFilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? const Color(0xFF009E87) : Colors.white,
+      color: selected ? _EnrollmentPalette.teal : Colors.white,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color:
-              selected ? const Color(0xFF009E87) : const Color(0xFFCBE8DC),
+              color: selected ? _EnrollmentPalette.teal : _EnrollmentPalette.border,
             ),
           ),
           child: Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: selected ? Colors.white : const Color(0xFF58786F),
+            style: TextStyle(
+              fontSize: 11,
+              color: selected ? Colors.white : _EnrollmentPalette.navy,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -789,14 +787,14 @@ class _EnrollmentRecordCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF), // Keep enrollment cards pure white.
+            color: Colors.white,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFCBE8DC)),
+            border: Border.all(color: _EnrollmentPalette.border),
             boxShadow: [
               BoxShadow(
-                color: _EnrollmentPalette.darkTeal.withValues(alpha: 0.07),
+                color: _EnrollmentPalette.darkTeal.withValues(alpha: 0.055),
                 blurRadius: 18,
                 offset: const Offset(0, 5),
               ),
@@ -805,52 +803,49 @@ class _EnrollmentRecordCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-// Top row: Avatar + Student Name/Admission/Course + Status Pill
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 42,
+                    height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: isActive
-                          ? const Color(0xFF007D69)
-                          : const Color(0xFF009E87),
-                      shape: BoxShape.circle,
+                      color: isActive ? _EnrollmentPalette.teal : _EnrollmentPalette.muted,
+                      borderRadius: BorderRadius.circular(13),
                     ),
                     child: Text(
                       initials,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           enrollment.studentName,
-                          maxLines: 1,
+                          maxLines: 2,
+                          softWrap: true,
                           overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleMedium?.copyWith(
+                          style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF173D36),
+                            fontSize: 14,
+                            height: 1.3,
+                            color: _EnrollmentPalette.navy,
                           ),
                         ),
                         if (enrollment.admissionNumber.isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDDF8EB),
+                              color: _EnrollmentPalette.mint,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -858,22 +853,30 @@ class _EnrollmentRecordCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'monospace',
-                                fontSize: 11,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF009E87),
+                                color: _EnrollmentPalette.darkTeal,
                               ),
                             ),
                           ),
                         ],
                         const SizedBox(height: 5),
-                        Text(
-                          '${enrollment.courseName} (${enrollment.courseCode})',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF007D69),
-                            fontWeight: FontWeight.w600,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF2FBF6),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            '${enrollment.courseName} (${enrollment.courseCode})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: _EnrollmentPalette.muted,
+                            ),
                           ),
                         ),
                       ],
@@ -887,98 +890,65 @@ class _EnrollmentRecordCard extends StatelessWidget {
                   ),
                 ],
               ),
-
-              if (enrolledText.isNotEmpty || accessUntilText.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0FAF5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Wrap(
-                    spacing: 14,
-                    runSpacing: 6,
-                    children: [
-                      if (enrolledText.isNotEmpty)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.calendar_today_outlined,
-                              size: 10,
-                              color: Color(0xFF007D69),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'Enrolled $enrolledText',
-                              style: textTheme.labelMedium?.copyWith(
-                                color: const Color(0xFF1E293B),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (accessUntilText.isNotEmpty)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.lock_outline_rounded,
-                              size: 13,
-                              color: Color(0xFF58786F),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'Access until $accessUntilText',
-                              style: textTheme.labelMedium?.copyWith(
-                                color: const Color(0xFF58786F),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                decoration: BoxDecoration(
+                  color: _EnrollmentPalette.mint,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ],
-
-              const SizedBox(height: 10),
-
-// Bottom action link matching screenshot ("Manage Access >")
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      enrollment.courseCode,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF7C999B),
-                        fontSize: 11,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 7,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (enrolledText.isNotEmpty)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.calendar_today_outlined, size: 14, color: _EnrollmentPalette.muted),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Enrolled: $enrolledText',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontSize: 11,
+                                    color: _EnrollmentPalette.navy,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          if (accessUntilText.isNotEmpty)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.lock_outline_rounded, size: 14, color: _EnrollmentPalette.muted),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Access: $accessUntilText',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    fontSize: 11,
+                                    color: _EnrollmentPalette.navy,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
                       ),
                     ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Manage Access',
-                        style: textTheme.labelLarge?.copyWith(
-                          color: const Color(0xFF007D69),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color: Color(0xFF007D69),
-                      ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(width: 5),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 19,
+                      color: Color(0xFF7C999B),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

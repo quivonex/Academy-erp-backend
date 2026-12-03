@@ -13,8 +13,8 @@ class CourseRepository {
   final Dio _dio;
 
   Future<T> _request<T>(
-    Future<T> Function() operation,
-  ) async {
+      Future<T> Function() operation,
+      ) async {
     try {
       return await operation();
     } on DioException catch (e) {
@@ -42,8 +42,8 @@ class CourseRepository {
       });
 
   Future<Course> detail(
-    String uuid,
-  ) =>
+      String uuid,
+      ) =>
       _request(() async {
         final response = await _dio.get<Map<String, dynamic>>(
           ApiUrls.courseDetail(uuid),
@@ -68,6 +68,7 @@ class CourseRepository {
     int? durationMonths,
     int? accessDurationDays,
     bool isActive = true,
+    String? offerPrice,
     bool isPublished = false,
     bool isPurchasableOnline = false,
     bool isFeatured = false,
@@ -83,6 +84,8 @@ class CourseRepository {
             'code': code.trim(),
             'description': description.trim(),
             'price': price.trim(),
+            if (offerPrice != null && offerPrice.trim().isNotEmpty)
+              'offer_price': offerPrice.trim(),
             'delivery_mode': deliveryMode,
             if (categoryUuid != null && categoryUuid.isNotEmpty)
               'category_uuid': categoryUuid,
@@ -95,7 +98,7 @@ class CourseRepository {
             'is_featured': isFeatured,
             'is_certificate_enabled': isCertificateEnabled,
             'certificate_required_watch_percentage':
-                certificateRequiredWatchPercentage.trim(),
+            certificateRequiredWatchPercentage.trim(),
             'featured_order': featuredOrder,
           },
         );
@@ -143,7 +146,7 @@ class CourseRepository {
           'is_featured': isFeatured,
           'is_certificate_enabled': isCertificateEnabled,
           'certificate_required_watch_percentage':
-              certificateRequiredWatchPercentage.trim(),
+          certificateRequiredWatchPercentage.trim(),
           'featured_order': featuredOrder,
         };
 
@@ -166,9 +169,9 @@ class CourseRepository {
       });
 
   Future<Course> setPublished(
-    String uuid,
-    bool published,
-  ) =>
+      String uuid,
+      bool published,
+      ) =>
       _request(() async {
         final response = await _dio.patch<Map<String, dynamic>>(
           ApiUrls.courseDetail(uuid),

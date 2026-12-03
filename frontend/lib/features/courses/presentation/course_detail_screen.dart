@@ -15,6 +15,7 @@ import '../../subjects/data/subject.dart';
 import '../../subjects/data/subject_repository.dart';
 import '../data/course.dart';
 import '../data/course_repository.dart';
+import '../../materials/presentation/materials_list_screen.dart';
 
 class CourseDetailScreen extends ConsumerStatefulWidget {
   const CourseDetailScreen({super.key, required this.courseUuid});
@@ -404,7 +405,16 @@ class _CourseCurriculumSectionState
             const SizedBox(width: 10),
             SizedBox(width: buttonWidth, child: _CourseQuickAction(
               label: 'Add Video', icon: Icons.video_call_outlined,
-              onTap: () => context.go('/materials'),
+              onTap: () async {
+                final created = await showCourseVideoUpload(
+                  context,
+                  courseUuid: widget.course.uuid,
+                  courseName: widget.course.name,
+                );
+                if (created == true && mounted) {
+                  AppToast.success('Video uploaded successfully.');
+                }
+              },
             )),
           ]);
         }),
