@@ -434,7 +434,7 @@ class _TopBar extends ConsumerWidget {
     final pageTitle = _pageTitleFor(currentRoute);
 
     return Container(
-      height: 72,
+      height: compact ? 56 : 62,
       padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 20),
       decoration: const BoxDecoration(
         gradient: _ShellTheme.gradient,
@@ -471,8 +471,8 @@ class _TopBar extends ConsumerWidget {
             if (!compact) const SizedBox(width: 2),
           ],
           SizedBox(
-            width: compact ? 42 : 50,
-            height: compact ? 42 : 50,
+            width: compact ? 36 : 42,
+            height: compact ? 36 : 42,
             child: const FittedBox(
               fit: BoxFit.contain,
               child: _BrandMark(),

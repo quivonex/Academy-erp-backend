@@ -905,7 +905,7 @@ class _HeroSection extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(isPhone ? 18 : 26),
+            padding: EdgeInsets.all(isPhone ? 13 : 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -914,8 +914,8 @@ class _HeroSection extends StatelessWidget {
                     Flexible(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 8,
+                          horizontal: 10,
+                          vertical: 6,
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.12),
@@ -930,9 +930,9 @@ class _HeroSection extends StatelessWidget {
                             const Icon(
                               Icons.waving_hand_rounded,
                               color: Color(0xFFFFD166),
-                              size: 16,
+                              size: 15,
                             ),
-                            const SizedBox(width: 7),
+                            const SizedBox(width: 6),
                             Flexible(
                               child: Text(
                                 'Welcome Back',
@@ -956,16 +956,16 @@ class _HeroSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 9,
+                            horizontal: 10,
+                            vertical: 6,
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (refreshing)
                                 const SizedBox(
-                                  width: 16,
-                                  height: 16,
+                                  width: 14,
+                                  height: 14,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                     color: Colors.white,
@@ -975,14 +975,14 @@ class _HeroSection extends StatelessWidget {
                                 const Icon(
                                   Icons.refresh_rounded,
                                   color: Colors.white,
-                                  size: 18,
+                                  size: 16,
                                 ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 5),
                               Text(
                                 refreshing ? 'Refreshing' : 'Refresh',
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12,
+                                  fontSize: 11.5,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -993,7 +993,7 @@ class _HeroSection extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 12),
                 Text(
                   academyName,
                   maxLines: 2,
@@ -1001,27 +1001,27 @@ class _HeroSection extends StatelessWidget {
                   style: textTheme.headlineSmall?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
-                    fontSize: isPhone ? 24 : 30,
+                    fontSize: isPhone ? 19 : 26,
                     letterSpacing: -0.5,
                     height: 1.2,
                   ),
                 ),
-                const SizedBox(height: 9),
+                const SizedBox(height: 4),
                 Text(
                   superAdmin
                       ? 'Manage academies, students, courses and administrators from one place.'
                       : '$students students are currently active in your academy.',
                   style: textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.86),
-                    height: 1.5,
-                    fontSize: 13,
+                    height: 1.35,
+                    fontSize: 12.5,
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
+                    horizontal: 10,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.12),
@@ -1051,7 +1051,7 @@ class _HeroSection extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
-                            fontSize: 12,
+                            fontSize: 11.5,
                           ),
                         ),
                       ),
@@ -1078,10 +1078,10 @@ class _QuickActionsHeader extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       final compact = constraints.maxWidth < 400;
       return Container(
-        height: compact ? 144 : 185,
+        height: compact ? 102 : 135,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(18),
           gradient: const LinearGradient(
             begin: Alignment.topLeft, end: Alignment.bottomRight,
             colors: [Color(0xFFF0FAF5), Color(0xFFE4F9EF), Color(0xFFC4F2DC)],
@@ -1089,14 +1089,14 @@ class _QuickActionsHeader extends StatelessWidget {
         ),
         child: Stack(children: [
           Positioned(top: -80, right: -44,
-              child: Container(width: compact ? 170 : 280, height: compact ? 130 : 220,
+              child: Container(width: compact ? 150 : 250, height: compact ? 110 : 200,
                   decoration: BoxDecoration(color: const Color(0xFF25C4A4).withValues(alpha: .14),
                       borderRadius: BorderRadius.circular(120)))),
-          Positioned(top: 12, left: 13, child: Wrap(spacing: 6, runSpacing: 6,
-              children: List.generate(12, (_) => Container(width: 4, height: 4,
+          Positioned(top: 10, left: 11, child: Wrap(spacing: 5, runSpacing: 5,
+              children: List.generate(10, (_) => Container(width: 3.5, height: 3.5,
                   decoration: const BoxDecoration(color: Color(0xFF8CD9BF), shape: BoxShape.circle))))),
-          Positioned(right: compact ? -3 : 10, top: compact ? 15 : 12,
-              width: compact ? 118 : 190, height: compact ? 118 : 170,
+          Positioned(right: compact ? -2 : 10, top: compact ? 8 : 10,
+              width: compact ? 92 : 145, height: compact ? 92 : 125,
               child: IgnorePointer(child: Image.asset(
                 'assets/images/quick_actions_books.png',
                 fit: BoxFit.contain,
@@ -1104,31 +1104,31 @@ class _QuickActionsHeader extends StatelessWidget {
                   debugPrint('Quick Actions image failed to load: $error');
                   return const Center(
                     child: Icon(Icons.broken_image_outlined,
-                        size: 38, color: Color(0xFF009E87)),
+                        size: 32, color: Color(0xFF009E87)),
                   );
                 },
               ))),
-          Padding(padding: EdgeInsets.fromLTRB(compact ? 12 : 22, compact ? 39 : 52,
-              compact ? 108 : 200, 8),
+          Padding(padding: EdgeInsets.fromLTRB(compact ? 12 : 18, compact ? 14 : 22,
+              compact ? 90 : 155, 6),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Container(width: compact ? 30 : 40, height: compact ? 30 : 40,
+                  Container(width: compact ? 26 : 34, height: compact ? 26 : 34,
                       decoration: const BoxDecoration(shape: BoxShape.circle,
                           gradient: LinearGradient(colors: [Color(0xFF009E87), Color(0xFF25C4A4)])),
-                      child: Icon(Icons.bolt_rounded, color: Colors.white, size: compact ? 19 : 26)),
-                  const SizedBox(width: 7),
+                      child: Icon(Icons.bolt_rounded, color: Colors.white, size: compact ? 16 : 22)),
+                  const SizedBox(width: 6),
                   Flexible(child: Text('Quick Actions', maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: compact ? 20 : 29, fontWeight: FontWeight.w800,
+                      style: TextStyle(fontSize: compact ? 18 : 24, fontWeight: FontWeight.w800,
                           color: const Color(0xFF173D36), letterSpacing: -.5))),
                 ]),
-                const SizedBox(height: 9),
+                const SizedBox(height: 5),
                 Text('Manage your academy tasks in one place', maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: const Color(0xFF58786F),
-                        fontSize: compact ? 11.5 : 13, height: 1.25)),
-                const SizedBox(height: 9),
-                Container(width: 50, height: 4, decoration: BoxDecoration(
+                        fontSize: compact ? 11 : 12.5, height: 1.2)),
+                const SizedBox(height: 6),
+                Container(width: 42, height: 3.5, decoration: BoxDecoration(
                     color: const Color(0xFF25C4A4), borderRadius: BorderRadius.circular(4))),
               ])),
         ]),
@@ -1156,14 +1156,14 @@ class _QuickActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       final horizontal = constraints.maxWidth >= 255;
-      final waveHeight = horizontal ? 38.0 : 34.0;
-      final radius = BorderRadius.circular(21);
+      final waveHeight = horizontal ? 30.0 : 25.0;
+      final radius = BorderRadius.circular(16);
       return Container(
-        height: horizontal ? 148 : 176,
+        height: horizontal ? 112 : 126,
         decoration: BoxDecoration(
           borderRadius: radius,
-          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: .11),
-              blurRadius: 17, offset: const Offset(0, 7))],
+          boxShadow: [BoxShadow(color: const Color(0xFF007D69).withValues(alpha: .09),
+              blurRadius: 12, offset: const Offset(0, 4))],
         ),
         child: Material(
           color: Colors.white,
@@ -1184,49 +1184,49 @@ class _QuickActionChip extends StatelessWidget {
                   child: CustomPaint(painter: _QuickActionWavePainter(waveColor))),
               if (horizontal)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(15, 18, 15, 39),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 30),
                   child: Row(children: [
-                    _actionIcon(56),
-                    Container(width: 1, height: 57, margin: const EdgeInsets.symmetric(horizontal: 12),
+                    _actionIcon(42),
+                    Container(width: 1, height: 42, margin: const EdgeInsets.symmetric(horizontal: 10),
                         color: waveColor.withValues(alpha: .37)),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800,
+                          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
                                   height: 1.14, color: Color(0xFF173D36))),
-                          const SizedBox(height: 5),
-                          Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12, height: 1.25,
+                          const SizedBox(height: 3),
+                          Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11, height: 1.2,
                                   color: Color(0xFF58786F))),
                         ])),
                     const SizedBox(width: 4),
-                    _arrowButton(31),
+                    _arrowButton(26),
                   ]),
                 )
               else
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(11, 13, 11, 37),
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 26),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      _actionIcon(41),
-                      _arrowButton(27),
+                      _actionIcon(34),
+                      _arrowButton(24),
                     ]),
-                    const SizedBox(height: 9),
-                    Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
+                    const SizedBox(height: 6),
+                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
                             height: 1.15, color: Color(0xFF173D36))),
-                    const SizedBox(height: 3),
-                    Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, height: 1.2,
+                    const SizedBox(height: 2),
+                    Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 10.5, height: 1.2,
                             color: Color(0xFF58786F))),
                   ]),
                 ),
-              Positioned(right: 10, bottom: 5, child: Row(
+              Positioned(right: 8, bottom: 3, child: Row(
                 mainAxisSize: MainAxisSize.min, children: const [
-                Text('Go', style: TextStyle(color: Colors.white, fontSize: 12,
+                Text('Go', style: TextStyle(color: Colors.white, fontSize: 11,
                     fontWeight: FontWeight.w800)),
-                SizedBox(width: 3),
-                Icon(Icons.arrow_forward_rounded, size: 17, color: Colors.white),
+                SizedBox(width: 2),
+                Icon(Icons.arrow_forward_rounded, size: 14, color: Colors.white),
               ],
               )),
             ]),
@@ -1238,7 +1238,7 @@ class _QuickActionChip extends StatelessWidget {
 
   Widget _actionIcon(double size) => Container(
     width: size, height: size,
-    decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(15)),
+    decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(12)),
     child: Icon(icon, color: iconColor, size: size * .54),
   );
 
