@@ -202,8 +202,7 @@ class _FeeAccountDetailScreenState
       final message = switch (action) {
         _FeeAction.create => 'Fee account created.',
         _FeeAction.record => 'Payment recorded successfully.',
-        _FeeAction.voidPayment =>
-        'Payment voided. Balance updated.',
+        _FeeAction.voidPayment => 'Payment voided. Balance updated.',
       };
 
       AppToast.success(message);
@@ -234,62 +233,301 @@ class _FeeAccountDetailScreenState
     }
   }
 
-  Widget summary(FeeAccount a) {
+  Widget _heroCard(FeeAccount a) {
+    final name = a.studentName.trim().isEmpty
+        ? (a.admissionNumber.isEmpty ? 'Fee Account' : a.admissionNumber)
+        : a.studentName;
+
     return Container(
-      padding: const EdgeInsets.all(15),
+      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFDDEFE7)),
-        boxShadow: [BoxShadow(
-          color: const Color(0xFF007D69).withValues(alpha: 0.055),
-          blurRadius: 14,
-          offset: const Offset(0, 4),
-        )],
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            _FeeUi.deep,
+            _FeeUi.primary,
+            _FeeUi.aqua,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: _FeeUi.primary.withValues(alpha: 0.18),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
         children: [
-          Text(
-            'Balance due',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: const Color(0xFF58786F), fontWeight: FontWeight.w700),
+          Positioned(
+            right: -70,
+            top: -85,
+            child: Container(
+              width: 190,
+              height: 190,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
           ),
-          Text(
-            formatInr(a.balanceAmount),
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: const Color(0xFF007D69), fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 11),
-          LinearProgressIndicator(
-            value: a.paidFraction,
-            minHeight: 7,
-            color: const Color(0xFF009E87),
-            backgroundColor: const Color(0xFFDDF8EB),
-          ),
-          const SizedBox(height: 9),
-          Wrap(
-            spacing: 11,
-            runSpacing: 6,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Total: ${formatInr(a.totalAmount)}'),
-              Text('Discount: ${formatInr(a.discountAmount)}'),
-              Text('Net payable: ${formatInr(a.netPayable)}'),
-              Text('Paid: ${formatInr(a.paidAmount)}'),
-              Text(
-                'Due: ${a.dueDate == null ? 'Not set' : formatDate(a.dueDate!)}',
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'FEE ACCOUNT',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.9,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Material(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(9),
+                    child: InkWell(
+                      onTap: busy ? null : refresh,
+                      borderRadius: BorderRadius.circular(9),
+                      child: const Padding(
+                        padding: EdgeInsets.all(5),
+                        child: Icon(
+                          Icons.refresh_rounded,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.32),
+                      ),
+                    ),
+                    child: Text(
+                      adminInitials(name),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            height: 1.15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            _FeeHeroPill(
+                              label: FeeAccountStatus.label(a.status),
+                            ),
+                            if (a.isOverdue)
+                              const _FeeHeroPill(label: 'Overdue'),
+                            if (a.admissionNumber.isNotEmpty)
+                              _FeeHeroPill(label: a.admissionNumber),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.menu_book_outlined,
+                    size: 14,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      a.courseCode.isEmpty
+                          ? a.courseName
+                          : '${a.courseName} (${a.courseCode})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          if (a.notes.trim().isNotEmpty) ...[
-            const SizedBox(height: 9),
-            Text('Notes: ${a.notes}'),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionBar(FeeAccount a) {
+    final canRecord = !busy && !a.isPaid && a.balanceAmount > 0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = constraints.maxWidth < 520;
+        final halfWidth = (constraints.maxWidth - 10) / 2;
+
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            if (a.studentUuid.isNotEmpty)
+              SizedBox(
+                width: narrow ? halfWidth : null,
+                child: AdminOutlineButton(
+                  label: 'Student profile',
+                  icon: Icons.person_outline,
+                  onPressed: busy
+                      ? null
+                      : () => context.push('/students/${a.studentUuid}'),
+                ),
+              ),
+            SizedBox(
+              width: narrow ? (a.studentUuid.isNotEmpty ? halfWidth : constraints.maxWidth) : null,
+              child: GradientButton(
+                label: a.isPaid ? 'Fully paid' : 'Record payment',
+                icon: Icons.payments_outlined,
+                onPressed:
+                canRecord ? () => openAction(_FeeAction.record) : null,
+              ),
+            ),
           ],
-          if ((a.createdByName ?? '').isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text('Created by: ${a.createdByName}'),
-          ],
+        );
+      },
+    );
+  }
+
+  Widget summary(FeeAccount a) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _FeeUi.cardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Balance due',
+                      style: TextStyle(
+                        color: _FeeUi.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      formatInr(a.balanceAmount),
+                      style: const TextStyle(
+                        color: _FeeUi.deep,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: _FeeUi.mint,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${(a.paidFraction * 100).clamp(0, 100).toStringAsFixed(0)}% paid',
+                  style: const TextStyle(
+                    color: _FeeUi.deep,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: a.paidFraction,
+              minHeight: 7,
+              color: _FeeUi.primary,
+              backgroundColor: _FeeUi.mint,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: _FeeUi.border),
+          const SizedBox(height: 4),
+          _FeeInlineRow(label: 'Total fee', value: formatInr(a.totalAmount)),
+          _FeeInlineRow(label: 'Discount', value: formatInr(a.discountAmount)),
+          _FeeInlineRow(label: 'Net payable', value: formatInr(a.netPayable)),
+          _FeeInlineRow(label: 'Paid amount', value: formatInr(a.paidAmount)),
+          _FeeInlineRow(
+            label: 'Due date',
+            value: a.dueDate == null ? 'Not set' : formatDate(a.dueDate!),
+          ),
+          if (a.notes.trim().isNotEmpty)
+            _FeeInlineRow(label: 'Notes', value: a.notes),
+          if ((a.createdByName ?? '').isNotEmpty)
+            _FeeInlineRow(label: 'Created by', value: a.createdByName!),
           if (a.createdAt != null)
-            Text(
-              'Created on: ${formatDate(a.createdAt!.toLocal())}',
+            _FeeInlineRow(
+              label: 'Created on',
+              value: formatDate(a.createdAt!.toLocal()),
+              isLast: true,
             ),
         ],
       ),
@@ -297,33 +535,35 @@ class _FeeAccountDetailScreenState
   }
 
   Widget paymentRow(Installment i) {
+    final canVoid = i.status.toUpperCase() == InstallmentStatus.recorded;
+
     return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFDDEFE7)),
-        boxShadow: [BoxShadow(
-          color: const Color(0xFF007D69).withValues(alpha: 0.055),
-          blurRadius: 14,
-          offset: const Offset(0, 4),
-        )],
-      ),
+      padding: const EdgeInsets.all(14),
+      decoration: _FeeUi.cardDecoration,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              Text(
-                formatInr(i.amount),
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      formatInr(i.amount),
+                      style: const TextStyle(
+                        color: _FeeUi.navy,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SoftBadge(label: i.status),
+                  ],
+                ),
               ),
-              SoftBadge(label: i.status),
-              if (i.status.toUpperCase() ==
-                  InstallmentStatus.recorded)
+              if (canVoid)
                 AdminOutlineButton(
                   label: 'Void',
                   icon: Icons.block,
@@ -337,26 +577,45 @@ class _FeeAccountDetailScreenState
                 ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Method: ${PaymentMethod.label(i.paymentMethod)}',
+          const SizedBox(height: 8),
+          const Divider(height: 1, color: _FeeUi.border),
+          const SizedBox(height: 4),
+          _FeeInlineRow(
+            label: 'Method',
+            value: PaymentMethod.label(i.paymentMethod),
           ),
           if (i.paymentDate != null)
-            Text(
-              'Payment date: ${formatDate(i.paymentDate!)}',
+            _FeeInlineRow(
+              label: 'Payment date',
+              value: formatDate(i.paymentDate!),
             ),
           if (i.transactionReference.isNotEmpty)
-            Text('Reference: ${i.transactionReference}'),
+            _FeeInlineRow(
+              label: 'Reference',
+              value: i.transactionReference,
+            ),
           if ((i.recordedByName ?? '').isNotEmpty)
-            Text('Recorded by: ${i.recordedByName}'),
-          if (i.notes.isNotEmpty) Text('Notes: ${i.notes}'),
+            _FeeInlineRow(
+              label: 'Recorded by',
+              value: i.recordedByName!,
+            ),
+          if (i.notes.isNotEmpty)
+            _FeeInlineRow(label: 'Notes', value: i.notes),
           if (i.isVoided) ...[
-            Text('Void reason: ${i.voidReason ?? '—'}'),
+            _FeeInlineRow(
+              label: 'Void reason',
+              value: i.voidReason ?? '—',
+            ),
             if ((i.voidedByName ?? '').isNotEmpty)
-              Text('Voided by: ${i.voidedByName}'),
+              _FeeInlineRow(
+                label: 'Voided by',
+                value: i.voidedByName!,
+              ),
             if (i.voidedAt != null)
-              Text(
-                'Voided on: ${formatDate(i.voidedAt!.toLocal())}',
+              _FeeInlineRow(
+                label: 'Voided on',
+                value: formatDate(i.voidedAt!.toLocal()),
+                isLast: true,
               ),
           ],
         ],
@@ -419,102 +678,185 @@ class _FeeAccountDetailScreenState
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !busy,
-      child: FutureBuilder<FeeAccount?>(
-        future: accountFuture,
-        builder: (context, snapshot) {
-          final state = adminFutureState(
-            snapshot,
-            noun: 'fee account',
-            onRetry: refresh,
-          );
+      child: Container(
+        color: _FeeUi.background,
+        child: FutureBuilder<FeeAccount?>(
+          future: accountFuture,
+          builder: (context, snapshot) {
+            final state = adminFutureState(
+              snapshot,
+              noun: 'fee account',
+              onRetry: refresh,
+            );
 
-          final a = snapshot.data;
+            final a = snapshot.data;
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-            children: [
-              if (busy) const LinearProgressIndicator(),
-              if (error != null) ...[
-                const SizedBox(height: 9),
-                AdminErrorBanner(message: error!),
-              ],
-              const SizedBox(height: 11),
-              if (state != null)
-                state
-              else if (a == null)
-                AdminStateMessage(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: 'No fee account for this enrollment',
-                  message:
-                  'Set the course fee before recording payments.',
-                  actionLabel:
-                  busy ? null : 'Create fee account',
-                  onAction: busy
-                      ? null
-                      : () => openAction(_FeeAction.create),
-                )
-              else ...[
-                  AdminPageHeader(
-                    title: a.studentName,
-                    eyebrow: AdminEyebrow(
-                      section: 'Fee account',
-                      detail: a.admissionNumber.isEmpty
-                          ? null
-                          : a.admissionNumber,
-                    ),
-                    subtitle: a.courseCode.isEmpty
-                        ? a.courseName
-                        : '${a.courseName} (${a.courseCode})',
-                    titleTrailing: [
-                      SoftBadge(
-                        label: FeeAccountStatus.label(a.status),
-                      ),
-                      if (a.isOverdue)
-                        const SoftBadge(label: 'Overdue'),
-                    ],
-                    actions: [
-                      AdminOutlineButton(
-                        label: 'Refresh',
-                        icon: Icons.refresh,
-                        onPressed: busy ? null : refresh,
-                      ),
-                      if (a.studentUuid.isNotEmpty)
-                        AdminOutlineButton(
-                          label: 'Student profile',
-                          icon: Icons.person_outline,
-                          onPressed: busy
-                              ? null
-                              : () => context.push(
-                            '/students/${a.studentUuid}',
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1120),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (busy)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 10),
+                            child: LinearProgressIndicator(
+                              color: _FeeUi.primary,
+                              backgroundColor: _FeeUi.mint,
+                            ),
                           ),
-                        ),
-                      GradientButton(
-                        label: a.isPaid
-                            ? 'Fully paid'
-                            : 'Record payment',
-                        icon: Icons.payments_outlined,
-                        onPressed:
-                        busy || a.isPaid || a.balanceAmount <= 0
-                            ? null
-                            : () => openAction(
-                          _FeeAction.record,
-                        ),
-                      ),
-                    ],
+                        if (error != null) ...[
+                          AdminErrorBanner(message: error!),
+                          const SizedBox(height: 10),
+                        ],
+                        if (state != null)
+                          state
+                        else if (a == null)
+                          AdminStateMessage(
+                            icon: Icons.account_balance_wallet_outlined,
+                            title: 'No fee account for this enrollment',
+                            message:
+                            'Set the course fee before recording payments.',
+                            actionLabel: busy ? null : 'Create fee account',
+                            onAction: busy
+                                ? null
+                                : () => openAction(_FeeAction.create),
+                          )
+                        else ...[
+                            _heroCard(a),
+                            const SizedBox(height: 12),
+                            _actionBar(a),
+                            const SizedBox(height: 12),
+                            summary(a),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Payment history',
+                              style: TextStyle(
+                                color: _FeeUi.navy,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 9),
+                            paymentHistory(),
+                          ],
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 13),
-                  summary(a),
-                  const SizedBox(height: 15),
-                  Text(
-                    'Payment history',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 9),
-                  paymentHistory(),
-                ],
-            ],
-          );
-        },
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _FeeUi {
+  static const deep = Color(0xFF007D69);
+  static const primary = Color(0xFF009E87);
+  static const aqua = Color(0xFF25C4A4);
+  static const mint = Color(0xFFDDF8EB);
+  static const navy = Color(0xFF173D36);
+  static const muted = Color(0xFF58786F);
+  static const background = Color(0xFFF0FAF5);
+  static const border = Color(0xFFCBE8DC);
+
+  static BoxDecoration cardDecoration = BoxDecoration(
+    gradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Colors.white, Color(0xFFF3FCF7)],
+    ),
+    borderRadius: BorderRadius.circular(18),
+    border: Border.all(color: border),
+    boxShadow: [
+      BoxShadow(
+        color: deep.withValues(alpha: 0.05),
+        blurRadius: 16,
+        offset: const Offset(0, 5),
+      ),
+    ],
+  );
+}
+
+class _FeeHeroPill extends StatelessWidget {
+  const _FeeHeroPill({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.16),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+    ),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 10.5,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
+class _FeeInlineRow extends StatelessWidget {
+  const _FeeInlineRow({
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
+
+  final String label;
+  final String value;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final displayValue = value.trim().isEmpty ? '—' : value.trim();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : const Border(bottom: BorderSide(color: _FeeUi.border)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 4,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: _FeeUi.muted,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 6,
+            child: SelectableText(
+              displayValue,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                color: _FeeUi.navy,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -527,7 +869,6 @@ class _FeeResult {
   final FeeAccount account;
 }
 
-// Store user-entered money as integer paise for validation.
 int? _paise(
     String? value, {
       bool blankIsZero = false,
@@ -543,9 +884,7 @@ int? _paise(
   final parts = text.split('.');
 
   return int.parse(parts.first) * 100 +
-      (parts.length == 1
-          ? 0
-          : int.parse(parts[1].padRight(2, '0')));
+      (parts.length == 1 ? 0 : int.parse(parts[1].padRight(2, '0')));
 }
 
 String? _positiveAmount(String? value) {
@@ -555,9 +894,7 @@ String? _positiveAmount(String? value) {
     return 'Enter up to 8 whole digits and 2 decimal places.';
   }
 
-  return paise > 0
-      ? null
-      : 'Amount must be greater than zero.';
+  return paise > 0 ? null : 'Amount must be greater than zero.';
 }
 
 class _FeeActionDialog extends ConsumerStatefulWidget {
@@ -574,12 +911,10 @@ class _FeeActionDialog extends ConsumerStatefulWidget {
   final Installment? installment;
 
   @override
-  ConsumerState<_FeeActionDialog> createState() =>
-      _FeeActionDialogState();
+  ConsumerState<_FeeActionDialog> createState() => _FeeActionDialogState();
 }
 
-class _FeeActionDialogState
-    extends ConsumerState<_FeeActionDialog> {
+class _FeeActionDialogState extends ConsumerState<_FeeActionDialog> {
   final form = GlobalKey<FormState>();
   final amount = TextEditingController();
   final discount = TextEditingController(text: '0');
@@ -656,12 +991,9 @@ class _FeeActionDialogState
       final picked = await showDatePicker(
         context: context,
         initialDate: day,
-        firstDate: day.isBefore(DateTime(2000))
-            ? day
-            : DateTime(2000),
-        lastDate: day.isAfter(DateTime(2100, 12, 31))
-            ? day
-            : DateTime(2100, 12, 31),
+        firstDate: day.isBefore(DateTime(2000)) ? day : DateTime(2000),
+        lastDate:
+        day.isAfter(DateTime(2100, 12, 31)) ? day : DateTime(2100, 12, 31),
       );
 
       if (mounted && picked != null) {
@@ -681,14 +1013,12 @@ class _FeeActionDialogState
   }
 
   Future<void> save() async {
-    if (!editable ||
-        form.currentState?.validate() != true) {
+    if (!editable || form.currentState?.validate() != true) {
       return;
     }
 
     if (record &&
-        (widget.account!.isPaid ||
-            widget.account!.balanceAmount <= 0)) {
+        (widget.account!.isPaid || widget.account!.balanceAmount <= 0)) {
       return;
     }
 
@@ -705,8 +1035,7 @@ class _FeeActionDialogState
         updated = await repo.createFeeAccount(
           enrollmentUuid: widget.enrollmentUuid,
           totalAmount: _paise(amount.text)! / 100,
-          discountAmount:
-          _paise(discount.text, blankIsZero: true)! / 100,
+          discountAmount: _paise(discount.text, blankIsZero: true)! / 100,
           dueDate: date,
           notes: notes.text.trim(),
         );
@@ -761,9 +1090,7 @@ class _FeeActionDialogState
 
   Widget dateField() {
     return FieldLabel(
-      label: create
-          ? 'Due date (optional)'
-          : 'Payment date',
+      label: create ? 'Due date (optional)' : 'Payment date',
       child: InputDecorator(
         decoration: adminFieldDecoration(context),
         child: Wrap(
@@ -771,9 +1098,7 @@ class _FeeActionDialogState
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              date == null
-                  ? 'No due date'
-                  : formatDate(date!),
+              date == null ? 'No due date' : formatDate(date!),
             ),
             IconButton(
               tooltip: 'Choose date',
@@ -783,9 +1108,7 @@ class _FeeActionDialogState
             if (create && date != null)
               IconButton(
                 tooltip: 'Clear date',
-                onPressed: editable
-                    ? () => setState(() => date = null)
-                    : null,
+                onPressed: editable ? () => setState(() => date = null) : null,
                 icon: const Icon(Icons.close),
               ),
           ],
@@ -803,9 +1126,7 @@ class _FeeActionDialogState
         children: [
           if (create || record) ...[
             FieldLabel(
-              label: create
-                  ? 'Total fee (₹)'
-                  : 'Amount received (₹)',
+              label: create ? 'Total fee (₹)' : 'Amount received (₹)',
               required: true,
               trailing: record
                   ? TextButton(
@@ -820,8 +1141,7 @@ class _FeeActionDialogState
               child: TextFormField(
                 controller: amount,
                 enabled: editable,
-                keyboardType:
-                const TextInputType.numberWithOptions(
+                keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
                 decoration: adminFieldDecoration(
@@ -834,8 +1154,7 @@ class _FeeActionDialogState
 
                   if (record &&
                       _paise(v)! >
-                          (widget.account!.balanceAmount * 100)
-                              .round()) {
+                          (widget.account!.balanceAmount * 100).round()) {
                     return 'Amount exceeds the pending balance.';
                   }
 
@@ -850,8 +1169,7 @@ class _FeeActionDialogState
                 child: TextFormField(
                   controller: discount,
                   enabled: editable,
-                  keyboardType:
-                  const TextInputType.numberWithOptions(
+                  keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   decoration: adminFieldDecoration(
@@ -887,8 +1205,7 @@ class _FeeActionDialogState
                   isExpanded: true,
                   decoration: adminFieldDecoration(context),
                   items: [
-                    for (final entry
-                    in PaymentMethod.values.entries)
+                    for (final entry in PaymentMethod.values.entries)
                       DropdownMenuItem(
                         value: entry.key,
                         child: Text(entry.value),
@@ -912,8 +1229,7 @@ class _FeeActionDialogState
                     context,
                     hint: 'UTR / transaction ID / receipt number',
                   ),
-                  validator: (v) =>
-                  (v?.trim().length ?? 0) > 100
+                  validator: (v) => (v?.trim().length ?? 0) > 100
                       ? 'Use at most 100 characters.'
                       : null,
                 ),

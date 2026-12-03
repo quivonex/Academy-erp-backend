@@ -110,9 +110,7 @@ class _AssignmentDetailScreenState
           ),
         );
 
-        return mounted &&
-            ticket == revision &&
-            updated != null;
+        return mounted && ticket == revision && updated != null;
       },
       'Assignment updated successfully.',
     );
@@ -126,9 +124,7 @@ class _AssignmentDetailScreenState
     final router = GoRouter.of(context);
 
     bool current() =>
-        mounted &&
-            ticket == revision &&
-            widget.assignmentUuid == uuid;
+        mounted && ticket == revision && widget.assignmentUuid == uuid;
 
     setState(() => busy = true);
 
@@ -169,10 +165,8 @@ class _AssignmentDetailScreenState
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor:
-                Theme.of(dialogContext).colorScheme.error,
-                foregroundColor:
-                Theme.of(dialogContext).colorScheme.onError,
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
               ),
               onPressed: () {
                 closeDialog(dialogContext, true);
@@ -185,9 +179,7 @@ class _AssignmentDetailScreenState
 
       if (!current() || confirmed != true) return;
 
-      await ref
-          .read(assignmentRepositoryProvider)
-          .deleteAssignment(uuid);
+      await ref.read(assignmentRepositoryProvider).deleteAssignment(uuid);
 
       if (!current()) return;
 
@@ -301,22 +293,18 @@ class _AssignmentDetailScreenState
             ),
             actions: [
               TextButton(
-                onPressed: () =>
-                    Navigator.of(dialogContext).pop(false),
+                onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: const Text('Cancel'),
               ),
               FilledButton(
-                onPressed: () =>
-                    Navigator.of(dialogContext).pop(true),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: const Text('Delete'),
               ),
             ],
           ),
         );
 
-        if (!mounted ||
-            ticket != revision ||
-            confirmed != true) {
+        if (!mounted || ticket != revision || confirmed != true) {
           return false;
         }
 
@@ -337,9 +325,7 @@ class _AssignmentDetailScreenState
     final a = data.assignment;
 
     if (!a.isPublished &&
-        (!a.isActive ||
-            data.questions.isEmpty ||
-            !data.marksMatch)) {
+        (!a.isActive || data.questions.isEmpty || !data.marksMatch)) {
       return;
     }
 
@@ -359,22 +345,18 @@ class _AssignmentDetailScreenState
               ),
               actions: [
                 TextButton(
-                  onPressed: () =>
-                      Navigator.of(dialogContext).pop(false),
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
                   child: const Text('Cancel'),
                 ),
                 FilledButton(
-                  onPressed: () =>
-                      Navigator.of(dialogContext).pop(true),
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
                   child: const Text('Unpublish'),
                 ),
               ],
             ),
           );
 
-          if (!mounted ||
-              ticket != revision ||
-              confirmed != true) {
+          if (!mounted || ticket != revision || confirmed != true) {
             return false;
           }
         }
@@ -405,7 +387,8 @@ class _AssignmentDetailScreenState
   @override
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context).copyWith(
-      colorScheme: ColorScheme.fromSeed(seedColor: _AssignmentDetailPalette.teal),
+      colorScheme:
+      ColorScheme.fromSeed(seedColor: _AssignmentDetailPalette.teal),
       textTheme: Theme.of(context).textTheme.apply(
         bodyColor: _AssignmentDetailPalette.navy,
         displayColor: _AssignmentDetailPalette.navy,
@@ -413,329 +396,576 @@ class _AssignmentDetailScreenState
     ),
     child: PopScope(
       canPop: !busy,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: busy ? null : back,
-              icon: const Icon(Icons.arrow_back),
-              label: const Text('Assignments'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          FutureBuilder<_Detail>(
-            future: result,
-            builder: (context, snapshot) {
-              final state = adminFutureState(
-                snapshot,
-                noun: 'assignment',
-                onRetry: refresh,
-              );
+      child: Container(
+        color: _AssignmentDetailPalette.background,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 26),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1120),
+                child: FutureBuilder<_Detail>(
+                  future: result,
+                  builder: (context, snapshot) {
+                    final state = adminFutureState(
+                      snapshot,
+                      noun: 'assignment',
+                      onRetry: refresh,
+                    );
 
-              if (state != null) return state;
+                    if (state != null) return state;
 
-              final data = snapshot.data!;
-              final a = data.assignment;
+                    final data = snapshot.data!;
+                    final a = data.assignment;
 
-              final canPublish = a.isPublished ||
-                  (a.isActive &&
-                      data.questions.isNotEmpty &&
-                      data.marksMatch);
+                    final canPublish = a.isPublished ||
+                        (a.isActive &&
+                            data.questions.isNotEmpty &&
+                            data.marksMatch);
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AdminPageHeader(
-                    title: a.title,
-                    subtitle: a.courseName,
-                    titleTrailing: [
-                      ActiveBadge(
-                        active: a.isPublished,
-                        activeLabel: 'Published',
-                        inactiveLabel: 'Draft',
-                      ),
-                      ActiveBadge(active: a.isActive),
-                      IconButton(
-                        onPressed: busy ? null : refresh,
-                        tooltip: 'Refresh',
-                        icon: const Icon(Icons.refresh),
-                      ),
-                    ],
-                    actions: [
-                      AdminOutlineButton(
-                        label: 'Edit Assignment',
-                        icon: Icons.edit_outlined,
-                        onPressed: busy
-                            ? null
-                            : () => editAssignment(data),
-                      ),
-                      AdminOutlineButton(
-                        label: 'Delete Assignment',
-                        icon: Icons.delete_outline_rounded,
-                        danger: true,
-                        onPressed: busy
-                            ? null
-                            : () => deleteAssignment(data),
-                      ),
-                      if (!a.isPublished)
-                        GradientButton(
-                          label: 'Add Question',
-                          icon: Icons.add,
-                          onPressed: busy
-                              ? null
-                              : () => questionDialog(data),
-                        ),
-                      AdminOutlineButton(
-                        label: a.isPublished
-                            ? 'Unpublish'
-                            : 'Publish',
-                        icon: a.isPublished
-                            ? Icons.visibility_off_outlined
-                            : Icons.publish_outlined,
-                        onPressed: busy || !canPublish
-                            ? null
-                            : () => togglePublish(data),
-                      ),
-                      AdminOutlineButton(
-                        label: 'View Submissions',
-                        icon: Icons.fact_check_outlined,
-                        onPressed: busy
-                            ? null
-                            : () => run(
-                              () async {
-                            await context.push(
-                              '/assignments/${a.uuid}/submissions',
-                            );
-                            return true;
-                          },
-                          '',
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  LayoutBuilder(builder: (context, constraints) {
-                    const gap = 10.0;
-                    final columns = constraints.maxWidth < 290 ? 1 : constraints.maxWidth < 520 ? 2 : 3;
-                    final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-                    return Wrap(spacing: gap, runSpacing: gap, children: [
-                      _AssignmentSummaryCard(label: 'Questions', value: '${data.questions.length}',
-                          caption: 'Assignment questions', icon: Icons.quiz_outlined,
-                          accent: const Color(0xFF009E87), tint: const Color(0xFFDDF8EB), width: width),
-                      _AssignmentSummaryCard(label: 'Maximum marks', value: _marks(a.maxMarks),
-                          caption: 'Total allowed marks', icon: Icons.workspace_premium_outlined,
-                          accent: const Color(0xFF059669), tint: const Color(0xFFDCFCE7), width: width),
-                      _AssignmentSummaryCard(label: 'Question marks', value: _marks(data.totalCents / 100),
-                          caption: data.marksMatch ? 'Marks matched' : 'Marks need review',
-                          icon: Icons.fact_check_outlined, accent: const Color(0xFF9333EA),
-                          tint: const Color(0xFFF3E8FF), width: width),
-                    ]);
-                  }),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: _AssignmentDetailPalette.card,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Row(children: [
-                          Icon(Icons.info_outline_rounded, color: _AssignmentDetailPalette.teal, size: 21),
-                          SizedBox(width: 9),
-                          Expanded(child: Text('Assignment Information',
-                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800,
-                                  color: _AssignmentDetailPalette.navy))),
-                        ]),
-                        const SizedBox(height: 12),
-                        _InfoRow(
-                          label: 'Course',
-                          value: a.courseName,
-                        ),
-                        _InfoRow(
-                          label: 'Subject',
-                          value: a.subjectName,
-                        ),
-                        _InfoRow(
-                          label: 'Chapter',
-                          value: a.chapterTitle,
-                        ),
-                        _InfoRow(
-                          label: 'Lesson',
-                          value: a.lessonTitle,
-                        ),
-                        _InfoRow(
-                          label: 'Maximum marks',
-                          value: _marks(a.maxMarks),
-                        ),
-                        _InfoRow(
-                          label: 'Question marks',
-                          value: _marks(data.totalCents / 100),
-                        ),
-                        _InfoRow(
-                          label: 'Due date',
-                          value: _date(a.dueAt),
-                        ),
-                        _InfoRow(
-                          label: 'Late Submissions',
-                          value: a.allowLateSubmission
-                              ? 'Allowed'
-                              : 'Not allowed',
-                        ),
-                        _InfoRow(
-                          label: 'Created by',
-                          value: a.createdByName,
-                        ),
-                        _InfoRow(
-                          label: 'Description',
-                          value: a.description,
-                        ),
-                        _InfoRow(
-                          label: 'Instructions',
-                          value: a.instructions,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (!a.isPublished && !a.isActive)
-                    const AdminErrorBanner(
-                      message:
-                      'Inactive assignments cannot be published.',
-                    ),
-                  if (!a.isPublished && data.questions.isEmpty)
-                    const AdminErrorBanner(
-                      message:
-                      'Add at least one question before publishing.',
-                    ),
-                  if (!data.marksMatch)
-                    AdminErrorBanner(
-                      message:
-                      'Question marks total ${_marks(data.totalCents / 100)}; '
-                          'assignment maximum is ${_marks(a.maxMarks)}. '
-                          'These must match before publishing.',
-                    ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-                    decoration: BoxDecoration(color: _AssignmentDetailPalette.mint,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: _AssignmentDetailPalette.border)),
-                    child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Icon(Icons.lightbulb_outline_rounded, size: 18,
-                          color: _AssignmentDetailPalette.darkTeal),
-                      SizedBox(width: 9),
-                      Expanded(child: Text('Questions can be changed while the assignment is a draft. '
-                          'The server blocks changes after any student submission.',
-                          style: TextStyle(fontSize: 12, height: 1.4,
-                              color: _AssignmentDetailPalette.darkTeal))),
-                    ]),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(children: [
-                    const Icon(Icons.quiz_outlined, color: _AssignmentDetailPalette.teal, size: 22),
-                    const SizedBox(width: 9),
-                    Expanded(child: Text('Questions (${data.questions.length})',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800,
-                            color: _AssignmentDetailPalette.navy))),
-                  ]),
-                  const SizedBox(height: 12),
-                  if (data.questions.isEmpty)
-                    AdminStateMessage(
-                      icon: Icons.quiz_outlined,
-                      title: 'No questions yet',
-                      message:
-                      'Add text, file or MCQ questions to this assignment.',
-                      actionLabel: !a.isPublished && !busy
-                          ? 'Add Question'
-                          : null,
-                      onAction: !a.isPublished && !busy
-                          ? () => questionDialog(data)
-                          : null,
-                    ),
-                  for (final q in data.questions) ...[
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: _AssignmentDetailPalette.card,
-                      child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                        children: [
-                          SelectableText(
-                            '${q.sequence}. ${q.questionText}',
-                            style: const TextStyle(color: _AssignmentDetailPalette.navy,
-                                fontSize: 15, fontWeight: FontWeight.w800, height: 1.35),
+                        // Compact Green Hero Card
+                        Container(
+                          clipBehavior: Clip.antiAlias,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
                           ),
-                          const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              SoftBadge(label: q.answerType),
-                              SoftBadge(
-                                label: '${_marks(q.marks)} marks',
-                              ),
-                              SoftBadge(
-                                label: q.isRequired
-                                    ? 'Required'
-                                    : 'Optional',
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                _AssignmentDetailPalette.darkTeal,
+                                _AssignmentDetailPalette.teal,
+                                _AssignmentDetailPalette.aqua,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _AssignmentDetailPalette.teal
+                                    .withValues(alpha: 0.18),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
                               ),
                             ],
                           ),
-                          if (q.answerType == 'MCQ') ...[
-                            const SizedBox(height: 12),
-                            SelectableText(
-                              'A. ${q.optionA}\n'
-                                  'B. ${q.optionB}\n'
-                                  'C. ${q.optionC}\n'
-                                  'D. ${q.optionD}',
+                          child: Stack(
+                            children: [
+                              Positioned(
+                                right: -70,
+                                top: -85,
+                                child: Container(
+                                  width: 190,
+                                  height: 190,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.08),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.16),
+                                          borderRadius:
+                                          BorderRadius.circular(20),
+                                        ),
+                                        child: const Text(
+                                          'ASSIGNMENT DETAILS',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 0.9,
+                                          ),
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Material(
+                                        color:
+                                        Colors.white.withValues(alpha: 0.18),
+                                        borderRadius: BorderRadius.circular(9),
+                                        child: InkWell(
+                                          onTap: busy ? null : refresh,
+                                          borderRadius:
+                                          BorderRadius.circular(9),
+                                          child: const Padding(
+                                            padding: EdgeInsets.all(5),
+                                            child: Icon(
+                                              Icons.refresh_rounded,
+                                              color: Colors.white,
+                                              size: 16,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.18),
+                                          borderRadius:
+                                          BorderRadius.circular(13),
+                                          border: Border.all(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.32),
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.assignment_outlined,
+                                          color: Colors.white,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 11),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              a.title,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 18,
+                                                height: 1.15,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              a.courseName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: Color(0xFFE1FAF8),
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: [
+                                      ActiveBadge(
+                                        active: a.isPublished,
+                                        activeLabel: 'Published',
+                                        inactiveLabel: 'Draft',
+                                      ),
+                                      ActiveBadge(active: a.isActive),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            AdminOutlineButton(
+                              label: 'Edit Assignment',
+                              icon: Icons.edit_outlined,
+                              onPressed:
+                              busy ? null : () => editAssignment(data),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Correct option: ${q.correctOption}',
+                            AdminOutlineButton(
+                              label: 'Delete Assignment',
+                              icon: Icons.delete_outline_rounded,
+                              danger: true,
+                              onPressed:
+                              busy ? null : () => deleteAssignment(data),
+                            ),
+                            if (!a.isPublished)
+                              GradientButton(
+                                label: 'Add Question',
+                                icon: Icons.add,
+                                onPressed:
+                                busy ? null : () => questionDialog(data),
+                              ),
+                            AdminOutlineButton(
+                              label: a.isPublished ? 'Unpublish' : 'Publish',
+                              icon: a.isPublished
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.publish_outlined,
+                              onPressed: busy || !canPublish
+                                  ? null
+                                  : () => togglePublish(data),
+                            ),
+                            AdminOutlineButton(
+                              label: 'View Submissions',
+                              icon: Icons.fact_check_outlined,
+                              onPressed: busy
+                                  ? null
+                                  : () => run(
+                                    () async {
+                                  await context.push(
+                                    '/assignments/${a.uuid}/submissions',
+                                  );
+                                  return true;
+                                },
+                                '',
+                              ),
                             ),
                           ],
-                          if (q.answerType == 'TEXT' &&
-                              q.answerText.isNotEmpty) ...[
-                            const SizedBox(height: 12),
-                            SelectableText(
-                              'Expected answer: ${q.answerText}',
+                        ),
+                        if (busy) ...[
+                          const SizedBox(height: 12),
+                          const LinearProgressIndicator(
+                            color: _AssignmentDetailPalette.teal,
+                            backgroundColor: _AssignmentDetailPalette.mint,
+                          ),
+                        ],
+                        const SizedBox(height: 14),
+                        LayoutBuilder(builder: (context, constraints) {
+                          const gap = 10.0;
+                          final columns = constraints.maxWidth < 290
+                              ? 1
+                              : constraints.maxWidth < 520
+                              ? 2
+                              : 3;
+                          final width =
+                              (constraints.maxWidth - gap * (columns - 1)) /
+                                  columns;
+                          return Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [
+                              _AssignmentSummaryCard(
+                                label: 'Questions',
+                                value: '${data.questions.length}',
+                                caption: 'Assignment questions',
+                                icon: Icons.quiz_outlined,
+                                accent: const Color(0xFF009E87),
+                                tint: const Color(0xFFDDF8EB),
+                                width: width,
+                              ),
+                              _AssignmentSummaryCard(
+                                label: 'Maximum marks',
+                                value: _marks(a.maxMarks),
+                                caption: 'Total allowed marks',
+                                icon: Icons.workspace_premium_outlined,
+                                accent: const Color(0xFF059669),
+                                tint: const Color(0xFFDCFCE7),
+                                width: width,
+                              ),
+                              _AssignmentSummaryCard(
+                                label: 'Question marks',
+                                value: _marks(data.totalCents / 100),
+                                caption: data.marksMatch
+                                    ? 'Marks matched'
+                                    : 'Marks need review',
+                                icon: Icons.fact_check_outlined,
+                                accent: const Color(0xFF9333EA),
+                                tint: const Color(0xFFF3E8FF),
+                                width: width,
+                              ),
+                            ],
+                          );
+                        }),
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: _AssignmentDetailPalette.card,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(children: [
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: _AssignmentDetailPalette.mint,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                    Icons.info_outline_rounded,
+                                    color: _AssignmentDetailPalette.teal,
+                                    size: 18,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Expanded(
+                                  child: Text(
+                                    'Assignment Information',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: _AssignmentDetailPalette.navy,
+                                    ),
+                                  ),
+                                ),
+                              ]),
+                              const SizedBox(height: 8),
+                              const Divider(
+                                height: 1,
+                                color: _AssignmentDetailPalette.border,
+                              ),
+                              const SizedBox(height: 4),
+                              _InfoRow(
+                                label: 'Course',
+                                value: a.courseName,
+                              ),
+                              _InfoRow(
+                                label: 'Subject',
+                                value: a.subjectName,
+                              ),
+                              _InfoRow(
+                                label: 'Chapter',
+                                value: a.chapterTitle,
+                              ),
+                              _InfoRow(
+                                label: 'Lesson',
+                                value: a.lessonTitle,
+                              ),
+                              _InfoRow(
+                                label: 'Maximum marks',
+                                value: _marks(a.maxMarks),
+                              ),
+                              _InfoRow(
+                                label: 'Question marks',
+                                value: _marks(data.totalCents / 100),
+                              ),
+                              _InfoRow(
+                                label: 'Due date',
+                                value: _date(a.dueAt),
+                              ),
+                              _InfoRow(
+                                label: 'Late Submissions',
+                                value: a.allowLateSubmission
+                                    ? 'Allowed'
+                                    : 'Not allowed',
+                              ),
+                              _InfoRow(
+                                label: 'Created by',
+                                value: a.createdByName,
+                              ),
+                              _InfoRow(
+                                label: 'Description',
+                                value: a.description,
+                              ),
+                              _InfoRow(
+                                label: 'Instructions',
+                                value: a.instructions,
+                                isLast: true,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        if (!a.isPublished && !a.isActive) ...[
+                          const AdminErrorBanner(
+                            message:
+                            'Inactive assignments cannot be published.',
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (!a.isPublished && data.questions.isEmpty) ...[
+                          const AdminErrorBanner(
+                            message:
+                            'Add at least one question before publishing.',
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (!data.marksMatch) ...[
+                          AdminErrorBanner(
+                            message:
+                            'Question marks total ${_marks(data.totalCents / 100)}; '
+                                'assignment maximum is ${_marks(a.maxMarks)}. '
+                                'These must match before publishing.',
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 11,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _AssignmentDetailPalette.mint,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _AssignmentDetailPalette.border,
                             ),
-                          ],
-                          if (!a.isPublished) ...[
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 12,
-                              runSpacing: 8,
+                          ),
+                          child: const Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.lightbulb_outline_rounded,
+                                size: 18,
+                                color: _AssignmentDetailPalette.darkTeal,
+                              ),
+                              SizedBox(width: 9),
+                              Expanded(
+                                child: Text(
+                                  'Questions can be changed while the assignment is a draft. '
+                                      'The server blocks changes after any student submission.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    height: 1.4,
+                                    color: _AssignmentDetailPalette.darkTeal,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(children: [
+                          const Icon(
+                            Icons.quiz_outlined,
+                            color: _AssignmentDetailPalette.teal,
+                            size: 21,
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              'Questions (${data.questions.length})',
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: _AssignmentDetailPalette.navy,
+                              ),
+                            ),
+                          ),
+                        ]),
+                        const SizedBox(height: 10),
+                        if (data.questions.isEmpty)
+                          AdminStateMessage(
+                            icon: Icons.quiz_outlined,
+                            title: 'No questions yet',
+                            message:
+                            'Add text, file or MCQ questions to this assignment.',
+                            actionLabel: !a.isPublished && !busy
+                                ? 'Add Question'
+                                : null,
+                            onAction: !a.isPublished && !busy
+                                ? () => questionDialog(data)
+                                : null,
+                          ),
+                        for (final q in data.questions) ...[
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: _AssignmentDetailPalette.card,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                AdminOutlineButton(
-                                  label: 'Edit',
-                                  icon: Icons.edit_outlined,
-                                  onPressed: busy
-                                      ? null
-                                      : () => questionDialog(data, q),
+                                SelectableText(
+                                  '${q.sequence}. ${q.questionText}',
+                                  style: const TextStyle(
+                                    color: _AssignmentDetailPalette.navy,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.35,
+                                  ),
                                 ),
-                                AdminOutlineButton(
-                                  label: 'Delete',
-                                  icon: Icons.delete_outline,
-                                  danger: true,
-                                  onPressed: busy
-                                      ? null
-                                      : () => deleteQuestion(data, q),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    SoftBadge(label: q.answerType),
+                                    SoftBadge(
+                                      label: '${_marks(q.marks)} marks',
+                                    ),
+                                    SoftBadge(
+                                      label: q.isRequired
+                                          ? 'Required'
+                                          : 'Optional',
+                                    ),
+                                  ],
                                 ),
+                                if (q.answerType == 'MCQ') ...[
+                                  const SizedBox(height: 10),
+                                  SelectableText(
+                                    'A. ${q.optionA}\n'
+                                        'B. ${q.optionB}\n'
+                                        'C. ${q.optionC}\n'
+                                        'D. ${q.optionD}',
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Correct option: ${q.correctOption}',
+                                  ),
+                                ],
+                                if (q.answerType == 'TEXT' &&
+                                    q.answerText.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  SelectableText(
+                                    'Expected answer: ${q.answerText}',
+                                  ),
+                                ],
+                                if (!a.isPublished) ...[
+                                  const SizedBox(height: 12),
+                                  Wrap(
+                                    spacing: 10,
+                                    runSpacing: 8,
+                                    children: [
+                                      AdminOutlineButton(
+                                        label: 'Edit',
+                                        icon: Icons.edit_outlined,
+                                        onPressed: busy
+                                            ? null
+                                            : () => questionDialog(data, q),
+                                      ),
+                                      AdminOutlineButton(
+                                        label: 'Delete',
+                                        icon: Icons.delete_outline,
+                                        danger: true,
+                                        onPressed: busy
+                                            ? null
+                                            : () => deleteQuestion(data, q),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             ),
-                          ],
+                          ),
+                          const SizedBox(height: 10),
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                ],
-              );
-            },
-          ),
-        ],
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -753,8 +983,7 @@ class _QuestionDialog extends ConsumerStatefulWidget {
   final int initialSequence;
 
   @override
-  ConsumerState<_QuestionDialog> createState() =>
-      _QuestionDialogState();
+  ConsumerState<_QuestionDialog> createState() => _QuestionDialogState();
 }
 
 class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
@@ -803,9 +1032,7 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
       q?.optionB,
       q?.optionC,
       q?.optionD,
-    ]
-        .map((text) => TextEditingController(text: text ?? ''))
-        .toList();
+    ].map((text) => TextEditingController(text: text ?? '')).toList();
 
     answerType = q?.answerType.toUpperCase() ?? 'TEXT';
 
@@ -880,9 +1107,7 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
           marks: double.parse(marks.text.trim()),
           sequence: int.parse(sequence.text.trim()),
           isRequired: isRequired,
-          answerText: answerType == 'TEXT'
-              ? answerText.text.trim()
-              : '',
+          answerText: answerType == 'TEXT' ? answerText.text.trim() : '',
           optionA: mcq ? options[0].text.trim() : '',
           optionB: mcq ? options[1].text.trim() : '',
           optionC: mcq ? options[2].text.trim() : '',
@@ -898,9 +1123,7 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
           marks: double.parse(marks.text.trim()),
           sequence: int.parse(sequence.text.trim()),
           isRequired: isRequired,
-          answerText: answerType == 'TEXT'
-              ? answerText.text.trim()
-              : '',
+          answerText: answerType == 'TEXT' ? answerText.text.trim() : '',
           optionA: mcq ? options[0].text.trim() : '',
           optionB: mcq ? options[1].text.trim() : '',
           optionC: mcq ? options[2].text.trim() : '',
@@ -950,13 +1173,9 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
     canPop: !saving,
     child: AdminFormDialog(
       icon: Icons.quiz_outlined,
-      title: widget.question == null
-          ? 'Add question'
-          : 'Edit question',
+      title: widget.question == null ? 'Add question' : 'Edit question',
       subtitle: 'Choose the answer type, marks and sequence.',
-      onClose: saving
-          ? null
-          : () => Navigator.of(context).pop(),
+      onClose: saving ? null : () => Navigator.of(context).pop(),
       body: Form(
         key: form,
         child: Column(
@@ -987,9 +1206,8 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
                       child: Text(answerType),
                     ),
                 ],
-                validator: (v) => types.contains(v)
-                    ? null
-                    : 'Choose TEXT, FILE or MCQ.',
+                validator: (v) =>
+                types.contains(v) ? null : 'Choose TEXT, FILE or MCQ.',
                 onChanged: saving
                     ? null
                     : (v) {
@@ -1011,8 +1229,7 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
                   controller: marks,
                   enabled: !saving,
                   validator: marksError,
-                  keyboardType:
-                  const TextInputType.numberWithOptions(
+                  keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   decoration: adminFieldDecoration(
@@ -1082,9 +1299,8 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
                         child: Text(correctOption!),
                       ),
                   ],
-                  validator: (v) => keys.contains(v)
-                      ? null
-                      : 'Choose A, B, C or D.',
+                  validator: (v) =>
+                  keys.contains(v) ? null : 'Choose A, B, C or D.',
                   onChanged: saving
                       ? null
                       : (v) {
@@ -1098,9 +1314,7 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Required question'),
               value: isRequired,
-              onChanged: saving
-                  ? null
-                  : (v) => setState(() => isRequired = v),
+              onChanged: saving ? null : (v) => setState(() => isRequired = v),
             ),
             if (error != null) ...[
               const SizedBox(height: 12),
@@ -1112,9 +1326,7 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
       actions: [
         AdminOutlineButton(
           label: 'Cancel',
-          onPressed: saving
-              ? null
-              : () => Navigator.of(context).pop(),
+          onPressed: saving ? null : () => Navigator.of(context).pop(),
         ),
         GradientButton(
           label: 'Save Question',
@@ -1127,55 +1339,104 @@ class _QuestionDialogState extends ConsumerState<_QuestionDialog> {
   );
 }
 
+// Side-by-side label & value row (eka samore ek)
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, this.value});
+  const _InfoRow({
+    required this.label,
+    this.value,
+    this.isLast = false,
+  });
+
   final String label;
   final String? value;
+  final bool isLast;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    child: LayoutBuilder(builder: (context, constraints) {
-      final narrow = constraints.maxWidth < 420;
-      final labelWidget = Text(label, style: const TextStyle(fontSize: 13,
-          fontWeight: FontWeight.w700, color: _AssignmentDetailPalette.muted));
-      final valueWidget = SelectableText(value?.trim().isNotEmpty == true ? value! : '—',
-          style: const TextStyle(fontSize: 14, height: 1.4,
-              fontWeight: FontWeight.w600, color: _AssignmentDetailPalette.navy));
-      if (narrow) return Column(crossAxisAlignment: CrossAxisAlignment.start,
-          children: [labelWidget, const SizedBox(height: 4), valueWidget]);
-      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 165, child: labelWidget),
-        const SizedBox(width: 14), Expanded(child: valueWidget),
-      ]);
-    }),
-  );
+  Widget build(BuildContext context) {
+    final displayValue =
+    value?.trim().isNotEmpty == true ? value!.trim() : '—';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : const Border(
+          bottom: BorderSide(color: _AssignmentDetailPalette.border),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 4,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: _AssignmentDetailPalette.muted,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 6,
+            child: SelectableText(
+              displayValue,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: _AssignmentDetailPalette.navy,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _AssignmentDetailPalette {
   static const navy = Color(0xFF173D36);
   static const teal = Color(0xFF009E87);
   static const darkTeal = Color(0xFF007D69);
+  static const aqua = Color(0xFF25C4A4);
   static const mint = Color(0xFFDDF8EB);
+  static const background = Color(0xFFF0FAF5);
   static const border = Color(0xFFCDEBDF);
   static const muted = Color(0xFF58786F);
 
   static BoxDecoration get card => BoxDecoration(
     gradient: const LinearGradient(
-      begin: Alignment.topLeft, end: Alignment.bottomRight,
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
       colors: [Colors.white, Color(0xFFF4FBF7)],
     ),
     borderRadius: BorderRadius.circular(18),
     border: Border.all(color: border),
-    boxShadow: [BoxShadow(color: darkTeal.withValues(alpha: 0.055),
-        blurRadius: 16, offset: const Offset(0, 5))],
+    boxShadow: [
+      BoxShadow(
+        color: darkTeal.withValues(alpha: 0.055),
+        blurRadius: 16,
+        offset: const Offset(0, 5),
+      ),
+    ],
   );
 }
 
 class _AssignmentSummaryCard extends StatelessWidget {
-  const _AssignmentSummaryCard({required this.label, required this.value,
-    required this.caption, required this.icon, required this.accent,
-    required this.tint, required this.width});
+  const _AssignmentSummaryCard({
+    required this.label,
+    required this.value,
+    required this.caption,
+    required this.icon,
+    required this.accent,
+    required this.tint,
+    required this.width,
+  });
   final String label, value, caption;
   final IconData icon;
   final Color accent, tint;
@@ -1185,34 +1446,84 @@ class _AssignmentSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: width,
     child: Container(
-      height: 160, clipBehavior: Clip.antiAlias,
+      height: 152,
+      clipBehavior: Clip.antiAlias,
       decoration: _AssignmentDetailPalette.card,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(12, 11, 12, 8),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                    child: Text(value, maxLines: 1, style: TextStyle(fontSize: 27,
-                        fontWeight: FontWeight.w800, color: accent)))),
-                const SizedBox(width: 5),
-                Container(width: 35, height: 35, alignment: Alignment.center,
-                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(11)),
-                    child: Icon(icon, color: accent, size: 19)),
-              ]),
-              const SizedBox(height: 6),
-              Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, height: 1.2,
-                      fontWeight: FontWeight.w800, color: _AssignmentDetailPalette.navy)),
-              const SizedBox(height: 6),
-              Row(children: [
-                Container(width: 5, height: 5,
-                    decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
-                const SizedBox(width: 5),
-                Expanded(child: Text(caption, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, height: 1.2,
-                        color: _AssignmentDetailPalette.muted))),
-              ]),
-            ]))),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 11, 12, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: tint,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(icon, color: accent, size: 18),
+                  ),
+                ]),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
+                    color: _AssignmentDetailPalette.navy,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(children: [
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      caption,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        height: 1.2,
+                        color: _AssignmentDetailPalette.muted,
+                      ),
+                    ),
+                  ),
+                ]),
+              ],
+            ),
+          ),
+        ),
         Container(height: 5, color: accent),
       ]),
     ),
@@ -1221,13 +1532,13 @@ class _AssignmentSummaryCard extends StatelessWidget {
 
 String _marks(double value) => value.toStringAsFixed(2);
 
+String _two(int n) => n.toString().padLeft(2, '0');
+
 String _date(DateTime? value) {
   if (value == null) return 'No deadline';
-
   final d = value.toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-
-  return '${two(d.day)}/${two(d.month)}/${d.year} '
-      '${two(d.hour)}:${two(d.minute)}';
+  final period = d.hour >= 12 ? 'PM' : 'AM';
+  final hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  return '${_two(d.day)}/${_two(d.month)}/${d.year} '
+      '${_two(hour12)}:${_two(d.minute)} $period';
 }
-

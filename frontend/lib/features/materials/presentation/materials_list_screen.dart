@@ -190,8 +190,7 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 11, vertical: 7),
                                   decoration: BoxDecoration(
-                                    color: Colors.white
-                                        .withValues(alpha: 0.15),
+                                    color: Colors.white.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(999),
                                     border: Border.all(
                                         color: Colors.white
@@ -208,8 +207,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                                 const Spacer(),
                                 FilledButton.icon(
                                   onPressed: creating ? null : openCreate,
-                                  icon: const Icon(Icons.add_rounded,
-                                      size: 17),
+                                  icon:
+                                  const Icon(Icons.add_rounded, size: 17),
                                   label: const Text('Add Material'),
                                   style: FilledButton.styleFrom(
                                     foregroundColor: const Color(0xFF007D69),
@@ -237,7 +236,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                         final width = constraints.maxWidth;
                         final columns = width < 1000 ? 2 : 4;
                         const gap = 10.0;
-                        final cardWidth = (width - gap * (columns - 1)) / columns - 0.1;
+                        final cardWidth =
+                            (width - gap * (columns - 1)) / columns - 0.1;
 
                         return Wrap(
                           spacing: gap,
@@ -260,7 +260,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                               width: cardWidth,
                               child: _MaterialStatCard(
                                 label: 'Videos',
-                                value: data == null ? '…' : '${countOf('VIDEO')}',
+                                value:
+                                data == null ? '…' : '${countOf('VIDEO')}',
                                 caption: 'On page',
                                 icon: Icons.play_circle_outline_rounded,
                                 iconColor: const Color(0xFF2563EB),
@@ -284,7 +285,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                               width: cardWidth,
                               child: _MaterialStatCard(
                                 label: 'Links',
-                                value: data == null ? '…' : '${countOf('LINK')}',
+                                value:
+                                data == null ? '…' : '${countOf('LINK')}',
                                 caption: 'On page',
                                 icon: Icons.link_rounded,
                                 iconColor: const Color(0xFF059669),
@@ -307,39 +309,47 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                         border: Border.all(color: const Color(0xFFCFEADF)),
                         boxShadow: [
                           BoxShadow(
-                              color: const Color(0xFF009E87).withValues(alpha: .04),
+                              color: const Color(0xFF009E87)
+                                  .withValues(alpha: .04),
                               blurRadius: 12,
                               offset: const Offset(0, 3))
                         ],
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.search_rounded, size: 20, color: Color(0xFF009E87)),
+                          const Icon(Icons.search_rounded,
+                              size: 20, color: Color(0xFF009E87)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
                               controller: searchController,
                               textInputAction: TextInputAction.search,
                               onSubmitted: (_) => applySearch(),
-                              style: const TextStyle(fontSize: 13, color: Color(0xFF173D36)),
+                              style: const TextStyle(
+                                  fontSize: 13, color: Color(0xFF173D36)),
                               decoration: const InputDecoration(
                                 hintText: 'Search materials...',
-                                hintStyle: TextStyle(color: Color(0xFF58786F), fontSize: 12),
+                                hintStyle: TextStyle(
+                                    color: Color(0xFF58786F), fontSize: 12),
                                 border: InputBorder.none,
                                 isDense: true,
-                                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                contentPadding:
+                                EdgeInsets.symmetric(vertical: 10),
                               ),
                             ),
                           ),
-                          if (search.isNotEmpty || searchController.text.isNotEmpty)
+                          if (search.isNotEmpty ||
+                              searchController.text.isNotEmpty)
                             IconButton(
                               onPressed: () {
                                 searchController.clear();
                                 applySearch();
                               },
-                              icon: const Icon(Icons.close_rounded, size: 17, color: Color(0xFF58786F)),
+                              icon: const Icon(Icons.close_rounded,
+                                  size: 17, color: Color(0xFF58786F)),
                               visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                              constraints: const BoxConstraints(
+                                  minWidth: 30, minHeight: 30),
                               padding: EdgeInsets.zero,
                             ),
                           const SizedBox(width: 4),
@@ -349,10 +359,15 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                               backgroundColor: const Color(0xFF009E87),
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 38),
-                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 13, vertical: 9),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(11)),
                             ),
-                            child: const Text('Search', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                            child: const Text('Search',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12)),
                           ),
                         ],
                       ),
@@ -401,7 +416,9 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                           builder: (context, constraints) {
                             final columns = constraints.maxWidth < 700 ? 1 : 2;
                             const gap = 12.0;
-                            final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                            final width =
+                                (constraints.maxWidth - gap * (columns - 1)) /
+                                    columns;
                             return Wrap(
                               spacing: gap,
                               runSpacing: gap,
@@ -412,7 +429,8 @@ class _MaterialsListScreenState extends ConsumerState<MaterialsListScreen> {
                                     child: _MaterialCard(
                                       material: material,
                                       onTap: () async {
-                                        await context.push('/materials/${material.uuid}');
+                                        await context
+                                            .push('/materials/${material.uuid}');
                                         if (mounted) refresh();
                                       },
                                     ),
@@ -643,7 +661,9 @@ class _MaterialFilterPill extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? const Color(0xFF009E87) : const Color(0xFFCFEADF),
+              color: selected
+                  ? const Color(0xFF009E87)
+                  : const Color(0xFFCFEADF),
             ),
           ),
           child: Row(
@@ -675,7 +695,9 @@ class _MaterialFilterPill extends StatelessWidget {
 
 // Remove leading lesson numbering from the list display only.
 String _displayMaterialTitle(String title) {
-  return title.replaceFirst(RegExp(r'^\s*\d{1,2}(?!\d)[.)_-]?\s*(?=[A-Za-z])'), '').trimLeft();
+  return title
+      .replaceFirst(RegExp(r'^\s*\d{1,2}(?!\d)[.)_-]?\s*(?=[A-Za-z])'), '')
+      .trimLeft();
 }
 
 class _MaterialCard extends StatelessWidget {
@@ -806,7 +828,8 @@ class _MaterialCard extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.priority_high_rounded, size: 12, color: Color(0xFFD97706)),
+                              const Icon(Icons.priority_high_rounded,
+                                  size: 12, color: Color(0xFFD97706)),
                               const SizedBox(width: 4),
                               Text(
                                 'Required',
@@ -907,7 +930,8 @@ class _MaterialCard extends StatelessWidget {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.label_outline_rounded, size: 14, color: Color(0xFF58786F)),
+                                const Icon(Icons.label_outline_rounded,
+                                    size: 14, color: Color(0xFF58786F)),
                                 const SizedBox(width: 5),
                                 Flexible(
                                   child: Text(
@@ -926,7 +950,8 @@ class _MaterialCard extends StatelessWidget {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.cloud_upload_outlined, size: 14, color: Color(0xFF58786F)),
+                              const Icon(Icons.cloud_upload_outlined,
+                                  size: 14, color: Color(0xFF58786F)),
                               const SizedBox(width: 5),
                               Text(
                                 material.source.replaceAll('_', ' '),
@@ -976,18 +1001,20 @@ Future<bool?> showCourseVideoUpload(
     BuildContext context, {
       required String courseUuid,
       required String courseName,
-    }) => showDialog<bool>(
-  context: context,
-  barrierDismissible: false,
-  builder: (_) => _CreateMaterialDialog(
-    courseUuid: courseUuid,
-    courseName: courseName,
-    videoOnly: true,
-  ),
-);
+    }) =>
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _CreateMaterialDialog(
+        courseUuid: courseUuid,
+        courseName: courseName,
+        videoOnly: true,
+      ),
+    );
 
 class _CreateMaterialDialog extends ConsumerStatefulWidget {
-  const _CreateMaterialDialog({this.courseUuid, this.courseName, this.videoOnly = false});
+  const _CreateMaterialDialog(
+      {this.courseUuid, this.courseName, this.videoOnly = false});
   final String? courseUuid;
   final String? courseName;
   final bool videoOnly;
@@ -1004,23 +1031,49 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
   static const _border = Color(0xFFD6ECE2);
   static const _mint = Color(0xFFF7FCF9);
 
-  InputDecoration _formDecoration(String hint, {IconData? icon}) => InputDecoration(
-    hintText: hint, hintStyle: const TextStyle(color: Color(0xFF849D9F), fontSize: 13),
-    prefixIcon: icon == null ? null : Icon(icon, size: 19, color: _teal),
-    filled: true, fillColor: _mint, isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _border)),
-    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _teal, width: 1.5)),
-    disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _border)),
-    errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.redAccent)),
-    focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
+  static const _fieldStyle = TextStyle(
+    color: _navy,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
   );
+
+  InputDecoration _formDecoration(String hint, {IconData? icon}) =>
+      InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(
+          color: Color(0xFF849D9F),
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+        ),
+        prefixIcon: icon == null ? null : Icon(icon, size: 19, color: _teal),
+        filled: true,
+        fillColor: _mint,
+        isDense: true,
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: _border)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: _teal, width: 1.5)),
+        disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: _border)),
+        errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Colors.redAccent)),
+        focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
+      );
 
   Widget _formLabel(String text, {bool required = false}) => Padding(
     padding: const EdgeInsets.only(bottom: 7),
-    child: Text('$text${required ? ' *' : ''}', style: const TextStyle(color: _navy, fontSize: 12.5, fontWeight: FontWeight.w700)),
+    child: Text('$text${required ? ' *' : ''}',
+        style: const TextStyle(
+            color: _navy, fontSize: 12.5, fontWeight: FontWeight.w700)),
   );
-
 
   static const hierarchy = [
     'course',
@@ -1058,7 +1111,8 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
 
   bool get waiting => loading.values.any((value) => value);
 
-  int get maximumBytes => (materialType == 'VIDEO' ? 100 : 25) * 1024 * 1024;
+  int get maximumBytes =>
+      (materialType == 'VIDEO' ? 100 : 25) * 1024 * 1024;
 
   List<String> get extensions => switch (materialType) {
     'VIDEO' => ['mp4', 'webm', 'mov'],
@@ -1072,7 +1126,9 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
     super.initState();
     if (widget.courseUuid != null) {
       selected['course'] = widget.courseUuid;
-      options['course'] = [_Choice(widget.courseUuid!, widget.courseName ?? 'Selected course')];
+      options['course'] = [
+        _Choice(widget.courseUuid!, widget.courseName ?? 'Selected course')
+      ];
       loadOptions('subject');
     } else {
       loadOptions('course');
@@ -1360,7 +1416,8 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
       );
 
       final date = await showDatePicker(
-        context: context,        initialDate: day,
+        context: context,
+        initialDate: day,
         firstDate: DateTime(2000),
         lastDate: DateTime(2100, 12, 31),
       );
@@ -1501,6 +1558,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
             ),
             value: selected[kind],
             isExpanded: true,
+            style: _fieldStyle,
             decoration: _formDecoration('Select $label').copyWith(
               suffixIcon: !required && selected[kind] != null
                   ? IconButton(
@@ -1508,7 +1566,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
                 onPressed: saving || picking
                     ? null
                     : () => select(kind, null),
-                icon: const Icon(Icons.clear),
+                icon: const Icon(Icons.clear, size: 18),
               )
                   : null,
             ),
@@ -1518,6 +1576,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
                   value: item.uuid,
                   child: Text(
                     item.label,
+                    style: _fieldStyle,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1555,21 +1614,35 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
     );
   }
 
-  Widget field(TextEditingController controller, String label, {
-    int? maxLength, int lines = 1, bool numeric = false,
-    String? Function(String?)? validator,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 13),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _formLabel(label, required: label == 'Title'),
-      TextFormField(
-        controller: controller, enabled: !saving && !picking,
-        maxLength: maxLength, maxLines: lines, validator: validator,
-        keyboardType: numeric ? TextInputType.number : null,
-        decoration: _formDecoration(label == 'Title' ? 'Enter material title' : label == 'Description' ? 'Enter description (optional)' : label),
-      ),
-    ]),
-  );
+  Widget field(
+      TextEditingController controller,
+      String label, {
+        int? maxLength,
+        int lines = 1,
+        bool numeric = false,
+        String? Function(String?)? validator,
+      }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 13),
+        child:
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _formLabel(label, required: label == 'Title'),
+          TextFormField(
+            controller: controller,
+            enabled: !saving && !picking,
+            maxLength: maxLength,
+            maxLines: lines,
+            validator: validator,
+            style: _fieldStyle,
+            keyboardType: numeric ? TextInputType.number : null,
+            decoration: _formDecoration(label == 'Title'
+                ? 'Enter material title'
+                : label == 'Description'
+                ? 'Enter description (optional)'
+                : label),
+          ),
+        ]),
+      );
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -1597,7 +1670,8 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
             else ...[
               _formLabel('Course'),
               Text(widget.courseName ?? 'Selected course',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
               const SizedBox(height: 14),
             ],
             dropdown('teacher', 'Teacher (optional)'),
@@ -1610,6 +1684,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
             _formLabel('Material type'),
             DropdownButtonFormField<String>(
               value: materialType,
+              style: _fieldStyle,
               decoration: _formDecoration('Select material type'),
               items: [
                 for (final type in [
@@ -1620,7 +1695,7 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
                 ])
                   DropdownMenuItem(
                     value: type,
-                    child: Text(type),
+                    child: Text(type, style: _fieldStyle),
                   ),
               ],
               onChanged: saving || picking || widget.videoOnly
@@ -1640,15 +1715,16 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
             DropdownButtonFormField<String>(
               value: source,
               isExpanded: true,
+              style: _fieldStyle,
               decoration: _formDecoration('Select source'),
               items: const [
                 DropdownMenuItem(
                   value: 'DIRECT_UPLOAD',
-                  child: Text('Direct upload'),
+                  child: Text('Direct upload', style: _fieldStyle),
                 ),
                 DropdownMenuItem(
                   value: 'LIVE_CLASS_RECORDING',
-                  child: Text('Live class recording'),
+                  child: Text('Live class recording', style: _fieldStyle),
                 ),
               ],
               onChanged: saving || picking
@@ -1692,45 +1768,75 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
                 },
               )
             else ...[
-              _formLabel(materialType == 'VIDEO' ? 'Upload video' : 'Upload file'),
+              _formLabel(
+                  materialType == 'VIDEO' ? 'Upload video' : 'Upload file'),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
-                  color: _mint, borderRadius: BorderRadius.circular(15),
+                  color: _mint,
+                  borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: const Color(0xFFBBDCD9)),
                 ),
                 child: Column(children: [
                   Container(
-                    width: 42, height: 42,
-                    decoration: BoxDecoration(color: const Color(0xFFDDF8EB), borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(Icons.cloud_upload_outlined, color: _teal, size: 23),
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                        color: const Color(0xFFDDF8EB),
+                        borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(Icons.cloud_upload_outlined,
+                        color: _teal, size: 23),
                   ),
                   const SizedBox(height: 9),
-                  Text(selectedFile == null ? 'Choose your file' : selectedFile!.name,
-                      textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, color: _navy, fontWeight: FontWeight.w700)),
+                  Text(
+                      selectedFile == null
+                          ? 'Choose your file'
+                          : selectedFile!.name,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12.5,
+                          color: _navy,
+                          fontWeight: FontWeight.w600)),
                   const SizedBox(height: 5),
-                  Text('Allowed: ${extensions.join(', ')} • Max ${maximumBytes ~/ (1024 * 1024)} MB',
-                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: _muted)),
+                  Text(
+                      'Allowed: ${extensions.join(', ')} • Max ${maximumBytes ~/ (1024 * 1024)} MB',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 11, color: _muted)),
                   const SizedBox(height: 9),
-                  Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-                    OutlinedButton.icon(
-                      onPressed: saving || picking ? null : chooseFile,
-                      icon: const Icon(Icons.attach_file_rounded, size: 17),
-                      label: const Text('Select file'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _teal, backgroundColor: Colors.white,
-                        side: const BorderSide(color: _border),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-                      ),
-                    ),
-                    if (selectedFile != null)
-                      TextButton(
-                        onPressed: saving || picking ? null : () => setState(() { selectedFile = null; error = null; }),
-                        child: const Text('Remove file'),
-                      ),
-                  ]),
+                  Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed:
+                          saving || picking ? null : chooseFile,
+                          icon:
+                          const Icon(Icons.attach_file_rounded, size: 17),
+                          label: const Text('Select file'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _teal,
+                            backgroundColor: Colors.white,
+                            side: const BorderSide(color: _border),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(11)),
+                          ),
+                        ),
+                        if (selectedFile != null)
+                          TextButton(
+                            onPressed: saving || picking
+                                ? null
+                                : () => setState(() {
+                              selectedFile = null;
+                              error = null;
+                            }),
+                            child: const Text('Remove file'),
+                          ),
+                      ]),
                 ]),
               ),
               const SizedBox(height: 10),
@@ -1748,21 +1854,43 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
               validator: integer,
             ),
             for (final start in [true, false]) ...[
-              _formLabel(start ? 'Available from (local time)' : 'Available until (local time)'),
+              _formLabel(start
+                  ? 'Available from (local time)'
+                  : 'Available until (local time)'),
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Material(                  color: _mint, borderRadius: BorderRadius.circular(12),
+                child: Material(
+                  color: _mint,
+                  borderRadius: BorderRadius.circular(12),
                   child: ListTile(
                     dense: true,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: _border)),
-                    title: Text(_date(start ? availableFrom : availableUntil), style: const TextStyle(color: _navy, fontSize: 13)),
-                    onTap: saving || picking ? null : () => pickDate(start),
-                    trailing: (start ? availableFrom : availableUntil) == null
-                        ? const Icon(Icons.calendar_month_outlined, color: _teal)
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: const BorderSide(color: _border)),
+                    title: Text(
+                        _date(start ? availableFrom : availableUntil),
+                        style: const TextStyle(
+                            color: _navy,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500)),
+                    onTap: saving || picking
+                        ? null
+                        : () => pickDate(start),
+                    trailing: (start ? availableFrom : availableUntil) ==
+                        null
+                        ? const Icon(Icons.calendar_month_outlined,
+                        color: _teal)
                         : IconButton(
-                      tooltip: 'Clear date', icon: const Icon(Icons.clear, color: _teal),
-                      onPressed: saving || picking ? null : () => setState(() {
-                        if (start) { availableFrom = null; } else { availableUntil = null; }
+                      tooltip: 'Clear date',
+                      icon: const Icon(Icons.clear, color: _teal),
+                      onPressed: saving || picking
+                          ? null
+                          : () => setState(() {
+                        if (start) {
+                          availableFrom = null;
+                        } else {
+                          availableUntil = null;
+                        }
                         error = null;
                       }),
                     ),
@@ -1775,7 +1903,9 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              title: const Text('Required'),
+              title: const Text('Required',
+                  style: TextStyle(
+                      fontSize: 12.5, fontWeight: FontWeight.w500)),
               value: isRequired,
               onChanged: saving || picking
                   ? null
@@ -1784,7 +1914,9 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              title: const Text('Counts toward progress'),
+              title: const Text('Counts toward progress',
+                  style: TextStyle(
+                      fontSize: 12.5, fontWeight: FontWeight.w500)),
               value: countsTowardProgress,
               onChanged: saving || picking
                   ? null
@@ -1804,8 +1936,9 @@ class _CreateMaterialDialogState extends ConsumerState<_CreateMaterialDialog> {
       actions: [
         AdminOutlineButton(
           label: 'Cancel',
-          onPressed:
-          saving || picking ? null : () => Navigator.of(context).pop(),
+          onPressed: saving || picking
+              ? null
+              : () => Navigator.of(context).pop(),
         ),
         GradientButton(
           label: 'Save material',

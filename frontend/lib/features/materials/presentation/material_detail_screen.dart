@@ -43,6 +43,11 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
     result = ref.read(materialRepositoryProvider).detail(widget.materialUuid);
   }
 
+  void refresh() {
+    if (busy) return;
+    setState(reload);
+  }
+
   void back() {
     if (busy) return;
     if (context.canPop()) {
@@ -151,242 +156,458 @@ class _MaterialDetailScreenState extends ConsumerState<MaterialDetailScreen> {
     }
   }
 
+  IconData _typeIcon(String type) => switch (type.toUpperCase()) {
+    'VIDEO' => Icons.play_circle_outline_rounded,
+    'LINK' => Icons.link_rounded,
+    'PDF' || 'DOCUMENT' || 'DOC' => Icons.description_outlined,
+    _ => Icons.menu_book_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !busy,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FutureBuilder<LearningMaterial>(
-              future: result,
-              builder: (context, snapshot) {
-                final state = adminFutureState(
-                  snapshot,
-                  noun: 'material',
-                  onRetry: () {
-                    if (!busy) setState(reload);
-                  },
-                );
-                if (state != null) return state;
-                final material = snapshot.data!;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AdminPageHeader(
-                      title: material.title.replaceFirst(RegExp(r'^\s*\d+(?=[A-Za-z])'), ''),
-                      subtitle: material.courseName,
-                      titleTrailing: [
-                        SoftBadge(label: material.materialType),
-                        ActiveBadge(active: material.isActive),
-                      ],
-                      actions: [
-                        if (material.fileUrl.trim().isNotEmpty ||
-                            material.externalUrl.trim().isNotEmpty)
-                          AdminOutlineButton(
-                            label: material.materialType.toUpperCase() == 'VIDEO'
-                                ? 'Play Video'
-                                : material.materialType.toUpperCase() == 'LINK'
-                                ? 'Open Link'
-                                : 'Open Material',
-                            icon: material.materialType.toUpperCase() == 'VIDEO'
-                                ? Icons.play_circle_outline
-                                : Icons.open_in_new_outlined,
-                            onPressed: busy ? null : () => openMaterial(material),
-                          ),
-                        GradientButton(
-                          label: 'Edit Material',
-                          icon: Icons.edit_outlined,
-                          onPressed: busy ? null : () => edit(material),
-                        ),
-                        AdminOutlineButton(
-                          label: 'Delete Material',
-                          icon: Icons.delete_outline,
-                          danger: true,
-                          onPressed: busy ? null : () => delete(material),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 9),
-                    AdminCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Container(
+        color: _MaterialUi.background,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1120),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FutureBuilder<LearningMaterial>(
+                    future: result,
+                    builder: (context, snapshot) {
+                      final state = adminFutureState(
+                        snapshot,
+                        noun: 'material',
+                        onRetry: refresh,
+                      );
+                      if (state != null) return state;
+
+                      final material = snapshot.data!;
+                      final cleanTitle = material.title.replaceFirst(
+                        RegExp(r'^\s*\d+(?=[A-Za-z])'),
+                        '',
+                      );
+                      final hasUrl = material.fileUrl.trim().isNotEmpty ||
+                          material.externalUrl.trim().isNotEmpty;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            'Material information',
-                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF173D36)),
-                          ),
-                          const SizedBox(height: 10),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              // Keep information cards side by side on mobile and desktop.
-                              final columns = constraints.maxWidth >= 920 ? 4 : 2;
-                              const gap = 9.0;
-                              final cardWidth =
-                                  (constraints.maxWidth - gap * (columns - 1)) / columns;
-                              return Wrap(
-                                spacing: gap,
-                                runSpacing: gap,
-                                children: [
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Course',
-                                      value: material.courseName,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Subject',
-                                      value: material.subjectName,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Chapter',
-                                      value: material.chapterTitle,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Lesson',
-                                      value: material.lessonTitle,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Type',
-                                      value: material.materialType,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Teacher',
-                                      value: material.teacherName,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Source',
-                                      value: material.source,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth * 2 + gap,
-                                    child: _InfoRow(
-                                      label: 'File key',
-                                      value: material.fileKey,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth * 2 + gap,
-                                    child: _InfoRow(
-                                      label: 'External URL',
-                                      value: material.externalUrl,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Duration',
-                                      value: material.durationSeconds == null
-                                          ? null
-                                          : '${material.durationSeconds} seconds',
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Sequence',                                      value: '${material.sequence}',
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Available from',
-                                      value: _formatDate(material.availableFrom),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Available until',
-                                      value: _formatDate(material.availableUntil),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Required',
-                                      value: material.isRequired ? 'Yes' : 'No',
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth,
-                                    child: _InfoRow(
-                                      label: 'Counts toward progress',
-                                      value: material.countsTowardProgress ? 'Yes' : 'No',
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: cardWidth * 2 + gap,
-                                    child: _InfoRow(
-                                      label: 'Description',
-                                      value: material.description,
-                                    ),
-                                  ),
+                          // Compact Green Hero Card
+                          Container(
+                            clipBehavior: Clip.antiAlias,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  _MaterialUi.deep,
+                                  _MaterialUi.primary,
+                                  _MaterialUi.aqua,
                                 ],
-                              );
-                            },
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _MaterialUi.primary
+                                      .withValues(alpha: 0.18),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  right: -70,
+                                  top: -85,
+                                  child: Container(
+                                    width: 190,
+                                    height: 190,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white
+                                          .withValues(alpha: 0.08),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 9,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.16),
+                                            borderRadius:
+                                            BorderRadius.circular(20),
+                                          ),
+                                          child: const Text(
+                                            'LEARNING MATERIAL',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 0.9,
+                                            ),
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        Material(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.18),
+                                          borderRadius:
+                                          BorderRadius.circular(9),
+                                          child: InkWell(
+                                            onTap: busy ? null : refresh,
+                                            borderRadius:
+                                            BorderRadius.circular(9),
+                                            child: const Padding(
+                                              padding: EdgeInsets.all(5),
+                                              child: Icon(
+                                                Icons.refresh_rounded,
+                                                color: Colors.white,
+                                                size: 16,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          width: 44,
+                                          height: 44,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.18),
+                                            borderRadius:
+                                            BorderRadius.circular(13),
+                                            border: Border.all(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.32),
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            _typeIcon(material.materialType),
+                                            color: Colors.white,
+                                            size: 22,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 11),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                cleanTitle,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 18,
+                                                  height: 1.15,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                material.courseName,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Color(0xFFE1FAF8),
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 4,
+                                      children: [
+                                        SoftBadge(label: material.materialType),
+                                        ActiveBadge(active: material.isActive),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              if (hasUrl)
+                                AdminOutlineButton(
+                                  label: material.materialType.toUpperCase() ==
+                                      'VIDEO'
+                                      ? 'Play Video'
+                                      : material.materialType.toUpperCase() ==
+                                      'LINK'
+                                      ? 'Open Link'
+                                      : 'Open Material',
+                                  icon: material.materialType.toUpperCase() ==
+                                      'VIDEO'
+                                      ? Icons.play_circle_outline
+                                      : Icons.open_in_new_outlined,
+                                  onPressed: busy
+                                      ? null
+                                      : () => openMaterial(material),
+                                ),
+                              GradientButton(
+                                label: 'Edit Material',
+                                icon: Icons.edit_outlined,
+                                onPressed: busy ? null : () => edit(material),
+                              ),
+                              AdminOutlineButton(
+                                label: 'Delete Material',
+                                icon: Icons.delete_outline,
+                                danger: true,
+                                onPressed: busy ? null : () => delete(material),
+                              ),
+                            ],
+                          ),
+                          if (busy) ...[
+                            const SizedBox(height: 12),
+                            const LinearProgressIndicator(
+                              color: _MaterialUi.primary,
+                              backgroundColor: _MaterialUi.mint,
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: _MaterialUi.cardDecoration,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 34,
+                                      height: 34,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: _MaterialUi.mint,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Icon(
+                                        Icons.info_outline_rounded,
+                                        color: _MaterialUi.primary,
+                                        size: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    const Expanded(
+                                      child: Text(
+                                        'Material information',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          color: _MaterialUi.navy,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                const Divider(
+                                  height: 1,
+                                  color: _MaterialUi.border,
+                                ),
+                                const SizedBox(height: 4),
+                                _InfoRow(
+                                  label: 'Course',
+                                  value: material.courseName,
+                                ),
+                                _InfoRow(
+                                  label: 'Subject',
+                                  value: material.subjectName,
+                                ),
+                                _InfoRow(
+                                  label: 'Chapter',
+                                  value: material.chapterTitle,
+                                ),
+                                _InfoRow(
+                                  label: 'Lesson',
+                                  value: material.lessonTitle,
+                                ),
+                                _InfoRow(
+                                  label: 'Type',
+                                  value: material.materialType,
+                                ),
+                                _InfoRow(
+                                  label: 'Teacher',
+                                  value: material.teacherName,
+                                ),
+                                _InfoRow(
+                                  label: 'Source',
+                                  value: material.source,
+                                ),
+                                _InfoRow(
+                                  label: 'File key',
+                                  value: material.fileKey,
+                                ),
+                                _InfoRow(
+                                  label: 'External URL',
+                                  value: material.externalUrl,
+                                ),
+                                _InfoRow(
+                                  label: 'Duration',
+                                  value: material.durationSeconds == null
+                                      ? null
+                                      : '${material.durationSeconds} seconds',
+                                ),
+                                _InfoRow(
+                                  label: 'Sequence',
+                                  value: '${material.sequence}',
+                                ),
+                                _InfoRow(
+                                  label: 'Available from',
+                                  value: _formatDate(material.availableFrom),
+                                ),
+                                _InfoRow(
+                                  label: 'Available until',
+                                  value: _formatDate(material.availableUntil),
+                                ),
+                                _InfoRow(
+                                  label: 'Required',
+                                  value: material.isRequired ? 'Yes' : 'No',
+                                ),
+                                _InfoRow(
+                                  label: 'Counts toward progress',
+                                  value: material.countsTowardProgress
+                                      ? 'Yes'
+                                      : 'No',
+                                ),
+                                _InfoRow(
+                                  label: 'Description',
+                                  value: material.description,
+                                  isLast: true,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
-                      ),
-                    ),
-                  ],
-                );
-              },
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
+class _MaterialUi {
+  static const deep = Color(0xFF007D69);
+  static const primary = Color(0xFF009E87);
+  static const aqua = Color(0xFF25C4A4);
+  static const mint = Color(0xFFDDF8EB);
+  static const navy = Color(0xFF173D36);
+  static const muted = Color(0xFF58786F);
+  static const background = Color(0xFFF0FAF5);
+  static const border = Color(0xFFCBE8DC);
+
+  static BoxDecoration cardDecoration = BoxDecoration(
+    gradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Colors.white, Color(0xFFF3FCF7)],
+    ),
+    borderRadius: BorderRadius.circular(18),
+    border: Border.all(color: border),
+    boxShadow: [
+      BoxShadow(
+        color: deep.withValues(alpha: 0.05),
+        blurRadius: 16,
+        offset: const Offset(0, 5),
+      ),
+    ],
+  );
+}
+
+// Side-by-side label & value row (eka samore ek)
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, this.value});
+  const _InfoRow({
+    required this.label,
+    this.value,
+    this.isLast = false,
+  });
+
   final String label;
   final String? value;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
     final displayValue = value?.trim().isNotEmpty == true ? value!.trim() : '—';
+
     return Container(
-      constraints: const BoxConstraints(minHeight: 91),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FCF9),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD6ECE2)),
+        border: isLast
+            ? null
+            : const Border(bottom: BorderSide(color: _MaterialUi.border)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, height: 1.2,
-                  fontWeight: FontWeight.w700, color: Color(0xFF58756E))),
-          const SizedBox(height: 6),
-          SelectableText(displayValue,
-              style: const TextStyle(fontSize: 12, height: 1.25,
-                  fontWeight: FontWeight.w600, color: Color(0xFF173D36))),
+          Expanded(
+            flex: 4,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: _MaterialUi.muted,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 6,
+            child: SelectableText(
+              displayValue,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: _MaterialUi.navy,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -402,8 +623,7 @@ class _EditMaterialDialog extends ConsumerStatefulWidget {
       _EditMaterialDialogState();
 }
 
-class _EditMaterialDialogState
-    extends ConsumerState<_EditMaterialDialog> {
+class _EditMaterialDialogState extends ConsumerState<_EditMaterialDialog> {
   final form = GlobalKey<FormState>();
   late final TextEditingController title;
   late final TextEditingController description;
@@ -418,6 +638,25 @@ class _EditMaterialDialogState
   bool picking = false;
   String? error;
   bool get locked => saving || picking;
+
+  static const _inputStyle = TextStyle(
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
+    color: _MaterialUi.navy,
+  );
+
+  static const _hintStyle = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: Color(0xFF7B938D),
+  );
+
+  InputDecoration _fieldDeco({String? hint}) =>
+      adminFieldDecoration(context, hint: hint).copyWith(
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        hintStyle: _hintStyle,
+      );
 
   @override
   void initState() {
@@ -475,12 +714,9 @@ class _EditMaterialDialogState
       final date = await showDatePicker(
         context: context,
         initialDate: day,
-        firstDate: day.isBefore(DateTime(2000))
-            ? day
-            : DateTime(2000),
-        lastDate: day.isAfter(DateTime(2100, 12, 31))
-            ? day
-            : DateTime(2100, 12, 31),
+        firstDate: day.isBefore(DateTime(2000)) ? day : DateTime(2000),
+        lastDate:
+        day.isAfter(DateTime(2100, 12, 31)) ? day : DateTime(2100, 12, 31),
       );
       if (!mounted || date == null) return;
       final time = await showTimePicker(
@@ -551,39 +787,39 @@ class _EditMaterialDialogState
     }
   }
 
-  Widget dateField(String label, DateTime? value, bool from) =>
-      FieldLabel(
-        label: label,
-        child: InputDecorator(
-          decoration: adminFieldDecoration(context),
-          child: Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(_formatDate(value)),
-              IconButton(
-                tooltip: 'Choose $label',
-                onPressed: locked ? null : () => pick(from),                icon: const Icon(Icons.calendar_month_outlined),
-              ),
-              if (value != null)
-                IconButton(
-                  tooltip: 'Clear $label',
-                  onPressed: locked
-                      ? null
-                      : () => setState(() {
-                    if (from) {
-                      availableFrom = null;
-                    } else {
-                      availableUntil = null;
-                    }
-                    error = null;
-                  }),
-                  icon: const Icon(Icons.close),
-                ),
-            ],
+  Widget dateField(String label, DateTime? value, bool from) => FieldLabel(
+    label: label,
+    child: InputDecorator(
+      decoration: _fieldDeco(),
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(_formatDate(value), style: _inputStyle),
+          IconButton(
+            tooltip: 'Choose $label',
+            onPressed: locked ? null : () => pick(from),
+            icon: const Icon(Icons.calendar_month_outlined, size: 19),
           ),
-        ),
-      );
+          if (value != null)
+            IconButton(
+              tooltip: 'Clear $label',
+              onPressed: locked
+                  ? null
+                  : () => setState(() {
+                if (from) {
+                  availableFrom = null;
+                } else {
+                  availableUntil = null;
+                }
+                error = null;
+              }),
+              icon: const Icon(Icons.close, size: 19),
+            ),
+        ],
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -592,9 +828,7 @@ class _EditMaterialDialogState
       icon: Icons.edit_outlined,
       title: 'Edit material',
       subtitle: widget.material.courseName,
-      onClose: locked
-          ? null
-          : () => Navigator.of(context).pop(),
+      onClose: locked ? null : () => Navigator.of(context).pop(),
       body: Form(
         key: form,
         child: Column(
@@ -607,10 +841,8 @@ class _EditMaterialDialogState
                 controller: title,
                 enabled: !locked,
                 maxLength: 255,
-                decoration: adminFieldDecoration(
-                  context,
-                  hint: 'Material title',
-                ),
+                style: _inputStyle,
+                decoration: _fieldDeco(hint: 'Material title'),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
                     return 'Title is required.';
@@ -630,10 +862,8 @@ class _EditMaterialDialogState
                 enabled: !locked,
                 minLines: 2,
                 maxLines: 4,
-                decoration: adminFieldDecoration(
-                  context,
-                  hint: 'Optional description',
-                ),
+                style: _inputStyle,
+                decoration: _fieldDeco(hint: 'Optional description'),
               ),
             ),
             if (widget.material.materialType == 'LINK') ...[
@@ -646,10 +876,8 @@ class _EditMaterialDialogState
                   enabled: !locked,
                   maxLength: 1000,
                   keyboardType: TextInputType.url,
-                  decoration: adminFieldDecoration(
-                    context,
-                    hint: 'https://...',
-                  ),
+                  style: _inputStyle,
+                  decoration: _fieldDeco(hint: 'https://...'),
                   validator: (v) {
                     final text = v?.trim() ?? '';
                     final uri = Uri.tryParse(text);
@@ -680,10 +908,8 @@ class _EditMaterialDialogState
                   controller: duration,
                   enabled: !locked,
                   keyboardType: TextInputType.number,
-                  decoration: adminFieldDecoration(
-                    context,
-                    hint: 'Optional',
-                  ),
+                  style: _inputStyle,
+                  decoration: _fieldDeco(hint: 'Optional'),
                   validator: (v) => integerError(v, optional: true),
                 ),
               ),
@@ -694,10 +920,8 @@ class _EditMaterialDialogState
                   controller: sequence,
                   enabled: !locked,
                   keyboardType: TextInputType.number,
-                  decoration: adminFieldDecoration(
-                    context,
-                    hint: '1',
-                  ),
+                  style: _inputStyle,
+                  decoration: _fieldDeco(hint: '1'),
                   validator: (v) => integerError(v),
                 ),
               ),
@@ -710,12 +934,16 @@ class _EditMaterialDialogState
             const Text(
               'Dates use your local time. Clear a date to remove '
                   'that availability limit.',
+              style: TextStyle(fontSize: 11.5, color: _MaterialUi.muted),
             ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text('Required'),
+              title: const Text(
+                'Required',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+              ),
               value: isRequired,
               onChanged: locked
                   ? null
@@ -724,7 +952,10 @@ class _EditMaterialDialogState
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text('Counts toward progress'),
+              title: const Text(
+                'Counts toward progress',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+              ),
               value: countsTowardProgress,
               onChanged: locked
                   ? null
@@ -740,9 +971,7 @@ class _EditMaterialDialogState
       actions: [
         AdminOutlineButton(
           label: 'Cancel',
-          onPressed: locked
-              ? null
-              : () => Navigator.of(context).pop(),
+          onPressed: locked ? null : () => Navigator.of(context).pop(),
         ),
         GradientButton(
           label: 'Save Changes',
@@ -758,7 +987,9 @@ class _EditMaterialDialogState
 String _formatDate(DateTime? value) {
   if (value == null) return '—';
   final d = value.toLocal();
+  final period = d.hour >= 12 ? 'PM' : 'AM';
+  final hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(d.day)}/${two(d.month)}/${d.year} '
-      '${two(d.hour)}:${two(d.minute)}';
+      '${two(hour12)}:${two(d.minute)} $period';
 }
